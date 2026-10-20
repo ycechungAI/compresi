@@ -1,0 +1,75 @@
+[project]
+name = "audioconvert"
+version = "0.1.0"
+description = "Convert music to the smallest fully-standard MP3 that matches LAME CBR 128 quality."
+requires-python = "==3.13.*"
+dependencies = [
+    "typer>=0.12",
+    "rich>=13.7",
+    "numpy>=2.0",
+    "scipy>=1.13",
+    "soxr>=0.5",
+    "mutagen>=1.47",
+    "pillow>=11",
+    "visqol-python[accel]>=3.7",
+]
+
+[project.optional-dependencies]
+# spec §19: torch/transformers are the default install path for the CED classifier.
+ml = [
+    "torch>=2.5",
+    "torchaudio>=2.5",
+    "transformers>=4.46",
+]
+predictor = [
+    "scikit-learn>=1.5",
+    "joblib>=1.4",
+]
+
+[project.scripts]
+audioconvert = "audioconvert.cli:app"
+
+[dependency-groups]
+dev = [
+    "pytest>=8",
+    "pytest-timeout",
+    "ruff>=0.7",
+    "mypy>=1.13",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/audioconvert"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py313"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM", "NPY"]
+
+[tool.mypy]
+python_version = "3.13"
+strict = true
+files = ["src"]
+
+# Third-party packages without type stubs (spec §19). Doctor imports them dynamically,
+# so these overrides only matter for code that imports them statically.
+[[tool.mypy.overrides]]
+module = ["visqol.*", "soxr.*", "mutagen.*", "sklearn.*", "joblib.*"]
+ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = ["--strict-markers", "-ra"]
+timeout = 120
+markers = [
+    "unit: fast, pure-Python tests with no external tools or models",
+    "tools: needs ffmpeg/lame/mpg123 installed on this machine",
+    "ml: needs torch and the pinned CED weights (downloads once)",
+    "slow: long-running tests (benchmarks, full encodes)",
+    "e2e: end-to-end CLI runs over fixture files",
+]

@@ -366,7 +366,9 @@ class OptimizeResult:
         "none", "reference_min_v_failed", "reference_smaller", "reference_validation_retry"
     ]
     predicted_v: float | None
-    vbr_v: float | None  # V the VBR search returned (§8.7 steps 2–4), kept when ABR or the reference ships; None if no V passed (D-011)
+    vbr_v: (
+        float | None
+    )  # V the VBR search returned (§8.7 steps 2–4), kept when ABR or the reference ships; None if no V passed (D-011)
 
 
 @dataclass(frozen=True, slots=True)

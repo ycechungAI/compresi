@@ -1,0 +1,1015 @@
+{
+ "batch_input_shape": [
+  16,
+  64,
+  1001
+ ],
+ "batch_vs_single_max_abs_diff_cpu": 4.3958425521850586e-07,
+ "config": {
+  "n_mels": 64,
+  "outputdim": 527,
+  "params_M": 9.696655,
+  "pooling": "mean",
+  "target_length": 1012
+ },
+ "cpu_vs_mps_max_abs_diff": 7.003545761108398e-07,
+ "date": "2026-10-19",
+ "download_s": 0.01093195900102728,
+ "env": {
+  "mps_available": true,
+  "platform": "macOS-27.0.1-arm64-arm-64bit-Mach-O",
+  "python": "3.13.16",
+  "torch": "2.14.1",
+  "torch_threads": 4,
+  "transformers": "5.20.2"
+ },
+ "feature_extraction_16x10s_ms": 29.96187499957159,
+ "files": {
+  "README.md": {
+   "bytes": 3403,
+   "sha256": "0fbd9dd64fffc22211d63b22689e38a81446d5e37db6148e3ac42667d3c22882"
+  },
+  "config.json": {
+   "bytes": 25058,
+   "sha256": "4036cba16f3759f5588e731029327969ff30a475fe23268fa698530cd7fd10ea"
+  },
+  "configuration_ced.py": {
+   "bytes": 6746,
+   "sha256": "147ac3602c1b35c3309d68575e3f19eb22cc2afe088897397991613e68a82a64"
+  },
+  "feature_extraction_ced.py": {
+   "bytes": 6482,
+   "sha256": "d2eff0a8cbc563196f8ccef4180d9e9299d643bfee087a545e97e9c4a9e64cb4"
+  },
+  "model.safetensors": {
+   "bytes": 38802804,
+   "sha256": "e4070d02ca53ec7a1df83bbf779a0e70bc2bbc0a9bacde6330e1dc37c990b215"
+  },
+  "modeling_ced.py": {
+   "bytes": 20075,
+   "sha256": "c8a8e8b865e4e3dcebffefb40215d6778bfa380ecea388f11806e33521a29327"
+  },
+  "preprocessor_config.json": {
+   "bytes": 384,
+   "sha256": "668fbf4f00f9e3915de04fc07a621434ef1746b933662840623a9701291ca55a"
+  }
+ },
+ "label_csv_source": {
+  "repo": "topel/ConvNeXt-Tiny-AT (fetched by configuration_ced.py, NOT pinned)",
+  "sha256": "cdd1049833c4b86127c2773ac0d14a2754b6a6d0d1798002ed5c66e699708429",
+  "snapshot": "e3eaf4c49769f034942da9062d0fee436657560b"
+ },
+ "labels": {
+  "checks": {
+   "MUSIC_ANCHORS": [
+    {
+     "exact": true,
+     "label": "Music",
+     "near_matches": []
+    },
+    {
+     "exact": true,
+     "label": "Musical instrument",
+     "near_matches": []
+    }
+   ],
+   "PREDICTOR_LABELS": [
+    {
+     "exact": true,
+     "label": "Classical music",
+     "near_matches": []
+    },
+    {
+     "exact": true,
+     "label": "Rock music",
+     "near_matches": []
+    },
+    {
+     "exact": true,
+     "label": "Heavy metal",
+     "near_matches": []
+    },
+    {
+     "exact": true,
+     "label": "Electronic music",
+     "near_matches": []
+    },
+    {
+     "exact": true,
+     "label": "Hip hop music",
+     "near_matches": []
+    },
+    {
+     "exact": true,
+     "label": "Jazz",
+     "near_matches": []
+    },
+    {
+     "exact": true,
+     "label": "Pop music",
+     "near_matches": []
+    },
+    {
+     "exact": true,
+     "label": "Piano",
+     "near_matches": []
+    },
+    {
+     "exact": true,
+     "label": "Guitar",
+     "near_matches": []
+    },
+    {
+     "exact": true,
+     "label": "Drum kit",
+     "near_matches": []
+    },
+    {
+     "exact": true,
+     "label": "Orchestra",
+     "near_matches": []
+    },
+    {
+     "exact": true,
+     "label": "Singing",
+     "near_matches": []
+    },
+    {
+     "exact": true,
+     "label": "Choir",
+     "near_matches": []
+    },
+    {
+     "exact": true,
+     "label": "Ambient music",
+     "near_matches": []
+    },
+    {
+     "exact": true,
+     "label": "Techno",
+     "near_matches": []
+    },
+    {
+     "exact": true,
+     "label": "Acoustic guitar",
+     "near_matches": []
+    },
+    {
+     "exact": true,
+     "label": "Bass guitar",
+     "near_matches": []
+    },
+    {
+     "exact": true,
+     "label": "Synthesizer",
+     "near_matches": []
+    },
+    {
+     "exact": true,
+     "label": "Folk music",
+     "near_matches": []
+    },
+    {
+     "exact": true,
+     "label": "Noise",
+     "near_matches": []
+    }
+   ],
+   "SPEECH_ANCHORS": [
+    {
+     "exact": true,
+     "label": "Speech",
+     "near_matches": []
+    },
+    {
+     "exact": true,
+     "label": "Narration, monologue",
+     "near_matches": []
+    },
+    {
+     "exact": true,
+     "label": "Conversation",
+     "near_matches": []
+    },
+    {
+     "exact": true,
+     "label": "Male speech, man speaking",
+     "near_matches": []
+    },
+    {
+     "exact": true,
+     "label": "Female speech, woman speaking",
+     "near_matches": []
+    }
+   ]
+  },
+  "checks_vs_pinned_config_json": {
+   "MUSIC_ANCHORS": [
+    {
+     "exact": true,
+     "label": "Music",
+     "near_matches": []
+    },
+    {
+     "exact": true,
+     "label": "Musical instrument",
+     "near_matches": []
+    }
+   ],
+   "PREDICTOR_LABELS": [
+    {
+     "exact": true,
+     "label": "Classical music",
+     "near_matches": []
+    },
+    {
+     "exact": true,
+     "label": "Rock music",
+     "near_matches": []
+    },
+    {
+     "exact": true,
+     "label": "Heavy metal",
+     "near_matches": []
+    },
+    {
+     "exact": true,
+     "label": "Electronic music",
+     "near_matches": []
+    },
+    {
+     "exact": true,
+     "label": "Hip hop music",
+     "near_matches": []
+    },
+    {
+     "exact": true,
+     "label": "Jazz",
+     "near_matches": []
+    },
+    {
+     "exact": true,
+     "label": "Pop music",
+     "near_matches": []
+    },
+    {
+     "exact": true,
+     "label": "Piano",
+     "near_matches": []
+    },
+    {
+     "exact": true,
+     "label": "Guitar",
+     "near_matches": []
+    },
+    {
+     "exact": true,
+     "label": "Drum kit",
+     "near_matches": []
+    },
+    {
+     "exact": true,
+     "label": "Orchestra",
+     "near_matches": []
+    },
+    {
+     "exact": true,
+     "label": "Singing",
+     "near_matches": []
+    },
+    {
+     "exact": true,
+     "label": "Choir",
+     "near_matches": []
+    },
+    {
+     "exact": true,
+     "label": "Ambient music",
+     "near_matches": []
+    },
+    {
+     "exact": true,
+     "label": "Techno",
+     "near_matches": []
+    },
+    {
+     "exact": true,
+     "label": "Acoustic guitar",
+     "near_matches": []
+    },
+    {
+     "exact": true,
+     "label": "Bass guitar",
+     "near_matches": []
+    },
+    {
+     "exact": true,
+     "label": "Synthesizer",
+     "near_matches": []
+    },
+    {
+     "exact": true,
+     "label": "Folk music",
+     "near_matches": []
+    },
+    {
+     "exact": true,
+     "label": "Noise",
+     "near_matches": []
+    }
+   ],
+   "SPEECH_ANCHORS": [
+    {
+     "exact": true,
+     "label": "Speech",
+     "near_matches": []
+    },
+    {
+     "exact": false,
+     "label": "Narration, monologue",
+     "near_matches": [
+      "Narration"
+     ]
+    },
+    {
+     "exact": true,
+     "label": "Conversation",
+     "near_matches": []
+    },
+    {
+     "exact": false,
+     "label": "Male speech, man speaking",
+     "near_matches": [
+      "Male speech",
+      "Speech"
+     ]
+    },
+    {
+     "exact": false,
+     "label": "Female speech, woman speaking",
+     "near_matches": [
+      "Female speech",
+      "Male speech",
+      "Speech"
+     ]
+    }
+   ]
+  },
+  "differences": {
+   "1": [
+    "Male speech",
+    "Male speech, man speaking"
+   ],
+   "101": [
+    "Crowing",
+    "Crowing, cock-a-doodle-doo"
+   ],
+   "109": [
+    "Roaring cats (lions",
+    "Roaring cats (lions, tigers)"
+   ],
+   "112": [
+    "Bird vocalization",
+    "Bird vocalization, bird call, bird song"
+   ],
+   "113": [
+    "Chirp",
+    "Chirp, tweet"
+   ],
+   "115": [
+    "Pigeon",
+    "Pigeon, dove"
+   ],
+   "121": [
+    "Bird flight",
+    "Bird flight, flapping wings"
+   ],
+   "122": [
+    "Canidae",
+    "Canidae, dogs, wolves"
+   ],
+   "123": [
+    "Rodents",
+    "Rodents, rats, mice"
+   ],
+   "129": [
+    "Fly",
+    "Fly, housefly"
+   ],
+   "131": [
+    "Bee",
+    "Bee, wasp, etc."
+   ],
+   "144": [
+    "Steel guitar",
+    "Steel guitar, slide guitar"
+   ],
+   "180": [
+    "Marimba",
+    "Marimba, xylophone"
+   ],
+   "191": [
+    "Violin",
+    "Violin, fiddle"
+   ],
+   "195": [
+    "Wind instrument",
+    "Wind instrument, woodwind instrument"
+   ],
+   "2": [
+    "Female speech",
+    "Female speech, woman speaking"
+   ],
+   "21": [
+    "Chuckle",
+    "Chuckle, chortle"
+   ],
+   "22": [
+    "Crying",
+    "Crying, sobbing"
+   ],
+   "23": [
+    "Baby cry",
+    "Baby cry, infant cry"
+   ],
+   "25": [
+    "Wail",
+    "Wail, moan"
+   ],
+   "295": [
+    "Waves",
+    "Waves, surf"
+   ],
+   "3": [
+    "Child speech",
+    "Child speech, kid speaking"
+   ],
+   "301": [
+    "Boat",
+    "Boat, Water vehicle"
+   ],
+   "302": [
+    "Sailboat",
+    "Sailboat, sailing ship"
+   ],
+   "303": [
+    "Rowboat",
+    "Rowboat, canoe, kayak"
+   ],
+   "304": [
+    "Motorboat",
+    "Motorboat, speedboat"
+   ],
+   "308": [
+    "Vehicle horn",
+    "Vehicle horn, car horn, honking"
+   ],
+   "311": [
+    "Power windows",
+    "Power windows, electric windows"
+   ],
+   "315": [
+    "Race car",
+    "Race car, auto racing"
+   ],
+   "318": [
+    "Air horn",
+    "Air horn, truck horn"
+   ],
+   "320": [
+    "Ice cream truck",
+    "Ice cream truck, ice cream van"
+   ],
+   "325": [
+    "Fire engine",
+    "Fire engine, fire truck (siren)"
+   ],
+   "327": [
+    "Traffic noise",
+    "Traffic noise, roadway noise"
+   ],
+   "332": [
+    "Railroad car",
+    "Railroad car, train wagon"
+   ],
+   "334": [
+    "Subway",
+    "Subway, metro, underground"
+   ],
+   "338": [
+    "Propeller",
+    "Propeller, airscrew"
+   ],
+   "340": [
+    "Fixed-wing aircraft",
+    "Fixed-wing aircraft, airplane"
+   ],
+   "345": [
+    "Dental drill",
+    "Dental drill, dentist's drill"
+   ],
+   "353": [
+    "Accelerating",
+    "Accelerating, revving, vroom"
+   ],
+   "364": [
+    "Dishes",
+    "Dishes, pots, and pans"
+   ],
+   "365": [
+    "Cutlery",
+    "Cutlery, silverware"
+   ],
+   "370": [
+    "Water tap",
+    "Water tap, faucet"
+   ],
+   "382": [
+    "Electric shaver",
+    "Electric shaver, electric razor"
+   ],
+   "392": [
+    "Telephone dialing",
+    "Telephone dialing, DTMF"
+   ],
+   "399": [
+    "Smoke detector",
+    "Smoke detector, smoke alarm"
+   ],
+   "405": [
+    "Ratchet",
+    "Ratchet, pawl"
+   ],
+   "427": [
+    "Gunshot",
+    "Gunshot, gunfire"
+   ],
+   "434": [
+    "Burst",
+    "Burst, pop"
+   ],
+   "442": [
+    "Chink",
+    "Chink, clink"
+   ],
+   "445": [
+    "Splash",
+    "Splash, splatter"
+   ],
+   "450": [
+    "Trickle",
+    "Trickle, dribble"
+   ],
+   "459": [
+    "Whoosh",
+    "Whoosh, swoosh, swish"
+   ],
+   "460": [
+    "Thump",
+    "Thump, thud"
+   ],
+   "467": [
+    "Slap",
+    "Slap, smack"
+   ],
+   "468": [
+    "Whack",
+    "Whack, thwack"
+   ],
+   "469": [
+    "Smash",
+    "Smash, crash"
+   ],
+   "479": [
+    "Crumpling",
+    "Crumpling, crinkling"
+   ],
+   "481": [
+    "Beep",
+    "Beep, bleep"
+   ],
+   "495": [
+    "Jingle",
+    "Jingle, tinkle"
+   ],
+   "5": [
+    "Narration",
+    "Narration, monologue"
+   ],
+   "506": [
+    "Inside",
+    "Inside, small room"
+   ],
+   "507": [
+    "Inside",
+    "Inside, large room or hall"
+   ],
+   "508": [
+    "Inside",
+    "Inside, public space"
+   ],
+   "509": [
+    "Outside",
+    "Outside, urban or manmade"
+   ],
+   "510": [
+    "Outside",
+    "Outside, rural or natural"
+   ],
+   "53": [
+    "Walk",
+    "Walk, footsteps"
+   ],
+   "54": [
+    "Chewing",
+    "Chewing, mastication"
+   ],
+   "58": [
+    "Burping",
+    "Burping, eructation"
+   ],
+   "64": [
+    "Heart sounds",
+    "Heart sounds, heartbeat"
+   ],
+   "70": [
+    "Hubbub",
+    "Hubbub, speech noise, speech babble"
+   ],
+   "73": [
+    "Domestic animals",
+    "Domestic animals, pets"
+   ],
+   "86": [
+    "Livestock",
+    "Livestock, farm animals, working animals"
+   ],
+   "89": [
+    "Neigh",
+    "Neigh, whinny"
+   ],
+   "90": [
+    "Cattle",
+    "Cattle, bovinae"
+   ],
+   "99": [
+    "Chicken",
+    "Chicken, rooster"
+   ]
+  },
+  "duplicate_names_in_pinned": [
+   "Inside",
+   "Outside"
+  ],
+  "loaded_count": 527,
+  "loaded_equals_pinned_config_json": false,
+  "loaded_max_index": 526,
+  "loaded_missing_indices": [],
+  "pinned_config_json_count": 527
+ },
+ "load_s": 0.9254518339985225,
+ "outputs": {
+  "say_Daniel": {
+   "feature_shape": [
+    1,
+    64,
+    1001
+   ],
+   "max": 0.9274438619613647,
+   "min": 2.396794741843511e-11,
+   "music_anchor_max": 0.0018624450312927365,
+   "sigmoid_applied_again_min_max": [
+    0.5,
+    0.7165563702583313
+   ],
+   "speech_anchor_max": 0.6275705099105835,
+   "sum": 1.654749870300293,
+   "top5": [
+    [
+     "Speech synthesizer",
+     0.9274
+    ],
+    [
+     "Speech",
+     0.6276
+    ],
+    [
+     "Narration, monologue",
+     0.042
+    ],
+    [
+     "Male speech, man speaking",
+     0.0306
+    ],
+    [
+     "Inside, small room",
+     0.0038
+    ]
+   ]
+  },
+  "say_Fred": {
+   "feature_shape": [
+    1,
+    64,
+    1001
+   ],
+   "max": 0.9424442648887634,
+   "min": 4.351398408264373e-11,
+   "music_anchor_max": 0.0033115819096565247,
+   "sigmoid_applied_again_min_max": [
+    0.5,
+    0.7195931077003479
+   ],
+   "speech_anchor_max": 0.5963932275772095,
+   "sum": 1.6655995845794678,
+   "top5": [
+    [
+     "Speech synthesizer",
+     0.9424
+    ],
+    [
+     "Speech",
+     0.5964
+    ],
+    [
+     "Narration, monologue",
+     0.0351
+    ],
+    [
+     "Male speech, man speaking",
+     0.0269
+    ],
+    [
+     "Tick",
+     0.0097
+    ]
+   ]
+  },
+  "say_Samantha": {
+   "feature_shape": [
+    1,
+    64,
+    1001
+   ],
+   "max": 0.889488935470581,
+   "min": 1.986989739410916e-11,
+   "music_anchor_max": 0.0013323829043656588,
+   "sigmoid_applied_again_min_max": [
+    0.5,
+    0.7087846994400024
+   ],
+   "speech_anchor_max": 0.46997731924057007,
+   "sum": 1.5443774461746216,
+   "top5": [
+    [
+     "Speech synthesizer",
+     0.8895
+    ],
+    [
+     "Speech",
+     0.47
+    ],
+    [
+     "Narration, monologue",
+     0.0886
+    ],
+    [
+     "Female speech, woman speaking",
+     0.0505
+    ],
+    [
+     "Male speech, man speaking",
+     0.0127
+    ]
+   ]
+  },
+  "say_speech": {
+   "feature_shape": [
+    1,
+    64,
+    1001
+   ],
+   "max": 0.889488935470581,
+   "min": 1.986989739410916e-11,
+   "music_anchor_max": 0.0013323829043656588,
+   "sigmoid_applied_again_min_max": [
+    0.5,
+    0.7087846994400024
+   ],
+   "speech_anchor_max": 0.46997731924057007,
+   "sum": 1.5443774461746216,
+   "top5": [
+    [
+     "Speech synthesizer",
+     0.8895
+    ],
+    [
+     "Speech",
+     0.47
+    ],
+    [
+     "Narration, monologue",
+     0.0886
+    ],
+    [
+     "Female speech, woman speaking",
+     0.0505
+    ],
+    [
+     "Male speech, man speaking",
+     0.0127
+    ]
+   ]
+  },
+  "sine_440": {
+   "feature_shape": [
+    1,
+    64,
+    1001
+   ],
+   "max": 0.9007923603057861,
+   "min": 3.0409117064700286e-12,
+   "music_anchor_max": 0.001958264270797372,
+   "sigmoid_applied_again_min_max": [
+    0.5,
+    0.7111123204231262
+   ],
+   "speech_anchor_max": 0.001733568380586803,
+   "sum": 1.003575325012207,
+   "top5": [
+    [
+     "Sine wave",
+     0.9008
+    ],
+    [
+     "Chirp tone",
+     0.0284
+    ],
+    [
+     "Sound effect",
+     0.0175
+    ],
+    [
+     "Dial tone",
+     0.0135
+    ],
+    [
+     "Busy signal",
+     0.013
+    ]
+   ]
+  },
+  "synthetic_music": {
+   "feature_shape": [
+    1,
+    64,
+    1001
+   ],
+   "max": 0.8275484442710876,
+   "min": 1.8149086400409686e-11,
+   "music_anchor_max": 0.8275484442710876,
+   "sigmoid_applied_again_min_max": [
+    0.5,
+    0.6958363056182861
+   ],
+   "speech_anchor_max": 7.904241647338495e-05,
+   "sum": 1.904403567314148,
+   "top5": [
+    [
+     "Music",
+     0.8275
+    ],
+    [
+     "Synthesizer",
+     0.2241
+    ],
+    [
+     "Musical instrument",
+     0.1446
+    ],
+    [
+     "Drum machine",
+     0.0706
+    ],
+    [
+     "Electronic music",
+     0.0691
+    ]
+   ]
+  },
+  "white_noise": {
+   "feature_shape": [
+    1,
+    64,
+    1001
+   ],
+   "max": 0.5153825879096985,
+   "min": 2.4349890159758303e-11,
+   "music_anchor_max": 0.016298027709126472,
+   "sigmoid_applied_again_min_max": [
+    0.5,
+    0.6260674595832825
+   ],
+   "speech_anchor_max": 0.01778068207204342,
+   "sum": 1.1875261068344116,
+   "top5": [
+    [
+     "White noise",
+     0.5154
+    ],
+    [
+     "Static",
+     0.2833
+    ],
+    [
+     "Noise",
+     0.1547
+    ],
+    [
+     "Pink noise",
+     0.0899
+    ],
+    [
+     "Speech",
+     0.0178
+    ]
+   ]
+  }
+ },
+ "resolve_s": 2.274999860674143e-05,
+ "revision": "26c3ebcae85d4330f4fc26763f029539a3afcda0",
+ "timing_16x10s": {
+  "cpu": {
+   "median_ms": 257.8318339983525,
+   "min_ms": 252.34491700030048
+  },
+  "mps": {
+   "median_ms": 110.13658400042914,
+   "min_ms": 108.40729100164026
+  }
+ },
+ "wheels": {
+  "installed_3_13": {
+   "huggingface-hub": "2.2.0",
+   "llvmlite": "0.50.0",
+   "numba": "0.68.0",
+   "numpy": "2.5.4",
+   "safetensors": "0.8.0",
+   "scipy": "1.18.1",
+   "soxr": "1.1.0",
+   "tokenizers": "0.23.3",
+   "torch": "2.14.1",
+   "torchaudio": "2.11.0",
+   "transformers": "5.20.2",
+   "visqol-python": "3.8.0"
+  },
+  "resolve_py3.13": {
+   "ok": true,
+   "packages": [
+    "joblib==1.6.0",
+    "libsvm-official==3.37.0",
+    "llvmlite==0.50.0",
+    "mutagen==1.48.1",
+    "numba==0.68.0",
+    "numpy==2.5.4",
+    "pillow==13.0.0",
+    "scikit-learn==1.9.1",
+    "scipy==1.18.1",
+    "soxr==1.1.0",
+    "torch==2.14.1",
+    "torchaudio==2.11.0",
+    "transformers==5.20.2",
+    "visqol-python==3.8.0"
+   ],
+   "stderr_tail": ""
+  },
+  "resolve_py3.15": {
+   "ok": false,
+   "packages": [],
+   "stderr_tail": "error: No solution found when resolving dependencies\n  cause: Because torch>=2.5.0 has no wheels with a matching Python ABI tag (e.g., `cp315`) and you require torch>=2.5, we can conclude that your requirements are unsatisfiable.\n\nhint: You require CPython 3.15 (`cp315`), but we only found wheels for `torch` (v2.14.1) with the following Python ABI tags: `cp310`, `cp311`, `cp312`, `cp313`, `cp314`, `cp314t`\n"
+  },
+  "resolve_py3.15_without_torch_transformers": {
+   "ok": false,
+   "packages": [],
+   "stderr_tail": "error: No solution found when resolving dependencies\n  cause: Because all versions of libsvm-official have no usable wheels and visqol-python>=3.7.0 depends on libsvm-official, we can conclude that visqol-python>=3.7.0 cannot be used.\n         And because you require visqol-python[accel]>=3.7, we can conclude that your requirements are unsatisfiable.\n\nhint: Wheels are required for `libsvm-official` because building from source is disabled for all packages (i.e., with `--no-build`)\n"
+  },
+  "resolve_py3.15_without_torch_transformers_libsvm_from_source": {
+   "ok": true,
+   "packages": [
+    "joblib==1.6.0",
+    "libsvm-official==3.37.0",
+    "llvmlite==0.50.0",
+    "mutagen==1.48.1",
+    "numba==0.68.0",
+    "numpy==2.5.4",
+    "pillow==13.0.0",
+    "scikit-learn==1.9.1",
+    "scipy==1.18.1",
+    "soxr==1.1.0",
+    "visqol-python==3.8.0"
+   ],
+   "stderr_tail": ""
+  },
+  "torchaudio_import_ok": "2.11.0"
+ }
+}

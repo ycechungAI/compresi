@@ -1,0 +1,28 @@
+# Virtualenv and build output
+.venv/
+*.egg-info/
+dist/
+build/
+
+# Caches
+__pycache__/
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+
+# Project data that must never be committed (AGENTS §6.5)
+corpus/
+tests/fixtures/real/
+.audioconvert/
+
+# Audio: MP3s are ignored everywhere except the small synthetic fixtures
+*.mp3
+!tests/fixtures/**/*.mp3
+tests/fixtures/real/
+
+# macOS noise, including AppleDouble files on external drives (AGENTS §8)
+.DS_Store
+._*
+
+# Phase 0 spike scratch space (scripts/spike_*.py --workdir default)
+.spike_work/

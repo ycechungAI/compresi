@@ -1,0 +1,5979 @@
+{
+ "date": "2026-10-19",
+ "env": {
+  "ffmpeg": "ffmpeg version 9.0.2 Copyright (c) 2000-2026 the FFmpeg developers",
+  "lame": "LAME 64bits version 4.0 (https://lame.sourceforge.io)",
+  "mpg123": "mpg123 1.33.7",
+  "numpy": "2.5.4",
+  "platform": "macOS-27.0.1-arm64-arm-64bit-Mach-O",
+  "python": "3.13.16"
+ },
+ "f1": {
+  "rows": [
+   {
+    "argv": "lame -r -s 44.1 --bitwidth 16 --signed --little-endian -m j --resample 44.1 -b 128 --cbr --nohist - -",
+    "cbr_flag_is_noop": true,
+    "edges_hz": [
+     16538,
+     17071
+    ],
+    "lame_tag_lowpass_hz": 17000,
+    "qval_reported": 3,
+    "signal": "music_stereo",
+    "stderr_full": "Assuming raw pcm input file\nLAME 4.0 64bits (https://lame.sourceforge.io)\nUsing polyphase lowpass filter, transition band: 16538 Hz - 17071 Hz\nEncoding <stdin> to <stdout>\nEncoding as 44.1 kHz j-stereo MPEG-1 Layer III (11x) 128 kbps qval=3\n",
+    "stderr_lowpass_lines": [
+     "Using polyphase lowpass filter, transition band: 16538 Hz - 17071 Hz"
+    ],
+    "upper_edge_hz": 17071
+   },
+   {
+    "argv": "lame -r -s 44.1 --bitwidth 16 --signed --little-endian -m j --resample 44.1 -b 128 --cbr --nohist - -",
+    "cbr_flag_is_noop": true,
+    "edges_hz": [
+     16538,
+     17071
+    ],
+    "lame_tag_lowpass_hz": 17000,
+    "qval_reported": 3,
+    "signal": "music_dualmono",
+    "stderr_full": "Assuming raw pcm input file\nLAME 4.0 64bits (https://lame.sourceforge.io)\nUsing polyphase lowpass filter, transition band: 16538 Hz - 17071 Hz\nEncoding <stdin> to <stdout>\nEncoding as 44.1 kHz j-stereo MPEG-1 Layer III (11x) 128 kbps qval=3\n",
+    "stderr_lowpass_lines": [
+     "Using polyphase lowpass filter, transition band: 16538 Hz - 17071 Hz"
+    ],
+    "upper_edge_hz": 17071
+   },
+   {
+    "argv": "lame -r -s 44.1 --bitwidth 16 --signed --little-endian -m m --resample 44.1 -b 128 --cbr --nohist - -",
+    "cbr_flag_is_noop": true,
+    "edges_hz": [
+     20094,
+     20627
+    ],
+    "lame_tag_lowpass_hz": 20500,
+    "qval_reported": 3,
+    "signal": "music_mono",
+    "stderr_full": "Assuming raw pcm input file\nLAME 4.0 64bits (https://lame.sourceforge.io)\nUsing polyphase lowpass filter, transition band: 20094 Hz - 20627 Hz\nEncoding <stdin> to <stdout>\nEncoding as 44.1 kHz single-ch MPEG-1 Layer III (5.5x) 128 kbps qval=3\n",
+    "stderr_lowpass_lines": [
+     "Using polyphase lowpass filter, transition band: 20094 Hz - 20627 Hz"
+    ],
+    "upper_edge_hz": 20627
+   },
+   {
+    "argv": "lame -r -s 44.1 --bitwidth 16 --signed --little-endian -m j --resample 44.1 -b 128 --cbr --nohist - -",
+    "cbr_flag_is_noop": true,
+    "edges_hz": [
+     16538,
+     17071
+    ],
+    "lame_tag_lowpass_hz": 17000,
+    "qval_reported": 3,
+    "signal": "transient_stereo",
+    "stderr_full": "Assuming raw pcm input file\nLAME 4.0 64bits (https://lame.sourceforge.io)\nUsing polyphase lowpass filter, transition band: 16538 Hz - 17071 Hz\nEncoding <stdin> to <stdout>\nEncoding as 44.1 kHz j-stereo MPEG-1 Layer III (11x) 128 kbps qval=3\n",
+    "stderr_lowpass_lines": [
+     "Using polyphase lowpass filter, transition band: 16538 Hz - 17071 Hz"
+    ],
+    "upper_edge_hz": 17071
+   }
+  ]
+ },
+ "f10": {
+  "rows": [
+   {
+    "bytes": 849629,
+    "encode_s_median": 0.34355199999845354,
+    "kbps": 226.56773333333334,
+    "mode": "VBR -V2",
+    "q": 0,
+    "realtime_x": 87.3230253357135,
+    "signal": "music_stereo",
+    "stream_identical_to_previous_q": false
+   },
+   {
+    "bytes": 849629,
+    "encode_s_median": 0.343469333001849,
+    "kbps": 226.56773333333334,
+    "mode": "VBR -V2",
+    "q": 1,
+    "realtime_x": 87.34404244421583,
+    "signal": "music_stereo",
+    "stream_identical_to_previous_q": true
+   },
+   {
+    "bytes": 849629,
+    "encode_s_median": 0.34552508399792714,
+    "kbps": 226.56773333333334,
+    "mode": "VBR -V2",
+    "q": 2,
+    "realtime_x": 86.82437654853439,
+    "signal": "music_stereo",
+    "stream_identical_to_previous_q": true
+   },
+   {
+    "bytes": 849629,
+    "encode_s_median": 0.342612749998807,
+    "kbps": 226.56773333333334,
+    "mode": "VBR -V2",
+    "q": 3,
+    "realtime_x": 87.56241558466363,
+    "signal": "music_stereo",
+    "stream_identical_to_previous_q": true
+   },
+   {
+    "bytes": 849629,
+    "encode_s_median": 0.34327158399901236,
+    "kbps": 226.56773333333334,
+    "mode": "VBR -V2",
+    "q": 4,
+    "realtime_x": 87.39435886451444,
+    "signal": "music_stereo",
+    "stream_identical_to_previous_q": true
+   },
+   {
+    "bytes": 857509,
+    "encode_s_median": 0.2785604170021543,
+    "kbps": 228.66906666666668,
+    "mode": "VBR -V2",
+    "q": 5,
+    "realtime_x": 107.6965647986088,
+    "signal": "music_stereo",
+    "stream_identical_to_previous_q": false
+   },
+   {
+    "bytes": 600802,
+    "encode_s_median": 0.3048134159980691,
+    "kbps": 160.21386666666666,
+    "mode": "VBR -V5",
+    "q": 0,
+    "realtime_x": 98.42086478303186,
+    "signal": "music_stereo",
+    "stream_identical_to_previous_q": false
+   },
+   {
+    "bytes": 600802,
+    "encode_s_median": 0.3064794999991136,
+    "kbps": 160.21386666666666,
+    "mode": "VBR -V5",
+    "q": 1,
+    "realtime_x": 97.88582923192828,
+    "signal": "music_stereo",
+    "stream_identical_to_previous_q": true
+   },
+   {
+    "bytes": 600802,
+    "encode_s_median": 0.30859104100090917,
+    "kbps": 160.21386666666666,
+    "mode": "VBR -V5",
+    "q": 2,
+    "realtime_x": 97.21604328724376,
+    "signal": "music_stereo",
+    "stream_identical_to_previous_q": true
+   },
+   {
+    "bytes": 600802,
+    "encode_s_median": 0.3056689160002861,
+    "kbps": 160.21386666666666,
+    "mode": "VBR -V5",
+    "q": 3,
+    "realtime_x": 98.14540645006873,
+    "signal": "music_stereo",
+    "stream_identical_to_previous_q": true
+   },
+   {
+    "bytes": 600802,
+    "encode_s_median": 0.30635004099895013,
+    "kbps": 160.21386666666666,
+    "mode": "VBR -V5",
+    "q": 4,
+    "realtime_x": 97.92719433682991,
+    "signal": "music_stereo",
+    "stream_identical_to_previous_q": true
+   },
+   {
+    "bytes": 605190,
+    "encode_s_median": 0.27225137500136043,
+    "kbps": 161.384,
+    "mode": "VBR -V5",
+    "q": 5,
+    "realtime_x": 110.1922809383427,
+    "signal": "music_stereo",
+    "stream_identical_to_previous_q": false
+   },
+   {
+    "bytes": 461508,
+    "encode_s_median": 0.27839829200092936,
+    "kbps": 123.0688,
+    "mode": "VBR -V7",
+    "q": 0,
+    "realtime_x": 107.75928179868235,
+    "signal": "music_stereo",
+    "stream_identical_to_previous_q": false
+   },
+   {
+    "bytes": 461508,
+    "encode_s_median": 0.27949720800097566,
+    "kbps": 123.0688,
+    "mode": "VBR -V7",
+    "q": 1,
+    "realtime_x": 107.3355981427023,
+    "signal": "music_stereo",
+    "stream_identical_to_previous_q": true
+   },
+   {
+    "bytes": 461508,
+    "encode_s_median": 0.2773366250003164,
+    "kbps": 123.0688,
+    "mode": "VBR -V7",
+    "q": 2,
+    "realtime_x": 108.17179303298211,
+    "signal": "music_stereo",
+    "stream_identical_to_previous_q": true
+   },
+   {
+    "bytes": 461508,
+    "encode_s_median": 0.28239441600089776,
+    "kbps": 123.0688,
+    "mode": "VBR -V7",
+    "q": 3,
+    "realtime_x": 106.23439522934699,
+    "signal": "music_stereo",
+    "stream_identical_to_previous_q": true
+   },
+   {
+    "bytes": 461508,
+    "encode_s_median": 0.27839270799813676,
+    "kbps": 123.0688,
+    "mode": "VBR -V7",
+    "q": 4,
+    "realtime_x": 107.7614432350749,
+    "signal": "music_stereo",
+    "stream_identical_to_previous_q": true
+   },
+   {
+    "bytes": 465248,
+    "encode_s_median": 0.25723116700100945,
+    "kbps": 124.06613333333333,
+    "mode": "VBR -V7",
+    "q": 5,
+    "realtime_x": 116.62661391215579,
+    "signal": "music_stereo",
+    "stream_identical_to_previous_q": false
+   },
+   {
+    "bytes": 480653,
+    "encode_s_median": 1.812711834001675,
+    "kbps": 128.17413333333334,
+    "mode": "CBR 128",
+    "q": 0,
+    "realtime_x": 16.549789898912458,
+    "signal": "music_stereo",
+    "stream_identical_to_previous_q": false
+   },
+   {
+    "bytes": 480653,
+    "encode_s_median": 1.2906147909998253,
+    "kbps": 128.17413333333334,
+    "mode": "CBR 128",
+    "q": 1,
+    "realtime_x": 23.24473592678984,
+    "signal": "music_stereo",
+    "stream_identical_to_previous_q": false
+   },
+   {
+    "bytes": 480653,
+    "encode_s_median": 0.7675030419995892,
+    "kbps": 128.17413333333334,
+    "mode": "CBR 128",
+    "q": 2,
+    "realtime_x": 39.08779295758942,
+    "signal": "music_stereo",
+    "stream_identical_to_previous_q": false
+   },
+   {
+    "bytes": 480653,
+    "encode_s_median": 0.4497629169964057,
+    "kbps": 128.17413333333334,
+    "mode": "CBR 128",
+    "q": 3,
+    "realtime_x": 66.70180858916775,
+    "signal": "music_stereo",
+    "stream_identical_to_previous_q": false
+   },
+   {
+    "bytes": 480653,
+    "encode_s_median": 0.4085057499978575,
+    "kbps": 128.17413333333334,
+    "mode": "CBR 128",
+    "q": 4,
+    "realtime_x": 73.43837877473534,
+    "signal": "music_stereo",
+    "stream_identical_to_previous_q": false
+   },
+   {
+    "bytes": 480653,
+    "encode_s_median": 0.3869498330022907,
+    "kbps": 128.17413333333334,
+    "mode": "CBR 128",
+    "q": 5,
+    "realtime_x": 77.5294300225797,
+    "signal": "music_stereo",
+    "stream_identical_to_previous_q": false
+   },
+   {
+    "bytes": 600802,
+    "encode_s_median": 0.3340029169994523,
+    "kbps": 160.21386666666666,
+    "mode": "VBR -V5",
+    "q": "0 +replaygain",
+    "realtime_x": 89.81957483936942,
+    "signal": "music_stereo",
+    "stream_identical_to_previous_q": null
+   },
+   {
+    "bytes": 497715,
+    "encode_s_median": 0.23413254199840594,
+    "kbps": 132.724,
+    "mode": "VBR -V2",
+    "q": 0,
+    "realtime_x": 128.1325515194904,
+    "signal": "music_dualmono",
+    "stream_identical_to_previous_q": false
+   },
+   {
+    "bytes": 497715,
+    "encode_s_median": 0.2347909999989497,
+    "kbps": 132.724,
+    "mode": "VBR -V2",
+    "q": 1,
+    "realtime_x": 127.77321106913894,
+    "signal": "music_dualmono",
+    "stream_identical_to_previous_q": true
+   },
+   {
+    "bytes": 497715,
+    "encode_s_median": 0.23416679200090584,
+    "kbps": 132.724,
+    "mode": "VBR -V2",
+    "q": 2,
+    "realtime_x": 128.11381043253968,
+    "signal": "music_dualmono",
+    "stream_identical_to_previous_q": true
+   },
+   {
+    "bytes": 497715,
+    "encode_s_median": 0.23469291600122233,
+    "kbps": 132.724,
+    "mode": "VBR -V2",
+    "q": 3,
+    "realtime_x": 127.82661066703757,
+    "signal": "music_dualmono",
+    "stream_identical_to_previous_q": true
+   },
+   {
+    "bytes": 497715,
+    "encode_s_median": 0.2345195829984732,
+    "kbps": 132.724,
+    "mode": "VBR -V2",
+    "q": 4,
+    "realtime_x": 127.92108708548791,
+    "signal": "music_dualmono",
+    "stream_identical_to_previous_q": true
+   },
+   {
+    "bytes": 502219,
+    "encode_s_median": 0.19580624999798601,
+    "kbps": 133.92506666666668,
+    "mode": "VBR -V2",
+    "q": 5,
+    "realtime_x": 153.21267835070927,
+    "signal": "music_dualmono",
+    "stream_identical_to_previous_q": false
+   },
+   {
+    "bytes": 327336,
+    "encode_s_median": 0.20786929200039594,
+    "kbps": 87.28960000000001,
+    "mode": "VBR -V5",
+    "q": 0,
+    "realtime_x": 144.32146139191573,
+    "signal": "music_dualmono",
+    "stream_identical_to_previous_q": false
+   },
+   {
+    "bytes": 327336,
+    "encode_s_median": 0.20774991699727252,
+    "kbps": 87.28960000000001,
+    "mode": "VBR -V5",
+    "q": 1,
+    "realtime_x": 144.40438982410694,
+    "signal": "music_dualmono",
+    "stream_identical_to_previous_q": true
+   },
+   {
+    "bytes": 327336,
+    "encode_s_median": 0.2084277079993626,
+    "kbps": 87.28960000000001,
+    "mode": "VBR -V5",
+    "q": 2,
+    "realtime_x": 143.93479776734742,
+    "signal": "music_dualmono",
+    "stream_identical_to_previous_q": true
+   },
+   {
+    "bytes": 327336,
+    "encode_s_median": 0.20720462499957648,
+    "kbps": 87.28960000000001,
+    "mode": "VBR -V5",
+    "q": 3,
+    "realtime_x": 144.78441299300786,
+    "signal": "music_dualmono",
+    "stream_identical_to_previous_q": true
+   },
+   {
+    "bytes": 327336,
+    "encode_s_median": 0.20745558300041012,
+    "kbps": 87.28960000000001,
+    "mode": "VBR -V5",
+    "q": 4,
+    "realtime_x": 144.60926799902364,
+    "signal": "music_dualmono",
+    "stream_identical_to_previous_q": true
+   },
+   {
+    "bytes": 329861,
+    "encode_s_median": 0.1880309159969329,
+    "kbps": 87.96293333333334,
+    "mode": "VBR -V5",
+    "q": 5,
+    "realtime_x": 159.54823089033587,
+    "signal": "music_dualmono",
+    "stream_identical_to_previous_q": false
+   },
+   {
+    "bytes": 259187,
+    "encode_s_median": 0.19368012500126497,
+    "kbps": 69.11653333333334,
+    "mode": "VBR -V7",
+    "q": 0,
+    "realtime_x": 154.89457165418528,
+    "signal": "music_dualmono",
+    "stream_identical_to_previous_q": false
+   },
+   {
+    "bytes": 259187,
+    "encode_s_median": 0.19395545799852698,
+    "kbps": 69.11653333333334,
+    "mode": "VBR -V7",
+    "q": 1,
+    "realtime_x": 154.67468824841134,
+    "signal": "music_dualmono",
+    "stream_identical_to_previous_q": true
+   },
+   {
+    "bytes": 259187,
+    "encode_s_median": 0.19342812499962747,
+    "kbps": 69.11653333333334,
+    "mode": "VBR -V7",
+    "q": 2,
+    "realtime_x": 155.09636977589363,
+    "signal": "music_dualmono",
+    "stream_identical_to_previous_q": true
+   },
+   {
+    "bytes": 259187,
+    "encode_s_median": 0.19353495899849804,
+    "kbps": 69.11653333333334,
+    "mode": "VBR -V7",
+    "q": 3,
+    "realtime_x": 155.01075441482809,
+    "signal": "music_dualmono",
+    "stream_identical_to_previous_q": true
+   },
+   {
+    "bytes": 259187,
+    "encode_s_median": 0.19336279100025422,
+    "kbps": 69.11653333333334,
+    "mode": "VBR -V7",
+    "q": 4,
+    "realtime_x": 155.14877420217087,
+    "signal": "music_dualmono",
+    "stream_identical_to_previous_q": true
+   },
+   {
+    "bytes": 261372,
+    "encode_s_median": 0.17977774999963003,
+    "kbps": 69.69919999999999,
+    "mode": "VBR -V7",
+    "q": 5,
+    "realtime_x": 166.872708107993,
+    "signal": "music_dualmono",
+    "stream_identical_to_previous_q": false
+   },
+   {
+    "bytes": 480653,
+    "encode_s_median": 1.3052772909977648,
+    "kbps": 128.17413333333334,
+    "mode": "CBR 128",
+    "q": 0,
+    "realtime_x": 22.983622106125626,
+    "signal": "music_dualmono",
+    "stream_identical_to_previous_q": false
+   },
+   {
+    "bytes": 480653,
+    "encode_s_median": 0.6529094999968947,
+    "kbps": 128.17413333333334,
+    "mode": "CBR 128",
+    "q": 1,
+    "realtime_x": 45.94817505357585,
+    "signal": "music_dualmono",
+    "stream_identical_to_previous_q": false
+   },
+   {
+    "bytes": 480653,
+    "encode_s_median": 0.6022914159984794,
+    "kbps": 128.17413333333334,
+    "mode": "CBR 128",
+    "q": 2,
+    "realtime_x": 49.809775140603605,
+    "signal": "music_dualmono",
+    "stream_identical_to_previous_q": false
+   },
+   {
+    "bytes": 480653,
+    "encode_s_median": 0.25573137500032317,
+    "kbps": 128.17413333333334,
+    "mode": "CBR 128",
+    "q": 3,
+    "realtime_x": 117.31059593279114,
+    "signal": "music_dualmono",
+    "stream_identical_to_previous_q": false
+   },
+   {
+    "bytes": 480653,
+    "encode_s_median": 0.2511357500006852,
+    "kbps": 128.17413333333334,
+    "mode": "CBR 128",
+    "q": 4,
+    "realtime_x": 119.45730546096343,
+    "signal": "music_dualmono",
+    "stream_identical_to_previous_q": false
+   },
+   {
+    "bytes": 480653,
+    "encode_s_median": 0.20873212500009686,
+    "kbps": 128.17413333333334,
+    "mode": "CBR 128",
+    "q": 5,
+    "realtime_x": 143.72488183113202,
+    "signal": "music_dualmono",
+    "stream_identical_to_previous_q": false
+   },
+   {
+    "bytes": 327336,
+    "encode_s_median": 0.23644295899794088,
+    "kbps": 87.28960000000001,
+    "mode": "VBR -V5",
+    "q": "0 +replaygain",
+    "realtime_x": 126.8804963664038,
+    "signal": "music_dualmono",
+    "stream_identical_to_previous_q": null
+   },
+   {
+    "bytes": 428514,
+    "encode_s_median": 0.15490233400123543,
+    "kbps": 114.2704,
+    "mode": "VBR -V2",
+    "q": 0,
+    "realtime_x": 193.67041945127008,
+    "signal": "music_mono",
+    "stream_identical_to_previous_q": false
+   },
+   {
+    "bytes": 428514,
+    "encode_s_median": 0.15482183299900498,
+    "kbps": 114.2704,
+    "mode": "VBR -V2",
+    "q": 1,
+    "realtime_x": 193.7711201248522,
+    "signal": "music_mono",
+    "stream_identical_to_previous_q": true
+   },
+   {
+    "bytes": 428514,
+    "encode_s_median": 0.15591800000038347,
+    "kbps": 114.2704,
+    "mode": "VBR -V2",
+    "q": 2,
+    "realtime_x": 192.4088302821112,
+    "signal": "music_mono",
+    "stream_identical_to_previous_q": true
+   },
+   {
+    "bytes": 428514,
+    "encode_s_median": 0.15515787500044098,
+    "kbps": 114.2704,
+    "mode": "VBR -V2",
+    "q": 3,
+    "realtime_x": 193.35144928940755,
+    "signal": "music_mono",
+    "stream_identical_to_previous_q": true
+   },
+   {
+    "bytes": 428514,
+    "encode_s_median": 0.15383920899694203,
+    "kbps": 114.2704,
+    "mode": "VBR -V2",
+    "q": 4,
+    "realtime_x": 195.0088029937565,
+    "signal": "music_mono",
+    "stream_identical_to_previous_q": true
+   },
+   {
+    "bytes": 432963,
+    "encode_s_median": 0.11988295799892512,
+    "kbps": 115.4568,
+    "mode": "VBR -V2",
+    "q": 5,
+    "realtime_x": 250.24407556134028,
+    "signal": "music_mono",
+    "stream_identical_to_previous_q": false
+   },
+   {
+    "bytes": 306158,
+    "encode_s_median": 0.13488362499992945,
+    "kbps": 81.64213333333333,
+    "mode": "VBR -V5",
+    "q": 0,
+    "realtime_x": 222.41395128590065,
+    "signal": "music_mono",
+    "stream_identical_to_previous_q": false
+   },
+   {
+    "bytes": 306158,
+    "encode_s_median": 0.1359922910014575,
+    "kbps": 81.64213333333333,
+    "mode": "VBR -V5",
+    "q": 1,
+    "realtime_x": 220.60073978515794,
+    "signal": "music_mono",
+    "stream_identical_to_previous_q": true
+   },
+   {
+    "bytes": 306158,
+    "encode_s_median": 0.1354254170000786,
+    "kbps": 81.64213333333333,
+    "mode": "VBR -V5",
+    "q": 2,
+    "realtime_x": 221.52414712507468,
+    "signal": "music_mono",
+    "stream_identical_to_previous_q": true
+   },
+   {
+    "bytes": 306158,
+    "encode_s_median": 0.13533041600021534,
+    "kbps": 81.64213333333333,
+    "mode": "VBR -V5",
+    "q": 3,
+    "realtime_x": 221.67965551773864,
+    "signal": "music_mono",
+    "stream_identical_to_previous_q": true
+   },
+   {
+    "bytes": 306158,
+    "encode_s_median": 0.1360374169998977,
+    "kbps": 81.64213333333333,
+    "mode": "VBR -V5",
+    "q": 4,
+    "realtime_x": 220.52756264860986,
+    "signal": "music_mono",
+    "stream_identical_to_previous_q": true
+   },
+   {
+    "bytes": 308726,
+    "encode_s_median": 0.11525395799981197,
+    "kbps": 82.32693333333333,
+    "mode": "VBR -V5",
+    "q": 5,
+    "realtime_x": 260.2947484029047,
+    "signal": "music_mono",
+    "stream_identical_to_previous_q": false
+   },
+   {
+    "bytes": 238472,
+    "encode_s_median": 0.12162075000014738,
+    "kbps": 63.592533333333336,
+    "mode": "VBR -V7",
+    "q": 0,
+    "realtime_x": 246.66843445681468,
+    "signal": "music_mono",
+    "stream_identical_to_previous_q": false
+   },
+   {
+    "bytes": 238472,
+    "encode_s_median": 0.12164704099996015,
+    "kbps": 63.592533333333336,
+    "mode": "VBR -V7",
+    "q": 1,
+    "realtime_x": 246.6151231743469,
+    "signal": "music_mono",
+    "stream_identical_to_previous_q": true
+   },
+   {
+    "bytes": 238472,
+    "encode_s_median": 0.12168445800125482,
+    "kbps": 63.592533333333336,
+    "mode": "VBR -V7",
+    "q": 2,
+    "realtime_x": 246.5392909889169,
+    "signal": "music_mono",
+    "stream_identical_to_previous_q": true
+   },
+   {
+    "bytes": 238472,
+    "encode_s_median": 0.12277041599736549,
+    "kbps": 63.592533333333336,
+    "mode": "VBR -V7",
+    "q": 3,
+    "realtime_x": 244.35854319043577,
+    "signal": "music_mono",
+    "stream_identical_to_previous_q": true
+   },
+   {
+    "bytes": 238472,
+    "encode_s_median": 0.12207658300030744,
+    "kbps": 63.592533333333336,
+    "mode": "VBR -V7",
+    "q": 4,
+    "realtime_x": 245.7473764638747,
+    "signal": "music_mono",
+    "stream_identical_to_previous_q": true
+   },
+   {
+    "bytes": 240593,
+    "encode_s_median": 0.1083891250018496,
+    "kbps": 64.15813333333332,
+    "mode": "VBR -V7",
+    "q": 5,
+    "realtime_x": 276.7805349428558,
+    "signal": "music_mono",
+    "stream_identical_to_previous_q": false
+   },
+   {
+    "bytes": 480653,
+    "encode_s_median": 1.34563658299885,
+    "kbps": 128.17413333333334,
+    "mode": "CBR 128",
+    "q": 0,
+    "realtime_x": 22.294280921779638,
+    "signal": "music_mono",
+    "stream_identical_to_previous_q": false
+   },
+   {
+    "bytes": 480653,
+    "encode_s_median": 0.5582300829992164,
+    "kbps": 128.17413333333334,
+    "mode": "CBR 128",
+    "q": 1,
+    "realtime_x": 53.74128144226529,
+    "signal": "music_mono",
+    "stream_identical_to_previous_q": false
+   },
+   {
+    "bytes": 480653,
+    "encode_s_median": 0.5577766670030542,
+    "kbps": 128.17413333333334,
+    "mode": "CBR 128",
+    "q": 2,
+    "realtime_x": 53.78496766670186,
+    "signal": "music_mono",
+    "stream_identical_to_previous_q": false
+   },
+   {
+    "bytes": 480653,
+    "encode_s_median": 0.1947694579976087,
+    "kbps": 128.17413333333334,
+    "mode": "CBR 128",
+    "q": 3,
+    "realtime_x": 154.02825632121608,
+    "signal": "music_mono",
+    "stream_identical_to_previous_q": false
+   },
+   {
+    "bytes": 480653,
+    "encode_s_median": 0.1900434170020162,
+    "kbps": 128.17413333333334,
+    "mode": "CBR 128",
+    "q": 4,
+    "realtime_x": 157.8586644739277,
+    "signal": "music_mono",
+    "stream_identical_to_previous_q": false
+   },
+   {
+    "bytes": 480653,
+    "encode_s_median": 0.14356716700058314,
+    "kbps": 128.17413333333334,
+    "mode": "CBR 128",
+    "q": 5,
+    "realtime_x": 208.96142639548043,
+    "signal": "music_mono",
+    "stream_identical_to_previous_q": false
+   },
+   {
+    "bytes": 306158,
+    "encode_s_median": 0.16643937499975436,
+    "kbps": 81.64213333333333,
+    "mode": "VBR -V5",
+    "q": "0 +replaygain",
+    "realtime_x": 180.24581022395859,
+    "signal": "music_mono",
+    "stream_identical_to_previous_q": null
+   },
+   {
+    "bytes": 514742,
+    "encode_s_median": 0.2350199579996115,
+    "kbps": 137.26453333333333,
+    "mode": "VBR -V2",
+    "q": 0,
+    "realtime_x": 127.64873356010723,
+    "signal": "transient_stereo",
+    "stream_identical_to_previous_q": false
+   },
+   {
+    "bytes": 514742,
+    "encode_s_median": 0.23541075000321143,
+    "kbps": 137.26453333333333,
+    "mode": "VBR -V2",
+    "q": 1,
+    "realtime_x": 127.43683115401801,
+    "signal": "transient_stereo",
+    "stream_identical_to_previous_q": true
+   },
+   {
+    "bytes": 514742,
+    "encode_s_median": 0.23487187499995343,
+    "kbps": 137.26453333333333,
+    "mode": "VBR -V2",
+    "q": 2,
+    "realtime_x": 127.72921406620502,
+    "signal": "transient_stereo",
+    "stream_identical_to_previous_q": true
+   },
+   {
+    "bytes": 514742,
+    "encode_s_median": 0.23521400000026915,
+    "kbps": 137.26453333333333,
+    "mode": "VBR -V2",
+    "q": 3,
+    "realtime_x": 127.54342853727104,
+    "signal": "transient_stereo",
+    "stream_identical_to_previous_q": true
+   },
+   {
+    "bytes": 514742,
+    "encode_s_median": 0.23733116700168466,
+    "kbps": 137.26453333333333,
+    "mode": "VBR -V2",
+    "q": 4,
+    "realtime_x": 126.40564818773697,
+    "signal": "transient_stereo",
+    "stream_identical_to_previous_q": true
+   },
+   {
+    "bytes": 518920,
+    "encode_s_median": 0.20636649999869405,
+    "kbps": 138.37866666666665,
+    "mode": "VBR -V2",
+    "q": 5,
+    "realtime_x": 145.37243205747953,
+    "signal": "transient_stereo",
+    "stream_identical_to_previous_q": false
+   },
+   {
+    "bytes": 367012,
+    "encode_s_median": 0.2195081250029034,
+    "kbps": 97.86986666666667,
+    "mode": "VBR -V5",
+    "q": 0,
+    "realtime_x": 136.6692007396227,
+    "signal": "transient_stereo",
+    "stream_identical_to_previous_q": false
+   },
+   {
+    "bytes": 367012,
+    "encode_s_median": 0.21657137500005774,
+    "kbps": 97.86986666666667,
+    "mode": "VBR -V5",
+    "q": 1,
+    "realtime_x": 138.52246170571712,
+    "signal": "transient_stereo",
+    "stream_identical_to_previous_q": true
+   },
+   {
+    "bytes": 367012,
+    "encode_s_median": 0.21668604200021946,
+    "kbps": 97.86986666666667,
+    "mode": "VBR -V5",
+    "q": 2,
+    "realtime_x": 138.44915769872068,
+    "signal": "transient_stereo",
+    "stream_identical_to_previous_q": true
+   },
+   {
+    "bytes": 367012,
+    "encode_s_median": 0.2172644999991462,
+    "kbps": 97.86986666666667,
+    "mode": "VBR -V5",
+    "q": 3,
+    "realtime_x": 138.0805423809131,
+    "signal": "transient_stereo",
+    "stream_identical_to_previous_q": true
+   },
+   {
+    "bytes": 367012,
+    "encode_s_median": 0.21789254100076505,
+    "kbps": 97.86986666666667,
+    "mode": "VBR -V5",
+    "q": 4,
+    "realtime_x": 137.68254692066154,
+    "signal": "transient_stereo",
+    "stream_identical_to_previous_q": true
+   },
+   {
+    "bytes": 369416,
+    "encode_s_median": 0.19699229199977708,
+    "kbps": 98.51093333333334,
+    "mode": "VBR -V5",
+    "q": 5,
+    "realtime_x": 152.29022260441513,
+    "signal": "transient_stereo",
+    "stream_identical_to_previous_q": false
+   },
+   {
+    "bytes": 279247,
+    "encode_s_median": 0.20111974999963422,
+    "kbps": 74.46586666666667,
+    "mode": "VBR -V7",
+    "q": 0,
+    "realtime_x": 149.1648632223069,
+    "signal": "transient_stereo",
+    "stream_identical_to_previous_q": false
+   },
+   {
+    "bytes": 279247,
+    "encode_s_median": 0.2030966249985795,
+    "kbps": 74.46586666666667,
+    "mode": "VBR -V7",
+    "q": 1,
+    "realtime_x": 147.71294205509238,
+    "signal": "transient_stereo",
+    "stream_identical_to_previous_q": true
+   },
+   {
+    "bytes": 279247,
+    "encode_s_median": 0.20303254200189258,
+    "kbps": 74.46586666666667,
+    "mode": "VBR -V7",
+    "q": 2,
+    "realtime_x": 147.75956457128115,
+    "signal": "transient_stereo",
+    "stream_identical_to_previous_q": true
+   },
+   {
+    "bytes": 279247,
+    "encode_s_median": 0.20180783400064684,
+    "kbps": 74.46586666666667,
+    "mode": "VBR -V7",
+    "q": 3,
+    "realtime_x": 148.65627069712193,
+    "signal": "transient_stereo",
+    "stream_identical_to_previous_q": true
+   },
+   {
+    "bytes": 279247,
+    "encode_s_median": 0.20402316699983203,
+    "kbps": 74.46586666666667,
+    "mode": "VBR -V7",
+    "q": 4,
+    "realtime_x": 147.0421248780277,
+    "signal": "transient_stereo",
+    "stream_identical_to_previous_q": true
+   },
+   {
+    "bytes": 281364,
+    "encode_s_median": 0.18809116600095876,
+    "kbps": 75.0304,
+    "mode": "VBR -V7",
+    "q": 5,
+    "realtime_x": 159.49712385666788,
+    "signal": "transient_stereo",
+    "stream_identical_to_previous_q": false
+   },
+   {
+    "bytes": 480653,
+    "encode_s_median": 1.8017309169990767,
+    "kbps": 128.17413333333334,
+    "mode": "CBR 128",
+    "q": 0,
+    "realtime_x": 16.650655054511326,
+    "signal": "transient_stereo",
+    "stream_identical_to_previous_q": false
+   },
+   {
+    "bytes": 480653,
+    "encode_s_median": 1.0177021659983438,
+    "kbps": 128.17413333333334,
+    "mode": "CBR 128",
+    "q": 1,
+    "realtime_x": 29.478172497128025,
+    "signal": "transient_stereo",
+    "stream_identical_to_previous_q": false
+   },
+   {
+    "bytes": 480653,
+    "encode_s_median": 0.6957529999999679,
+    "kbps": 128.17413333333334,
+    "mode": "CBR 128",
+    "q": 2,
+    "realtime_x": 43.118750476104864,
+    "signal": "transient_stereo",
+    "stream_identical_to_previous_q": false
+   },
+   {
+    "bytes": 480653,
+    "encode_s_median": 0.3664700419976725,
+    "kbps": 128.17413333333334,
+    "mode": "CBR 128",
+    "q": 3,
+    "realtime_x": 81.86208028483412,
+    "signal": "transient_stereo",
+    "stream_identical_to_previous_q": false
+   },
+   {
+    "bytes": 480653,
+    "encode_s_median": 0.34540920899962657,
+    "kbps": 128.17413333333334,
+    "mode": "CBR 128",
+    "q": 4,
+    "realtime_x": 86.85350366565483,
+    "signal": "transient_stereo",
+    "stream_identical_to_previous_q": false
+   },
+   {
+    "bytes": 480653,
+    "encode_s_median": 0.31874941700152704,
+    "kbps": 128.17413333333334,
+    "mode": "CBR 128",
+    "q": 5,
+    "realtime_x": 94.11781920170941,
+    "signal": "transient_stereo",
+    "stream_identical_to_previous_q": false
+   },
+   {
+    "bytes": 367012,
+    "encode_s_median": 0.24572483399970224,
+    "kbps": 97.86986666666667,
+    "mode": "VBR -V5",
+    "q": "0 +replaygain",
+    "realtime_x": 122.08778214104461,
+    "signal": "transient_stereo",
+    "stream_identical_to_previous_q": null
+   }
+  ]
+ },
+ "f13": {
+  "rows": [
+   {
+    "delay": 576,
+    "encoder_string": "LAME4.0 \u0000",
+    "file_bytes": 481070,
+    "first_frame_bytes": 417,
+    "has_toc": true,
+    "id3_size": 0,
+    "kind": "Info",
+    "lame_music_len": 481070,
+    "lame_tag_lowpass_hz": 17000,
+    "mode": "CBR128",
+    "music_len_eq_file_bytes": true,
+    "padding": 1224,
+    "scanned_frames_total": 1151,
+    "signal": "music_stereo",
+    "trailing_bytes": 0,
+    "xing_bytes": 481070,
+    "xing_bytes_eq_file_bytes": true,
+    "xing_frames": 1150,
+    "xing_frames_eq_scanned_minus_1": true
+   },
+   {
+    "delay": 576,
+    "encoder_string": "LAME4.0 \u0000",
+    "file_bytes": 601219,
+    "first_frame_bytes": 417,
+    "has_toc": true,
+    "id3_size": 0,
+    "kind": "Xing",
+    "lame_music_len": 601219,
+    "lame_tag_lowpass_hz": 17000,
+    "mode": "V5",
+    "music_len_eq_file_bytes": true,
+    "padding": 1224,
+    "scanned_frames_total": 1151,
+    "signal": "music_stereo",
+    "trailing_bytes": 0,
+    "xing_bytes": 601219,
+    "xing_bytes_eq_file_bytes": true,
+    "xing_frames": 1150,
+    "xing_frames_eq_scanned_minus_1": true
+   },
+   {
+    "delay": 576,
+    "encoder_string": "LAME4.0 \u0000",
+    "file_bytes": 1145006,
+    "first_frame_bytes": 417,
+    "has_toc": true,
+    "id3_size": 0,
+    "kind": "Xing",
+    "lame_music_len": 1145006,
+    "lame_tag_lowpass_hz": 22100,
+    "mode": "V0",
+    "music_len_eq_file_bytes": true,
+    "padding": 1224,
+    "scanned_frames_total": 1151,
+    "signal": "music_stereo",
+    "trailing_bytes": 0,
+    "xing_bytes": 1145006,
+    "xing_bytes_eq_file_bytes": true,
+    "xing_frames": 1150,
+    "xing_frames_eq_scanned_minus_1": true
+   },
+   {
+    "delay": 576,
+    "encoder_string": "LAME4.0 \u0000",
+    "file_bytes": 303563,
+    "first_frame_bytes": 417,
+    "has_toc": true,
+    "id3_size": 0,
+    "kind": "Xing",
+    "lame_music_len": 303563,
+    "lame_tag_lowpass_hz": 7200,
+    "mode": "V9",
+    "music_len_eq_file_bytes": true,
+    "padding": 1224,
+    "scanned_frames_total": 1151,
+    "signal": "music_stereo",
+    "trailing_bytes": 0,
+    "xing_bytes": 303563,
+    "xing_bytes_eq_file_bytes": true,
+    "xing_frames": 1150,
+    "xing_frames_eq_scanned_minus_1": true
+   },
+   {
+    "delay": 576,
+    "encoder_string": "LAME4.0 \u0000",
+    "file_bytes": 481070,
+    "first_frame_bytes": 417,
+    "has_toc": true,
+    "id3_size": 0,
+    "kind": "Info",
+    "lame_music_len": 481070,
+    "lame_tag_lowpass_hz": 17000,
+    "mode": "CBR128",
+    "music_len_eq_file_bytes": true,
+    "padding": 1224,
+    "scanned_frames_total": 1151,
+    "signal": "music_dualmono",
+    "trailing_bytes": 0,
+    "xing_bytes": 481070,
+    "xing_bytes_eq_file_bytes": true,
+    "xing_frames": 1150,
+    "xing_frames_eq_scanned_minus_1": true
+   },
+   {
+    "delay": 576,
+    "encoder_string": "LAME4.0 \u0000",
+    "file_bytes": 327753,
+    "first_frame_bytes": 417,
+    "has_toc": true,
+    "id3_size": 0,
+    "kind": "Xing",
+    "lame_music_len": 327753,
+    "lame_tag_lowpass_hz": 17000,
+    "mode": "V5",
+    "music_len_eq_file_bytes": true,
+    "padding": 1224,
+    "scanned_frames_total": 1151,
+    "signal": "music_dualmono",
+    "trailing_bytes": 0,
+    "xing_bytes": 327753,
+    "xing_bytes_eq_file_bytes": true,
+    "xing_frames": 1150,
+    "xing_frames_eq_scanned_minus_1": true
+   },
+   {
+    "delay": 576,
+    "encoder_string": "LAME4.0 \u0000",
+    "file_bytes": 718298,
+    "first_frame_bytes": 417,
+    "has_toc": true,
+    "id3_size": 0,
+    "kind": "Xing",
+    "lame_music_len": 718298,
+    "lame_tag_lowpass_hz": 22100,
+    "mode": "V0",
+    "music_len_eq_file_bytes": true,
+    "padding": 1224,
+    "scanned_frames_total": 1151,
+    "signal": "music_dualmono",
+    "trailing_bytes": 0,
+    "xing_bytes": 718298,
+    "xing_bytes_eq_file_bytes": true,
+    "xing_frames": 1150,
+    "xing_frames_eq_scanned_minus_1": true
+   },
+   {
+    "delay": 576,
+    "encoder_string": "LAME4.0 \u0000",
+    "file_bytes": 179518,
+    "first_frame_bytes": 417,
+    "has_toc": true,
+    "id3_size": 0,
+    "kind": "Xing",
+    "lame_music_len": 179518,
+    "lame_tag_lowpass_hz": 7200,
+    "mode": "V9",
+    "music_len_eq_file_bytes": true,
+    "padding": 1224,
+    "scanned_frames_total": 1151,
+    "signal": "music_dualmono",
+    "trailing_bytes": 0,
+    "xing_bytes": 179518,
+    "xing_bytes_eq_file_bytes": true,
+    "xing_frames": 1150,
+    "xing_frames_eq_scanned_minus_1": true
+   },
+   {
+    "delay": 576,
+    "encoder_string": "LAME4.0 \u0000",
+    "file_bytes": 481070,
+    "first_frame_bytes": 417,
+    "has_toc": true,
+    "id3_size": 0,
+    "kind": "Info",
+    "lame_music_len": 481070,
+    "lame_tag_lowpass_hz": 20500,
+    "mode": "CBR128",
+    "music_len_eq_file_bytes": true,
+    "padding": 1224,
+    "scanned_frames_total": 1151,
+    "signal": "music_mono",
+    "trailing_bytes": 0,
+    "xing_bytes": 481070,
+    "xing_bytes_eq_file_bytes": true,
+    "xing_frames": 1150,
+    "xing_frames_eq_scanned_minus_1": true
+   },
+   {
+    "delay": 576,
+    "encoder_string": "LAME4.0 \u0000",
+    "file_bytes": 306575,
+    "first_frame_bytes": 417,
+    "has_toc": true,
+    "id3_size": 0,
+    "kind": "Xing",
+    "lame_music_len": 306575,
+    "lame_tag_lowpass_hz": 17000,
+    "mode": "V5",
+    "music_len_eq_file_bytes": true,
+    "padding": 1224,
+    "scanned_frames_total": 1151,
+    "signal": "music_mono",
+    "trailing_bytes": 0,
+    "xing_bytes": 306575,
+    "xing_bytes_eq_file_bytes": true,
+    "xing_frames": 1150,
+    "xing_frames_eq_scanned_minus_1": true
+   },
+   {
+    "delay": 576,
+    "encoder_string": "LAME4.0 \u0000",
+    "file_bytes": 602656,
+    "first_frame_bytes": 417,
+    "has_toc": true,
+    "id3_size": 0,
+    "kind": "Xing",
+    "lame_music_len": 602656,
+    "lame_tag_lowpass_hz": 22100,
+    "mode": "V0",
+    "music_len_eq_file_bytes": true,
+    "padding": 1224,
+    "scanned_frames_total": 1151,
+    "signal": "music_mono",
+    "trailing_bytes": 0,
+    "xing_bytes": 602656,
+    "xing_bytes_eq_file_bytes": true,
+    "xing_frames": 1150,
+    "xing_frames_eq_scanned_minus_1": true
+   },
+   {
+    "delay": 576,
+    "encoder_string": "LAME4.0 \u0000",
+    "file_bytes": 157020,
+    "first_frame_bytes": 417,
+    "has_toc": true,
+    "id3_size": 0,
+    "kind": "Xing",
+    "lame_music_len": 157020,
+    "lame_tag_lowpass_hz": 7200,
+    "mode": "V9",
+    "music_len_eq_file_bytes": true,
+    "padding": 1224,
+    "scanned_frames_total": 1151,
+    "signal": "music_mono",
+    "trailing_bytes": 0,
+    "xing_bytes": 157020,
+    "xing_bytes_eq_file_bytes": true,
+    "xing_frames": 1150,
+    "xing_frames_eq_scanned_minus_1": true
+   },
+   {
+    "delay": 576,
+    "encoder_string": "LAME4.0 \u0000",
+    "file_bytes": 481070,
+    "first_frame_bytes": 417,
+    "has_toc": true,
+    "id3_size": 0,
+    "kind": "Info",
+    "lame_music_len": 481070,
+    "lame_tag_lowpass_hz": 17000,
+    "mode": "CBR128",
+    "music_len_eq_file_bytes": true,
+    "padding": 1224,
+    "scanned_frames_total": 1151,
+    "signal": "transient_stereo",
+    "trailing_bytes": 0,
+    "xing_bytes": 481070,
+    "xing_bytes_eq_file_bytes": true,
+    "xing_frames": 1150,
+    "xing_frames_eq_scanned_minus_1": true
+   },
+   {
+    "delay": 576,
+    "encoder_string": "LAME4.0 \u0000",
+    "file_bytes": 367429,
+    "first_frame_bytes": 417,
+    "has_toc": true,
+    "id3_size": 0,
+    "kind": "Xing",
+    "lame_music_len": 367429,
+    "lame_tag_lowpass_hz": 17000,
+    "mode": "V5",
+    "music_len_eq_file_bytes": true,
+    "padding": 1224,
+    "scanned_frames_total": 1151,
+    "signal": "transient_stereo",
+    "trailing_bytes": 0,
+    "xing_bytes": 367429,
+    "xing_bytes_eq_file_bytes": true,
+    "xing_frames": 1150,
+    "xing_frames_eq_scanned_minus_1": true
+   },
+   {
+    "delay": 576,
+    "encoder_string": "LAME4.0 \u0000",
+    "file_bytes": 698772,
+    "first_frame_bytes": 417,
+    "has_toc": true,
+    "id3_size": 0,
+    "kind": "Xing",
+    "lame_music_len": 698772,
+    "lame_tag_lowpass_hz": 22100,
+    "mode": "V0",
+    "music_len_eq_file_bytes": true,
+    "padding": 1224,
+    "scanned_frames_total": 1151,
+    "signal": "transient_stereo",
+    "trailing_bytes": 0,
+    "xing_bytes": 698772,
+    "xing_bytes_eq_file_bytes": true,
+    "xing_frames": 1150,
+    "xing_frames_eq_scanned_minus_1": true
+   },
+   {
+    "delay": 576,
+    "encoder_string": "LAME4.0 \u0000",
+    "file_bytes": 231641,
+    "first_frame_bytes": 417,
+    "has_toc": true,
+    "id3_size": 0,
+    "kind": "Xing",
+    "lame_music_len": 231641,
+    "lame_tag_lowpass_hz": 7200,
+    "mode": "V9",
+    "music_len_eq_file_bytes": true,
+    "padding": 1224,
+    "scanned_frames_total": 1151,
+    "signal": "transient_stereo",
+    "trailing_bytes": 0,
+    "xing_bytes": 231641,
+    "xing_bytes_eq_file_bytes": true,
+    "xing_frames": 1150,
+    "xing_frames_eq_scanned_minus_1": true
+   }
+  ]
+ },
+ "f14": {
+  "identity": [
+   {
+    "decoded_pcm_default_eq_q3": true,
+    "default_stderr_qval": 3,
+    "identical_stream_groups": [
+     [
+      "default",
+      "q3"
+     ],
+     [
+      "q0"
+     ],
+     [
+      "q1"
+     ],
+     [
+      "q2"
+     ],
+     [
+      "q4"
+     ],
+     [
+      "q5",
+      "q6"
+     ],
+     [
+      "q7",
+      "q8",
+      "q9"
+     ]
+    ],
+    "signal": "music_stereo",
+    "stream_default_eq_q3": true
+   },
+   {
+    "decoded_pcm_default_eq_q3": true,
+    "default_stderr_qval": 3,
+    "identical_stream_groups": [
+     [
+      "default",
+      "q3"
+     ],
+     [
+      "q0"
+     ],
+     [
+      "q1"
+     ],
+     [
+      "q2"
+     ],
+     [
+      "q4"
+     ],
+     [
+      "q5",
+      "q6"
+     ],
+     [
+      "q7",
+      "q8",
+      "q9"
+     ]
+    ],
+    "signal": "music_dualmono",
+    "stream_default_eq_q3": true
+   },
+   {
+    "decoded_pcm_default_eq_q3": true,
+    "default_stderr_qval": 3,
+    "identical_stream_groups": [
+     [
+      "default",
+      "q3"
+     ],
+     [
+      "q0"
+     ],
+     [
+      "q1"
+     ],
+     [
+      "q2"
+     ],
+     [
+      "q4"
+     ],
+     [
+      "q5",
+      "q6"
+     ],
+     [
+      "q7",
+      "q8",
+      "q9"
+     ]
+    ],
+    "signal": "music_mono",
+    "stream_default_eq_q3": true
+   },
+   {
+    "decoded_pcm_default_eq_q3": true,
+    "default_stderr_qval": 3,
+    "identical_stream_groups": [
+     [
+      "default",
+      "q3"
+     ],
+     [
+      "q0"
+     ],
+     [
+      "q1"
+     ],
+     [
+      "q2"
+     ],
+     [
+      "q4"
+     ],
+     [
+      "q5",
+      "q6"
+     ],
+     [
+      "q7",
+      "q8",
+      "q9"
+     ]
+    ],
+    "signal": "transient_stereo",
+    "stream_default_eq_q3": true
+   }
+  ],
+  "rows": [
+   {
+    "bytes": 480653,
+    "family": "CBR128",
+    "hf_lsd_db_12_16k": 6.664056195159837,
+    "kbps": 128.17413333333334,
+    "lag_removed_samples": 1105,
+    "q_arg": "default",
+    "qval_reported": 3,
+    "signal": "music_stereo",
+    "snr_db": 20.03358860631295,
+    "visqol_moslqo": 3.45146969391674
+   },
+   {
+    "bytes": 480653,
+    "family": "CBR128",
+    "hf_lsd_db_12_16k": 6.518901536044834,
+    "kbps": 128.17413333333334,
+    "lag_removed_samples": 1105,
+    "q_arg": 0,
+    "qval_reported": 0,
+    "signal": "music_stereo",
+    "snr_db": 19.853694089122776,
+    "visqol_moslqo": 3.381670107954049
+   },
+   {
+    "bytes": 480653,
+    "family": "CBR128",
+    "hf_lsd_db_12_16k": 6.425265361890185,
+    "kbps": 128.17413333333334,
+    "lag_removed_samples": 1105,
+    "q_arg": 2,
+    "qval_reported": 2,
+    "signal": "music_stereo",
+    "snr_db": 19.903158605091093,
+    "visqol_moslqo": 3.3931773646804677
+   },
+   {
+    "bytes": 480653,
+    "family": "CBR128",
+    "hf_lsd_db_12_16k": 6.664056195159837,
+    "kbps": 128.17413333333334,
+    "lag_removed_samples": 1105,
+    "q_arg": 3,
+    "qval_reported": 3,
+    "signal": "music_stereo",
+    "snr_db": 20.03358860631295,
+    "visqol_moslqo": 3.451469693916768
+   },
+   {
+    "bytes": 480653,
+    "family": "CBR128",
+    "hf_lsd_db_12_16k": 5.484345680008766,
+    "kbps": 128.17413333333334,
+    "lag_removed_samples": 1105,
+    "q_arg": 4,
+    "qval_reported": 4,
+    "signal": "music_stereo",
+    "snr_db": 20.175276798904754,
+    "visqol_moslqo": 3.535440562584137
+   },
+   {
+    "bytes": 480653,
+    "family": "CBR128",
+    "hf_lsd_db_12_16k": 5.480937359062157,
+    "kbps": 128.17413333333334,
+    "lag_removed_samples": 1105,
+    "q_arg": 5,
+    "qval_reported": 5,
+    "signal": "music_stereo",
+    "snr_db": 20.148829239682083,
+    "visqol_moslqo": 3.530483871989004
+   },
+   {
+    "bytes": 483590,
+    "family": "ABR128",
+    "hf_lsd_db_12_16k": 5.683448716291719,
+    "kbps": 128.95733333333334,
+    "lag_removed_samples": 1105,
+    "q_arg": "default",
+    "qval_reported": 3,
+    "signal": "music_stereo",
+    "snr_db": 20.209212118550084,
+    "visqol_moslqo": 3.4999397568493453
+   },
+   {
+    "bytes": 470016,
+    "family": "ABR128",
+    "hf_lsd_db_12_16k": 6.063786570764257,
+    "kbps": 125.33760000000001,
+    "lag_removed_samples": 1105,
+    "q_arg": 0,
+    "qval_reported": 0,
+    "signal": "music_stereo",
+    "snr_db": 19.902261884242314,
+    "visqol_moslqo": 3.3808163726128537
+   },
+   {
+    "bytes": 472775,
+    "family": "ABR128",
+    "hf_lsd_db_12_16k": 5.978398980808704,
+    "kbps": 126.07333333333332,
+    "lag_removed_samples": 1105,
+    "q_arg": 2,
+    "qval_reported": 2,
+    "signal": "music_stereo",
+    "snr_db": 19.973295498561114,
+    "visqol_moslqo": 3.3893779296101236
+   },
+   {
+    "bytes": 483590,
+    "family": "ABR128",
+    "hf_lsd_db_12_16k": 5.683448716291719,
+    "kbps": 128.95733333333334,
+    "lag_removed_samples": 1105,
+    "q_arg": 3,
+    "qval_reported": 3,
+    "signal": "music_stereo",
+    "snr_db": 20.209212118550084,
+    "visqol_moslqo": 3.499939756849349
+   },
+   {
+    "bytes": 477823,
+    "family": "ABR128",
+    "hf_lsd_db_12_16k": 5.416429475905476,
+    "kbps": 127.41946666666666,
+    "lag_removed_samples": 1105,
+    "q_arg": 4,
+    "qval_reported": 4,
+    "signal": "music_stereo",
+    "snr_db": 20.196646814479532,
+    "visqol_moslqo": 3.5424085148200732
+   },
+   {
+    "bytes": 600802,
+    "family": "VBR-V5",
+    "hf_lsd_db_12_16k": 2.735530976377713,
+    "kbps": 160.21386666666666,
+    "lag_removed_samples": 1105,
+    "q_arg": "default",
+    "qval_reported": null,
+    "signal": "music_stereo",
+    "snr_db": 22.422744584077154,
+    "visqol_moslqo": 3.689500217125035
+   },
+   {
+    "bytes": 600802,
+    "family": "VBR-V5",
+    "hf_lsd_db_12_16k": 2.735530976377713,
+    "kbps": 160.21386666666666,
+    "lag_removed_samples": 1105,
+    "q_arg": 0,
+    "qval_reported": null,
+    "signal": "music_stereo",
+    "snr_db": 22.422744584077154,
+    "visqol_moslqo": 3.68950021712506
+   },
+   {
+    "bytes": 600802,
+    "family": "VBR-V5",
+    "hf_lsd_db_12_16k": 2.735530976377713,
+    "kbps": 160.21386666666666,
+    "lag_removed_samples": 1105,
+    "q_arg": 2,
+    "qval_reported": null,
+    "signal": "music_stereo",
+    "snr_db": 22.422744584077154,
+    "visqol_moslqo": 3.6895002171250564
+   },
+   {
+    "bytes": 600802,
+    "family": "VBR-V5",
+    "hf_lsd_db_12_16k": 2.735530976377713,
+    "kbps": 160.21386666666666,
+    "lag_removed_samples": 1105,
+    "q_arg": 4,
+    "qval_reported": null,
+    "signal": "music_stereo",
+    "snr_db": 22.422744584077154,
+    "visqol_moslqo": 3.689500217125076
+   },
+   {
+    "bytes": 480653,
+    "family": "CBR128",
+    "hf_lsd_db_12_16k": 2.97574720957808,
+    "kbps": 128.17413333333334,
+    "lag_removed_samples": 1105,
+    "q_arg": "default",
+    "qval_reported": 3,
+    "signal": "music_dualmono",
+    "snr_db": 21.316578215039137,
+    "visqol_moslqo": 3.8494103167478873
+   },
+   {
+    "bytes": 480653,
+    "family": "CBR128",
+    "hf_lsd_db_12_16k": 4.252414931621905,
+    "kbps": 128.17413333333334,
+    "lag_removed_samples": 1105,
+    "q_arg": 0,
+    "qval_reported": 0,
+    "signal": "music_dualmono",
+    "snr_db": 20.44242868053679,
+    "visqol_moslqo": 3.630878713377447
+   },
+   {
+    "bytes": 480653,
+    "family": "CBR128",
+    "hf_lsd_db_12_16k": 3.9887840536113988,
+    "kbps": 128.17413333333334,
+    "lag_removed_samples": 1105,
+    "q_arg": 2,
+    "qval_reported": 2,
+    "signal": "music_dualmono",
+    "snr_db": 20.67196250370012,
+    "visqol_moslqo": 3.7027404029228936
+   },
+   {
+    "bytes": 480653,
+    "family": "CBR128",
+    "hf_lsd_db_12_16k": 2.97574720957808,
+    "kbps": 128.17413333333334,
+    "lag_removed_samples": 1105,
+    "q_arg": 3,
+    "qval_reported": 3,
+    "signal": "music_dualmono",
+    "snr_db": 21.316578215039137,
+    "visqol_moslqo": 3.8494103167478766
+   },
+   {
+    "bytes": 480653,
+    "family": "CBR128",
+    "hf_lsd_db_12_16k": 3.1420694378978897,
+    "kbps": 128.17413333333334,
+    "lag_removed_samples": 1105,
+    "q_arg": 4,
+    "qval_reported": 4,
+    "signal": "music_dualmono",
+    "snr_db": 21.273275237383803,
+    "visqol_moslqo": 3.8490422408387577
+   },
+   {
+    "bytes": 480653,
+    "family": "CBR128",
+    "hf_lsd_db_12_16k": 3.1457730836791,
+    "kbps": 128.17413333333334,
+    "lag_removed_samples": 1105,
+    "q_arg": 5,
+    "qval_reported": 5,
+    "signal": "music_dualmono",
+    "snr_db": 21.271019576947623,
+    "visqol_moslqo": 3.847191401622501
+   },
+   {
+    "bytes": 341857,
+    "family": "ABR128",
+    "hf_lsd_db_12_16k": 3.540001405224917,
+    "kbps": 91.16186666666667,
+    "lag_removed_samples": 1105,
+    "q_arg": "default",
+    "qval_reported": 3,
+    "signal": "music_dualmono",
+    "snr_db": 21.04512683585442,
+    "visqol_moslqo": 3.7847105356855817
+   },
+   {
+    "bytes": 287233,
+    "family": "ABR128",
+    "hf_lsd_db_12_16k": 5.1046685755788905,
+    "kbps": 76.59546666666667,
+    "lag_removed_samples": 1105,
+    "q_arg": 0,
+    "qval_reported": 0,
+    "signal": "music_dualmono",
+    "snr_db": 19.98573300263114,
+    "visqol_moslqo": 3.5149560331958978
+   },
+   {
+    "bytes": 298659,
+    "family": "ABR128",
+    "hf_lsd_db_12_16k": 4.896164272094154,
+    "kbps": 79.6424,
+    "lag_removed_samples": 1105,
+    "q_arg": 2,
+    "qval_reported": 2,
+    "signal": "music_dualmono",
+    "snr_db": 20.196837857243043,
+    "visqol_moslqo": 3.5653203270333336
+   },
+   {
+    "bytes": 341857,
+    "family": "ABR128",
+    "hf_lsd_db_12_16k": 3.540001405224917,
+    "kbps": 91.16186666666667,
+    "lag_removed_samples": 1105,
+    "q_arg": 3,
+    "qval_reported": 3,
+    "signal": "music_dualmono",
+    "snr_db": 21.04512683585442,
+    "visqol_moslqo": 3.7847105356855817
+   },
+   {
+    "bytes": 339868,
+    "family": "ABR128",
+    "hf_lsd_db_12_16k": 3.690371041497633,
+    "kbps": 90.63146666666665,
+    "lag_removed_samples": 1105,
+    "q_arg": 4,
+    "qval_reported": 4,
+    "signal": "music_dualmono",
+    "snr_db": 20.98532276549523,
+    "visqol_moslqo": 3.7828832706680497
+   },
+   {
+    "bytes": 327336,
+    "family": "VBR-V5",
+    "hf_lsd_db_12_16k": 2.6013704320733684,
+    "kbps": 87.28960000000001,
+    "lag_removed_samples": 1105,
+    "q_arg": "default",
+    "qval_reported": null,
+    "signal": "music_dualmono",
+    "snr_db": 22.44680361469039,
+    "visqol_moslqo": 3.704082969916568
+   },
+   {
+    "bytes": 327336,
+    "family": "VBR-V5",
+    "hf_lsd_db_12_16k": 2.6013704320733684,
+    "kbps": 87.28960000000001,
+    "lag_removed_samples": 1105,
+    "q_arg": 0,
+    "qval_reported": null,
+    "signal": "music_dualmono",
+    "snr_db": 22.44680361469039,
+    "visqol_moslqo": 3.704082969916543
+   },
+   {
+    "bytes": 327336,
+    "family": "VBR-V5",
+    "hf_lsd_db_12_16k": 2.6013704320733684,
+    "kbps": 87.28960000000001,
+    "lag_removed_samples": 1105,
+    "q_arg": 2,
+    "qval_reported": null,
+    "signal": "music_dualmono",
+    "snr_db": 22.44680361469039,
+    "visqol_moslqo": 3.7040829699165414
+   },
+   {
+    "bytes": 327336,
+    "family": "VBR-V5",
+    "hf_lsd_db_12_16k": 2.6013704320733684,
+    "kbps": 87.28960000000001,
+    "lag_removed_samples": 1105,
+    "q_arg": 4,
+    "qval_reported": null,
+    "signal": "music_dualmono",
+    "snr_db": 22.44680361469039,
+    "visqol_moslqo": 3.704082969916527
+   },
+   {
+    "bytes": 480653,
+    "family": "CBR128",
+    "hf_lsd_db_12_16k": 2.13204766314797,
+    "kbps": 128.17413333333334,
+    "lag_removed_samples": 1105,
+    "q_arg": "default",
+    "qval_reported": 3,
+    "signal": "music_mono",
+    "snr_db": 23.361570543499365,
+    "visqol_moslqo": 4.645180621560959
+   },
+   {
+    "bytes": 480653,
+    "family": "CBR128",
+    "hf_lsd_db_12_16k": 4.006691064261922,
+    "kbps": 128.17413333333334,
+    "lag_removed_samples": 1105,
+    "q_arg": 0,
+    "qval_reported": 0,
+    "signal": "music_mono",
+    "snr_db": 22.043874231001897,
+    "visqol_moslqo": 4.2427293425962675
+   },
+   {
+    "bytes": 480653,
+    "family": "CBR128",
+    "hf_lsd_db_12_16k": 3.659252894203875,
+    "kbps": 128.17413333333334,
+    "lag_removed_samples": 1105,
+    "q_arg": 2,
+    "qval_reported": 2,
+    "signal": "music_mono",
+    "snr_db": 22.244111065286212,
+    "visqol_moslqo": 4.349214337692578
+   },
+   {
+    "bytes": 480653,
+    "family": "CBR128",
+    "hf_lsd_db_12_16k": 2.13204766314797,
+    "kbps": 128.17413333333334,
+    "lag_removed_samples": 1105,
+    "q_arg": 3,
+    "qval_reported": 3,
+    "signal": "music_mono",
+    "snr_db": 23.361570543499365,
+    "visqol_moslqo": 4.645180621560978
+   },
+   {
+    "bytes": 480653,
+    "family": "CBR128",
+    "hf_lsd_db_12_16k": 2.261281774375433,
+    "kbps": 128.17413333333334,
+    "lag_removed_samples": 1105,
+    "q_arg": 4,
+    "qval_reported": 4,
+    "signal": "music_mono",
+    "snr_db": 23.31161991112239,
+    "visqol_moslqo": 4.644889607070248
+   },
+   {
+    "bytes": 480653,
+    "family": "CBR128",
+    "hf_lsd_db_12_16k": 2.252060128828803,
+    "kbps": 128.17413333333334,
+    "lag_removed_samples": 1105,
+    "q_arg": 5,
+    "qval_reported": 5,
+    "signal": "music_mono",
+    "snr_db": 23.306190626425312,
+    "visqol_moslqo": 4.641687135551715
+   },
+   {
+    "bytes": 461985,
+    "family": "ABR128",
+    "hf_lsd_db_12_16k": 1.865481905675368,
+    "kbps": 123.196,
+    "lag_removed_samples": 1105,
+    "q_arg": "default",
+    "qval_reported": 3,
+    "signal": "music_mono",
+    "snr_db": 23.462918206990153,
+    "visqol_moslqo": 4.6344101126199195
+   },
+   {
+    "bytes": 345844,
+    "family": "ABR128",
+    "hf_lsd_db_12_16k": 3.995108154215046,
+    "kbps": 92.22506666666666,
+    "lag_removed_samples": 1105,
+    "q_arg": 0,
+    "qval_reported": 0,
+    "signal": "music_mono",
+    "snr_db": 21.641362153585252,
+    "visqol_moslqo": 4.086035411001644
+   },
+   {
+    "bytes": 377625,
+    "family": "ABR128",
+    "hf_lsd_db_12_16k": 3.4529864478840437,
+    "kbps": 100.7,
+    "lag_removed_samples": 1105,
+    "q_arg": 2,
+    "qval_reported": 2,
+    "signal": "music_mono",
+    "snr_db": 22.073855673590682,
+    "visqol_moslqo": 4.1984460838213415
+   },
+   {
+    "bytes": 461985,
+    "family": "ABR128",
+    "hf_lsd_db_12_16k": 1.865481905675368,
+    "kbps": 123.196,
+    "lag_removed_samples": 1105,
+    "q_arg": 3,
+    "qval_reported": 3,
+    "signal": "music_mono",
+    "snr_db": 23.462918206990153,
+    "visqol_moslqo": 4.634410112619914
+   },
+   {
+    "bytes": 460709,
+    "family": "ABR128",
+    "hf_lsd_db_12_16k": 1.926079650181171,
+    "kbps": 122.85573333333333,
+    "lag_removed_samples": 1105,
+    "q_arg": 4,
+    "qval_reported": 4,
+    "signal": "music_mono",
+    "snr_db": 23.436882612776362,
+    "visqol_moslqo": 4.633116205489584
+   },
+   {
+    "bytes": 306158,
+    "family": "VBR-V5",
+    "hf_lsd_db_12_16k": 2.6019779877616314,
+    "kbps": 81.64213333333333,
+    "lag_removed_samples": 1105,
+    "q_arg": "default",
+    "qval_reported": null,
+    "signal": "music_mono",
+    "snr_db": 22.427432133851475,
+    "visqol_moslqo": 3.6959375090139113
+   },
+   {
+    "bytes": 306158,
+    "family": "VBR-V5",
+    "hf_lsd_db_12_16k": 2.6019779877616314,
+    "kbps": 81.64213333333333,
+    "lag_removed_samples": 1105,
+    "q_arg": 0,
+    "qval_reported": null,
+    "signal": "music_mono",
+    "snr_db": 22.427432133851475,
+    "visqol_moslqo": 3.6959375090139215
+   },
+   {
+    "bytes": 306158,
+    "family": "VBR-V5",
+    "hf_lsd_db_12_16k": 2.6019779877616314,
+    "kbps": 81.64213333333333,
+    "lag_removed_samples": 1105,
+    "q_arg": 2,
+    "qval_reported": null,
+    "signal": "music_mono",
+    "snr_db": 22.427432133851475,
+    "visqol_moslqo": 3.6959375090139224
+   },
+   {
+    "bytes": 306158,
+    "family": "VBR-V5",
+    "hf_lsd_db_12_16k": 2.6019779877616314,
+    "kbps": 81.64213333333333,
+    "lag_removed_samples": 1105,
+    "q_arg": 4,
+    "qval_reported": null,
+    "signal": "music_mono",
+    "snr_db": 22.427432133851475,
+    "visqol_moslqo": 3.695937509013948
+   },
+   {
+    "bytes": 480653,
+    "family": "CBR128",
+    "hf_lsd_db_12_16k": NaN,
+    "kbps": 128.17413333333334,
+    "lag_removed_samples": 1105,
+    "q_arg": "default",
+    "qval_reported": 3,
+    "signal": "transient_stereo",
+    "snr_db": 13.32743427557272,
+    "visqol_moslqo": 4.473429841734946
+   },
+   {
+    "bytes": 480653,
+    "family": "CBR128",
+    "hf_lsd_db_12_16k": NaN,
+    "kbps": 128.17413333333334,
+    "lag_removed_samples": 1105,
+    "q_arg": 0,
+    "qval_reported": 0,
+    "signal": "transient_stereo",
+    "snr_db": 13.193727084363054,
+    "visqol_moslqo": 4.482054978850442
+   },
+   {
+    "bytes": 480653,
+    "family": "CBR128",
+    "hf_lsd_db_12_16k": NaN,
+    "kbps": 128.17413333333334,
+    "lag_removed_samples": 1105,
+    "q_arg": 2,
+    "qval_reported": 2,
+    "signal": "transient_stereo",
+    "snr_db": 13.378644138945672,
+    "visqol_moslqo": 4.486486173112608
+   },
+   {
+    "bytes": 480653,
+    "family": "CBR128",
+    "hf_lsd_db_12_16k": NaN,
+    "kbps": 128.17413333333334,
+    "lag_removed_samples": 1105,
+    "q_arg": 3,
+    "qval_reported": 3,
+    "signal": "transient_stereo",
+    "snr_db": 13.32743427557272,
+    "visqol_moslqo": 4.473429841734928
+   },
+   {
+    "bytes": 480653,
+    "family": "CBR128",
+    "hf_lsd_db_12_16k": NaN,
+    "kbps": 128.17413333333334,
+    "lag_removed_samples": 1105,
+    "q_arg": 4,
+    "qval_reported": 4,
+    "signal": "transient_stereo",
+    "snr_db": 14.170095777900887,
+    "visqol_moslqo": 4.475548759403668
+   },
+   {
+    "bytes": 480653,
+    "family": "CBR128",
+    "hf_lsd_db_12_16k": NaN,
+    "kbps": 128.17413333333334,
+    "lag_removed_samples": 1105,
+    "q_arg": 5,
+    "qval_reported": 5,
+    "signal": "transient_stereo",
+    "snr_db": 14.14981996376099,
+    "visqol_moslqo": 4.47355890073599
+   },
+   {
+    "bytes": 462149,
+    "family": "ABR128",
+    "hf_lsd_db_12_16k": NaN,
+    "kbps": 123.23973333333333,
+    "lag_removed_samples": 1105,
+    "q_arg": "default",
+    "qval_reported": 3,
+    "signal": "transient_stereo",
+    "snr_db": 13.743330300336794,
+    "visqol_moslqo": 4.4950180800836
+   },
+   {
+    "bytes": 413146,
+    "family": "ABR128",
+    "hf_lsd_db_12_16k": NaN,
+    "kbps": 110.17226666666666,
+    "lag_removed_samples": 1105,
+    "q_arg": 0,
+    "qval_reported": 0,
+    "signal": "transient_stereo",
+    "snr_db": 13.172398302625778,
+    "visqol_moslqo": 4.46390192002273
+   },
+   {
+    "bytes": 423862,
+    "family": "ABR128",
+    "hf_lsd_db_12_16k": NaN,
+    "kbps": 113.02986666666666,
+    "lag_removed_samples": 1105,
+    "q_arg": 2,
+    "qval_reported": 2,
+    "signal": "transient_stereo",
+    "snr_db": 13.510245209253853,
+    "visqol_moslqo": 4.494505562526561
+   },
+   {
+    "bytes": 462149,
+    "family": "ABR128",
+    "hf_lsd_db_12_16k": NaN,
+    "kbps": 123.23973333333333,
+    "lag_removed_samples": 1105,
+    "q_arg": 3,
+    "qval_reported": 3,
+    "signal": "transient_stereo",
+    "snr_db": 13.743330300336794,
+    "visqol_moslqo": 4.495018080083602
+   },
+   {
+    "bytes": 457503,
+    "family": "ABR128",
+    "hf_lsd_db_12_16k": NaN,
+    "kbps": 122.0008,
+    "lag_removed_samples": 1105,
+    "q_arg": 4,
+    "qval_reported": 4,
+    "signal": "transient_stereo",
+    "snr_db": 14.364471436911092,
+    "visqol_moslqo": 4.503916206431686
+   },
+   {
+    "bytes": 367012,
+    "family": "VBR-V5",
+    "hf_lsd_db_12_16k": NaN,
+    "kbps": 97.86986666666667,
+    "lag_removed_samples": 1105,
+    "q_arg": "default",
+    "qval_reported": null,
+    "signal": "transient_stereo",
+    "snr_db": 14.460522603675614,
+    "visqol_moslqo": 4.51470075167706
+   },
+   {
+    "bytes": 367012,
+    "family": "VBR-V5",
+    "hf_lsd_db_12_16k": NaN,
+    "kbps": 97.86986666666667,
+    "lag_removed_samples": 1105,
+    "q_arg": 0,
+    "qval_reported": null,
+    "signal": "transient_stereo",
+    "snr_db": 14.460522603675614,
+    "visqol_moslqo": 4.514700751677045
+   },
+   {
+    "bytes": 367012,
+    "family": "VBR-V5",
+    "hf_lsd_db_12_16k": NaN,
+    "kbps": 97.86986666666667,
+    "lag_removed_samples": 1105,
+    "q_arg": 2,
+    "qval_reported": null,
+    "signal": "transient_stereo",
+    "snr_db": 14.460522603675614,
+    "visqol_moslqo": 4.514700751677057
+   },
+   {
+    "bytes": 367012,
+    "family": "VBR-V5",
+    "hf_lsd_db_12_16k": NaN,
+    "kbps": 97.86986666666667,
+    "lag_removed_samples": 1105,
+    "q_arg": 4,
+    "qval_reported": null,
+    "signal": "transient_stereo",
+    "snr_db": 14.460522603675614,
+    "visqol_moslqo": 4.514700751677026
+   }
+  ],
+  "verdict": {
+   "ABR128": {
+    "delta_vs_q4": {
+     "music_dualmono": {
+      "0": -0.26792723747215197,
+      "2": -0.21756294363471618,
+      "3": 0.0018272650175319427,
+      "default": 0.0018272650175319427
+     },
+     "music_mono": {
+      "0": -0.5470807944879397,
+      "2": -0.43467012166824226,
+      "3": 0.0012939071303303962,
+      "default": 0.0012939071303357252
+     },
+     "music_stereo": {
+      "0": -0.1615921422072195,
+      "2": -0.1530305852099496,
+      "3": -0.04246875797072436,
+      "default": -0.04246875797072791
+     },
+     "transient_stereo": {
+      "0": -0.04001428640895632,
+      "2": -0.009410643905125582,
+      "3": -0.00889812634808429,
+      "default": -0.008898126348086066
+     }
+    },
+    "flagged_gt_0.05": [
+     [
+      "music_dualmono",
+      "2",
+      -0.21756294363471618
+     ],
+     [
+      "music_mono",
+      "2",
+      -0.43467012166824226
+     ],
+     [
+      "music_stereo",
+      "2",
+      -0.1530305852099496
+     ]
+    ],
+    "items_below_q4_per_setting": {
+     "0": 4,
+     "2": 4,
+     "3": 2,
+     "5": 0,
+     "default": 2
+    },
+    "n_items": 4
+   },
+   "CBR128": {
+    "delta_vs_q4": {
+     "music_dualmono": {
+      "0": -0.21816352746131074,
+      "2": -0.14630183791586404,
+      "3": 0.0003680759091189145,
+      "5": -0.0018508392162566167,
+      "default": 0.00036807590912957266
+     },
+     "music_mono": {
+      "0": -0.4021602644739808,
+      "2": -0.2956752693776705,
+      "3": 0.0002910144907293244,
+      "5": -0.0032024715185334784,
+      "default": 0.00029101449071067265
+     },
+     "music_stereo": {
+      "0": -0.15377045463008798,
+      "2": -0.14226319790366926,
+      "3": -0.08397086866736903,
+      "5": -0.00495669059513304,
+      "default": -0.083970868667397
+     },
+     "transient_stereo": {
+      "0": 0.0065062194467744305,
+      "2": 0.010937413708940191,
+      "3": -0.002118917668739506,
+      "5": -0.0019898586676774244,
+      "default": -0.0021189176687217426
+     }
+    },
+    "flagged_gt_0.05": [
+     [
+      "music_dualmono",
+      "2",
+      -0.14630183791586404
+     ],
+     [
+      "music_mono",
+      "2",
+      -0.2956752693776705
+     ],
+     [
+      "music_stereo",
+      "default",
+      -0.083970868667397
+     ],
+     [
+      "music_stereo",
+      "2",
+      -0.14226319790366926
+     ],
+     [
+      "music_stereo",
+      "3",
+      -0.08397086866736903
+     ]
+    ],
+    "items_below_q4_per_setting": {
+     "0": 3,
+     "2": 3,
+     "3": 2,
+     "5": 4,
+     "default": 2
+    },
+    "n_items": 4
+   },
+   "VBR-V5": {
+    "delta_vs_q4": {
+     "music_dualmono": {
+      "0": 1.5987211554602254e-14,
+      "2": 1.4210854715202004e-14,
+      "default": 4.085620730620576e-14
+     },
+     "music_mono": {
+      "0": -2.6645352591003757e-14,
+      "2": -2.5757174171303632e-14,
+      "default": -3.68594044175552e-14
+     },
+     "music_stereo": {
+      "0": -1.5987211554602254e-14,
+      "2": -1.9539925233402755e-14,
+      "default": -4.085620730620576e-14
+     },
+     "transient_stereo": {
+      "0": 1.9539925233402755e-14,
+      "2": 3.108624468950438e-14,
+      "default": 3.375077994860476e-14
+     }
+    },
+    "flagged_gt_0.05": [],
+    "items_below_q4_per_setting": {
+     "0": 2,
+     "2": 2,
+     "3": 0,
+     "5": 0,
+     "default": 2
+    },
+    "n_items": 4
+   }
+  }
+ },
+ "f2": {
+  "rows": [
+   {
+    "V": 0.0,
+    "bytes": 1144589,
+    "edges_hz": null,
+    "kbps": 305.2237333333333,
+    "lowpass_arg_khz": null,
+    "qval_reported": null,
+    "signal": "music_stereo"
+   },
+   {
+    "V": 0.5,
+    "bytes": 1081614,
+    "edges_hz": [
+     21517,
+     22050
+    ],
+    "kbps": 288.4304,
+    "lowpass_arg_khz": null,
+    "qval_reported": null,
+    "signal": "music_stereo"
+   },
+   {
+    "V": 1.0,
+    "bytes": 983534,
+    "edges_hz": [
+     19383,
+     19916
+    ],
+    "kbps": 262.27573333333333,
+    "lowpass_arg_khz": null,
+    "qval_reported": null,
+    "signal": "music_stereo"
+   },
+   {
+    "V": 1.5,
+    "bytes": 906718,
+    "edges_hz": [
+     18671,
+     19205
+    ],
+    "kbps": 241.79146666666668,
+    "lowpass_arg_khz": null,
+    "qval_reported": null,
+    "signal": "music_stereo"
+   },
+   {
+    "V": 2.0,
+    "bytes": 849629,
+    "edges_hz": [
+     18671,
+     19205
+    ],
+    "kbps": 226.56773333333334,
+    "lowpass_arg_khz": null,
+    "qval_reported": null,
+    "signal": "music_stereo"
+   },
+   {
+    "V": 2.5,
+    "bytes": 810262,
+    "edges_hz": [
+     17960,
+     18494
+    ],
+    "kbps": 216.06986666666666,
+    "lowpass_arg_khz": null,
+    "qval_reported": null,
+    "signal": "music_stereo"
+   },
+   {
+    "V": 3.0,
+    "bytes": 783121,
+    "edges_hz": [
+     17960,
+     18494
+    ],
+    "kbps": 208.83226666666667,
+    "lowpass_arg_khz": null,
+    "qval_reported": null,
+    "signal": "music_stereo"
+   },
+   {
+    "V": 3.5,
+    "bytes": 730445,
+    "edges_hz": [
+     17249,
+     17782
+    ],
+    "kbps": 194.78533333333334,
+    "lowpass_arg_khz": null,
+    "qval_reported": null,
+    "signal": "music_stereo"
+   },
+   {
+    "V": 4.0,
+    "bytes": 693224,
+    "edges_hz": [
+     17249,
+     17782
+    ],
+    "kbps": 184.85973333333334,
+    "lowpass_arg_khz": null,
+    "qval_reported": null,
+    "signal": "music_stereo"
+   },
+   {
+    "V": 4.5,
+    "bytes": 672319,
+    "edges_hz": [
+     17249,
+     17782
+    ],
+    "kbps": 179.2850666666667,
+    "lowpass_arg_khz": null,
+    "qval_reported": null,
+    "signal": "music_stereo"
+   },
+   {
+    "V": 5.0,
+    "bytes": 600802,
+    "edges_hz": [
+     16538,
+     17071
+    ],
+    "kbps": 160.21386666666666,
+    "lowpass_arg_khz": null,
+    "qval_reported": null,
+    "signal": "music_stereo"
+   },
+   {
+    "V": 5.5,
+    "bytes": 579096,
+    "edges_hz": [
+     16538,
+     17071
+    ],
+    "kbps": 154.4256,
+    "lowpass_arg_khz": null,
+    "qval_reported": null,
+    "signal": "music_stereo"
+   },
+   {
+    "V": 6.0,
+    "bytes": 537653,
+    "edges_hz": [
+     16538,
+     17071
+    ],
+    "kbps": 143.37413333333333,
+    "lowpass_arg_khz": null,
+    "qval_reported": null,
+    "signal": "music_stereo"
+   },
+   {
+    "V": 6.5,
+    "bytes": 513710,
+    "edges_hz": [
+     15826,
+     16360
+    ],
+    "kbps": 136.98933333333335,
+    "lowpass_arg_khz": null,
+    "qval_reported": null,
+    "signal": "music_stereo"
+   },
+   {
+    "V": 7.0,
+    "bytes": 461508,
+    "edges_hz": [
+     15115,
+     15648
+    ],
+    "kbps": 123.0688,
+    "lowpass_arg_khz": null,
+    "qval_reported": null,
+    "signal": "music_stereo"
+   },
+   {
+    "V": 7.5,
+    "bytes": 453003,
+    "edges_hz": [
+     15115,
+     15648
+    ],
+    "kbps": 120.80080000000001,
+    "lowpass_arg_khz": null,
+    "qval_reported": null,
+    "signal": "music_stereo"
+   },
+   {
+    "V": 8.0,
+    "bytes": 444185,
+    "edges_hz": [
+     15115,
+     15648
+    ],
+    "kbps": 118.44933333333333,
+    "lowpass_arg_khz": null,
+    "qval_reported": null,
+    "signal": "music_stereo"
+   },
+   {
+    "V": 8.5,
+    "bytes": 368978,
+    "edges_hz": [
+     10847,
+     11381
+    ],
+    "kbps": 98.39413333333333,
+    "lowpass_arg_khz": null,
+    "qval_reported": null,
+    "signal": "music_stereo"
+   },
+   {
+    "V": 9.0,
+    "bytes": 303146,
+    "edges_hz": [
+     7291,
+     7824
+    ],
+    "kbps": 80.83893333333333,
+    "lowpass_arg_khz": null,
+    "qval_reported": null,
+    "signal": "music_stereo"
+   },
+   {
+    "V": 0.0,
+    "bytes": 1007426,
+    "edges_hz": [
+     16538,
+     17071
+    ],
+    "kbps": 268.6469333333333,
+    "lowpass_arg_khz": 17.0,
+    "qval_reported": null,
+    "signal": "music_stereo"
+   },
+   {
+    "V": 0.5,
+    "bytes": 958600,
+    "edges_hz": [
+     16538,
+     17071
+    ],
+    "kbps": 255.62666666666667,
+    "lowpass_arg_khz": 17.0,
+    "qval_reported": null,
+    "signal": "music_stereo"
+   },
+   {
+    "V": 1.0,
+    "bytes": 908474,
+    "edges_hz": [
+     16538,
+     17071
+    ],
+    "kbps": 242.25973333333334,
+    "lowpass_arg_khz": 17.0,
+    "qval_reported": null,
+    "signal": "music_stereo"
+   },
+   {
+    "V": 1.5,
+    "bytes": 855256,
+    "edges_hz": [
+     16538,
+     17071
+    ],
+    "kbps": 228.06826666666666,
+    "lowpass_arg_khz": 17.0,
+    "qval_reported": null,
+    "signal": "music_stereo"
+   },
+   {
+    "V": 2.0,
+    "bytes": 803006,
+    "edges_hz": [
+     16538,
+     17071
+    ],
+    "kbps": 214.13493333333332,
+    "lowpass_arg_khz": 17.0,
+    "qval_reported": null,
+    "signal": "music_stereo"
+   },
+   {
+    "V": 2.5,
+    "bytes": 779911,
+    "edges_hz": [
+     16538,
+     17071
+    ],
+    "kbps": 207.97626666666667,
+    "lowpass_arg_khz": 17.0,
+    "qval_reported": null,
+    "signal": "music_stereo"
+   },
+   {
+    "V": 3.0,
+    "bytes": 754922,
+    "edges_hz": [
+     16538,
+     17071
+    ],
+    "kbps": 201.31253333333333,
+    "lowpass_arg_khz": 17.0,
+    "qval_reported": null,
+    "signal": "music_stereo"
+   },
+   {
+    "V": 3.5,
+    "bytes": 717812,
+    "edges_hz": [
+     16538,
+     17071
+    ],
+    "kbps": 191.41653333333332,
+    "lowpass_arg_khz": 17.0,
+    "qval_reported": null,
+    "signal": "music_stereo"
+   },
+   {
+    "V": 4.0,
+    "bytes": 682017,
+    "edges_hz": [
+     16538,
+     17071
+    ],
+    "kbps": 181.87120000000002,
+    "lowpass_arg_khz": 17.0,
+    "qval_reported": null,
+    "signal": "music_stereo"
+   },
+   {
+    "V": 4.5,
+    "bytes": 661918,
+    "edges_hz": [
+     16538,
+     17071
+    ],
+    "kbps": 176.51146666666668,
+    "lowpass_arg_khz": 17.0,
+    "qval_reported": null,
+    "signal": "music_stereo"
+   },
+   {
+    "V": 5.0,
+    "bytes": 600802,
+    "edges_hz": [
+     16538,
+     17071
+    ],
+    "kbps": 160.21386666666666,
+    "lowpass_arg_khz": 17.0,
+    "qval_reported": null,
+    "signal": "music_stereo"
+   },
+   {
+    "V": 5.5,
+    "bytes": 579096,
+    "edges_hz": [
+     16538,
+     17071
+    ],
+    "kbps": 154.4256,
+    "lowpass_arg_khz": 17.0,
+    "qval_reported": null,
+    "signal": "music_stereo"
+   },
+   {
+    "V": 6.0,
+    "bytes": 537653,
+    "edges_hz": [
+     16538,
+     17071
+    ],
+    "kbps": 143.37413333333333,
+    "lowpass_arg_khz": 17.0,
+    "qval_reported": null,
+    "signal": "music_stereo"
+   },
+   {
+    "V": 6.5,
+    "bytes": 521068,
+    "edges_hz": [
+     16538,
+     17071
+    ],
+    "kbps": 138.95146666666668,
+    "lowpass_arg_khz": 17.0,
+    "qval_reported": null,
+    "signal": "music_stereo"
+   },
+   {
+    "V": 7.0,
+    "bytes": 483614,
+    "edges_hz": [
+     16538,
+     17071
+    ],
+    "kbps": 128.96373333333332,
+    "lowpass_arg_khz": 17.0,
+    "qval_reported": null,
+    "signal": "music_stereo"
+   },
+   {
+    "V": 7.5,
+    "bytes": 474232,
+    "edges_hz": [
+     16538,
+     17071
+    ],
+    "kbps": 126.46186666666667,
+    "lowpass_arg_khz": 17.0,
+    "qval_reported": null,
+    "signal": "music_stereo"
+   },
+   {
+    "V": 8.0,
+    "bytes": 464262,
+    "edges_hz": [
+     16538,
+     17071
+    ],
+    "kbps": 123.8032,
+    "lowpass_arg_khz": 17.0,
+    "qval_reported": null,
+    "signal": "music_stereo"
+   },
+   {
+    "V": 8.5,
+    "bytes": 460166,
+    "edges_hz": [
+     16538,
+     17071
+    ],
+    "kbps": 122.71093333333333,
+    "lowpass_arg_khz": 17.0,
+    "qval_reported": null,
+    "signal": "music_stereo"
+   },
+   {
+    "V": 9.0,
+    "bytes": 454771,
+    "edges_hz": [
+     16538,
+     17071
+    ],
+    "kbps": 121.27226666666667,
+    "lowpass_arg_khz": 17.0,
+    "qval_reported": null,
+    "signal": "music_stereo"
+   },
+   {
+    "V": 0.0,
+    "bytes": 717881,
+    "edges_hz": null,
+    "kbps": 191.43493333333333,
+    "lowpass_arg_khz": null,
+    "qval_reported": null,
+    "signal": "music_dualmono"
+   },
+   {
+    "V": 0.5,
+    "bytes": 664662,
+    "edges_hz": [
+     21517,
+     22050
+    ],
+    "kbps": 177.2432,
+    "lowpass_arg_khz": null,
+    "qval_reported": null,
+    "signal": "music_dualmono"
+   },
+   {
+    "V": 1.0,
+    "bytes": 590159,
+    "edges_hz": [
+     19383,
+     19916
+    ],
+    "kbps": 157.37573333333333,
+    "lowpass_arg_khz": null,
+    "qval_reported": null,
+    "signal": "music_dualmono"
+   },
+   {
+    "V": 1.5,
+    "bytes": 537698,
+    "edges_hz": [
+     18671,
+     19205
+    ],
+    "kbps": 143.38613333333333,
+    "lowpass_arg_khz": null,
+    "qval_reported": null,
+    "signal": "music_dualmono"
+   },
+   {
+    "V": 2.0,
+    "bytes": 497715,
+    "edges_hz": [
+     18671,
+     19205
+    ],
+    "kbps": 132.724,
+    "lowpass_arg_khz": null,
+    "qval_reported": null,
+    "signal": "music_dualmono"
+   },
+   {
+    "V": 2.5,
+    "bytes": 466456,
+    "edges_hz": [
+     17960,
+     18494
+    ],
+    "kbps": 124.38826666666667,
+    "lowpass_arg_khz": null,
+    "qval_reported": null,
+    "signal": "music_dualmono"
+   },
+   {
+    "V": 3.0,
+    "bytes": 445580,
+    "edges_hz": [
+     17960,
+     18494
+    ],
+    "kbps": 118.82133333333333,
+    "lowpass_arg_khz": null,
+    "qval_reported": null,
+    "signal": "music_dualmono"
+   },
+   {
+    "V": 3.5,
+    "bytes": 409922,
+    "edges_hz": [
+     17249,
+     17782
+    ],
+    "kbps": 109.31253333333333,
+    "lowpass_arg_khz": null,
+    "qval_reported": null,
+    "signal": "music_dualmono"
+   },
+   {
+    "V": 4.0,
+    "bytes": 384361,
+    "edges_hz": [
+     17249,
+     17782
+    ],
+    "kbps": 102.49626666666666,
+    "lowpass_arg_khz": null,
+    "qval_reported": null,
+    "signal": "music_dualmono"
+   },
+   {
+    "V": 4.5,
+    "bytes": 368026,
+    "edges_hz": [
+     17249,
+     17782
+    ],
+    "kbps": 98.14026666666666,
+    "lowpass_arg_khz": null,
+    "qval_reported": null,
+    "signal": "music_dualmono"
+   },
+   {
+    "V": 5.0,
+    "bytes": 327336,
+    "edges_hz": [
+     16538,
+     17071
+    ],
+    "kbps": 87.28960000000001,
+    "lowpass_arg_khz": null,
+    "qval_reported": null,
+    "signal": "music_dualmono"
+   },
+   {
+    "V": 5.5,
+    "bytes": 314971,
+    "edges_hz": [
+     16538,
+     17071
+    ],
+    "kbps": 83.99226666666667,
+    "lowpass_arg_khz": null,
+    "qval_reported": null,
+    "signal": "music_dualmono"
+   },
+   {
+    "V": 6.0,
+    "bytes": 295563,
+    "edges_hz": [
+     16538,
+     17071
+    ],
+    "kbps": 78.8168,
+    "lowpass_arg_khz": null,
+    "qval_reported": null,
+    "signal": "music_dualmono"
+   },
+   {
+    "V": 6.5,
+    "bytes": 285401,
+    "edges_hz": [
+     15826,
+     16360
+    ],
+    "kbps": 76.10693333333333,
+    "lowpass_arg_khz": null,
+    "qval_reported": null,
+    "signal": "music_dualmono"
+   },
+   {
+    "V": 7.0,
+    "bytes": 259187,
+    "edges_hz": [
+     15115,
+     15648
+    ],
+    "kbps": 69.11653333333334,
+    "lowpass_arg_khz": null,
+    "qval_reported": null,
+    "signal": "music_dualmono"
+   },
+   {
+    "V": 7.5,
+    "bytes": 255973,
+    "edges_hz": [
+     15115,
+     15648
+    ],
+    "kbps": 68.25946666666665,
+    "lowpass_arg_khz": null,
+    "qval_reported": null,
+    "signal": "music_dualmono"
+   },
+   {
+    "V": 8.0,
+    "bytes": 252415,
+    "edges_hz": [
+     15115,
+     15648
+    ],
+    "kbps": 67.31066666666668,
+    "lowpass_arg_khz": null,
+    "qval_reported": null,
+    "signal": "music_dualmono"
+   },
+   {
+    "V": 8.5,
+    "bytes": 212518,
+    "edges_hz": [
+     10847,
+     11381
+    ],
+    "kbps": 56.67146666666667,
+    "lowpass_arg_khz": null,
+    "qval_reported": null,
+    "signal": "music_dualmono"
+   },
+   {
+    "V": 9.0,
+    "bytes": 179101,
+    "edges_hz": [
+     7291,
+     7824
+    ],
+    "kbps": 47.76026666666667,
+    "lowpass_arg_khz": null,
+    "qval_reported": null,
+    "signal": "music_dualmono"
+   },
+   {
+    "V": 0.0,
+    "bytes": 607165,
+    "edges_hz": [
+     16538,
+     17071
+    ],
+    "kbps": 161.91066666666666,
+    "lowpass_arg_khz": 17.0,
+    "qval_reported": null,
+    "signal": "music_dualmono"
+   },
+   {
+    "V": 0.5,
+    "bytes": 573146,
+    "edges_hz": [
+     16538,
+     17071
+    ],
+    "kbps": 152.83893333333333,
+    "lowpass_arg_khz": 17.0,
+    "qval_reported": null,
+    "signal": "music_dualmono"
+   },
+   {
+    "V": 1.0,
+    "bytes": 540151,
+    "edges_hz": [
+     16538,
+     17071
+    ],
+    "kbps": 144.04026666666667,
+    "lowpass_arg_khz": 17.0,
+    "qval_reported": null,
+    "signal": "music_dualmono"
+   },
+   {
+    "V": 1.5,
+    "bytes": 503663,
+    "edges_hz": [
+     16538,
+     17071
+    ],
+    "kbps": 134.31013333333334,
+    "lowpass_arg_khz": 17.0,
+    "qval_reported": null,
+    "signal": "music_dualmono"
+   },
+   {
+    "V": 2.0,
+    "bytes": 467897,
+    "edges_hz": [
+     16538,
+     17071
+    ],
+    "kbps": 124.77253333333334,
+    "lowpass_arg_khz": 17.0,
+    "qval_reported": null,
+    "signal": "music_dualmono"
+   },
+   {
+    "V": 2.5,
+    "bytes": 447891,
+    "edges_hz": [
+     16538,
+     17071
+    ],
+    "kbps": 119.4376,
+    "lowpass_arg_khz": 17.0,
+    "qval_reported": null,
+    "signal": "music_dualmono"
+   },
+   {
+    "V": 3.0,
+    "bytes": 428969,
+    "edges_hz": [
+     16538,
+     17071
+    ],
+    "kbps": 114.39173333333333,
+    "lowpass_arg_khz": 17.0,
+    "qval_reported": null,
+    "signal": "music_dualmono"
+   },
+   {
+    "V": 3.5,
+    "bytes": 402630,
+    "edges_hz": [
+     16538,
+     17071
+    ],
+    "kbps": 107.368,
+    "lowpass_arg_khz": 17.0,
+    "qval_reported": null,
+    "signal": "music_dualmono"
+   },
+   {
+    "V": 4.0,
+    "bytes": 378055,
+    "edges_hz": [
+     16538,
+     17071
+    ],
+    "kbps": 100.81466666666667,
+    "lowpass_arg_khz": 17.0,
+    "qval_reported": null,
+    "signal": "music_dualmono"
+   },
+   {
+    "V": 4.5,
+    "bytes": 362338,
+    "edges_hz": [
+     16538,
+     17071
+    ],
+    "kbps": 96.62346666666666,
+    "lowpass_arg_khz": 17.0,
+    "qval_reported": null,
+    "signal": "music_dualmono"
+   },
+   {
+    "V": 5.0,
+    "bytes": 327336,
+    "edges_hz": [
+     16538,
+     17071
+    ],
+    "kbps": 87.28960000000001,
+    "lowpass_arg_khz": 17.0,
+    "qval_reported": null,
+    "signal": "music_dualmono"
+   },
+   {
+    "V": 5.5,
+    "bytes": 314971,
+    "edges_hz": [
+     16538,
+     17071
+    ],
+    "kbps": 83.99226666666667,
+    "lowpass_arg_khz": 17.0,
+    "qval_reported": null,
+    "signal": "music_dualmono"
+   },
+   {
+    "V": 6.0,
+    "bytes": 295563,
+    "edges_hz": [
+     16538,
+     17071
+    ],
+    "kbps": 78.8168,
+    "lowpass_arg_khz": 17.0,
+    "qval_reported": null,
+    "signal": "music_dualmono"
+   },
+   {
+    "V": 6.5,
+    "bytes": 288985,
+    "edges_hz": [
+     16538,
+     17071
+    ],
+    "kbps": 77.06266666666667,
+    "lowpass_arg_khz": 17.0,
+    "qval_reported": null,
+    "signal": "music_dualmono"
+   },
+   {
+    "V": 7.0,
+    "bytes": 270559,
+    "edges_hz": [
+     16538,
+     17071
+    ],
+    "kbps": 72.14906666666667,
+    "lowpass_arg_khz": 17.0,
+    "qval_reported": null,
+    "signal": "music_dualmono"
+   },
+   {
+    "V": 7.5,
+    "bytes": 267074,
+    "edges_hz": [
+     16538,
+     17071
+    ],
+    "kbps": 71.21973333333334,
+    "lowpass_arg_khz": 17.0,
+    "qval_reported": null,
+    "signal": "music_dualmono"
+   },
+   {
+    "V": 8.0,
+    "bytes": 262941,
+    "edges_hz": [
+     16538,
+     17071
+    ],
+    "kbps": 70.11760000000001,
+    "lowpass_arg_khz": 17.0,
+    "qval_reported": null,
+    "signal": "music_dualmono"
+   },
+   {
+    "V": 8.5,
+    "bytes": 261034,
+    "edges_hz": [
+     16538,
+     17071
+    ],
+    "kbps": 69.60906666666666,
+    "lowpass_arg_khz": 17.0,
+    "qval_reported": null,
+    "signal": "music_dualmono"
+   },
+   {
+    "V": 9.0,
+    "bytes": 257990,
+    "edges_hz": [
+     16538,
+     17071
+    ],
+    "kbps": 68.79733333333333,
+    "lowpass_arg_khz": 17.0,
+    "qval_reported": null,
+    "signal": "music_dualmono"
+   },
+   {
+    "V": 0.0,
+    "bytes": 602239,
+    "edges_hz": null,
+    "kbps": 160.59706666666668,
+    "lowpass_arg_khz": null,
+    "qval_reported": null,
+    "signal": "music_mono"
+   },
+   {
+    "V": 0.5,
+    "bytes": 560252,
+    "edges_hz": [
+     21517,
+     22050
+    ],
+    "kbps": 149.40053333333333,
+    "lowpass_arg_khz": null,
+    "qval_reported": null,
+    "signal": "music_mono"
+   },
+   {
+    "V": 1.0,
+    "bytes": 498063,
+    "edges_hz": [
+     19383,
+     19916
+    ],
+    "kbps": 132.8168,
+    "lowpass_arg_khz": null,
+    "qval_reported": null,
+    "signal": "music_mono"
+   },
+   {
+    "V": 1.5,
+    "bytes": 457752,
+    "edges_hz": [
+     18671,
+     19205
+    ],
+    "kbps": 122.0672,
+    "lowpass_arg_khz": null,
+    "qval_reported": null,
+    "signal": "music_mono"
+   },
+   {
+    "V": 2.0,
+    "bytes": 428514,
+    "edges_hz": [
+     18671,
+     19205
+    ],
+    "kbps": 114.2704,
+    "lowpass_arg_khz": null,
+    "qval_reported": null,
+    "signal": "music_mono"
+   },
+   {
+    "V": 2.5,
+    "bytes": 407199,
+    "edges_hz": [
+     17960,
+     18494
+    ],
+    "kbps": 108.5864,
+    "lowpass_arg_khz": null,
+    "qval_reported": null,
+    "signal": "music_mono"
+   },
+   {
+    "V": 3.0,
+    "bytes": 394886,
+    "edges_hz": [
+     17960,
+     18494
+    ],
+    "kbps": 105.30293333333333,
+    "lowpass_arg_khz": null,
+    "qval_reported": null,
+    "signal": "music_mono"
+   },
+   {
+    "V": 3.5,
+    "bytes": 368976,
+    "edges_hz": [
+     17249,
+     17782
+    ],
+    "kbps": 98.3936,
+    "lowpass_arg_khz": null,
+    "qval_reported": null,
+    "signal": "music_mono"
+   },
+   {
+    "V": 4.0,
+    "bytes": 351393,
+    "edges_hz": [
+     17249,
+     17782
+    ],
+    "kbps": 93.7048,
+    "lowpass_arg_khz": null,
+    "qval_reported": null,
+    "signal": "music_mono"
+   },
+   {
+    "V": 4.5,
+    "bytes": 341269,
+    "edges_hz": [
+     17249,
+     17782
+    ],
+    "kbps": 91.00506666666666,
+    "lowpass_arg_khz": null,
+    "qval_reported": null,
+    "signal": "music_mono"
+   },
+   {
+    "V": 5.0,
+    "bytes": 306158,
+    "edges_hz": [
+     16538,
+     17071
+    ],
+    "kbps": 81.64213333333333,
+    "lowpass_arg_khz": null,
+    "qval_reported": null,
+    "signal": "music_mono"
+   },
+   {
+    "V": 5.5,
+    "bytes": 294920,
+    "edges_hz": [
+     16538,
+     17071
+    ],
+    "kbps": 78.64533333333333,
+    "lowpass_arg_khz": null,
+    "qval_reported": null,
+    "signal": "music_mono"
+   },
+   {
+    "V": 6.0,
+    "bytes": 275013,
+    "edges_hz": [
+     16538,
+     17071
+    ],
+    "kbps": 73.3368,
+    "lowpass_arg_khz": null,
+    "qval_reported": null,
+    "signal": "music_mono"
+   },
+   {
+    "V": 6.5,
+    "bytes": 264205,
+    "edges_hz": [
+     15826,
+     16360
+    ],
+    "kbps": 70.45466666666667,
+    "lowpass_arg_khz": null,
+    "qval_reported": null,
+    "signal": "music_mono"
+   },
+   {
+    "V": 7.0,
+    "bytes": 238472,
+    "edges_hz": [
+     15115,
+     15648
+    ],
+    "kbps": 63.592533333333336,
+    "lowpass_arg_khz": null,
+    "qval_reported": null,
+    "signal": "music_mono"
+   },
+   {
+    "V": 7.5,
+    "bytes": 234275,
+    "edges_hz": [
+     15115,
+     15648
+    ],
+    "kbps": 62.473333333333336,
+    "lowpass_arg_khz": null,
+    "qval_reported": null,
+    "signal": "music_mono"
+   },
+   {
+    "V": 8.0,
+    "bytes": 226731,
+    "edges_hz": [
+     15115,
+     15648
+    ],
+    "kbps": 60.4616,
+    "lowpass_arg_khz": null,
+    "qval_reported": null,
+    "signal": "music_mono"
+   },
+   {
+    "V": 8.5,
+    "bytes": 189089,
+    "edges_hz": [
+     10847,
+     11381
+    ],
+    "kbps": 50.42373333333333,
+    "lowpass_arg_khz": null,
+    "qval_reported": null,
+    "signal": "music_mono"
+   },
+   {
+    "V": 9.0,
+    "bytes": 156603,
+    "edges_hz": [
+     7291,
+     7824
+    ],
+    "kbps": 41.7608,
+    "lowpass_arg_khz": null,
+    "qval_reported": null,
+    "signal": "music_mono"
+   },
+   {
+    "V": 0.0,
+    "bytes": 509738,
+    "edges_hz": [
+     16538,
+     17071
+    ],
+    "kbps": 135.93013333333334,
+    "lowpass_arg_khz": 17.0,
+    "qval_reported": null,
+    "signal": "music_mono"
+   },
+   {
+    "V": 0.5,
+    "bytes": 483657,
+    "edges_hz": [
+     16538,
+     17071
+    ],
+    "kbps": 128.9752,
+    "lowpass_arg_khz": 17.0,
+    "qval_reported": null,
+    "signal": "music_mono"
+   },
+   {
+    "V": 1.0,
+    "bytes": 457911,
+    "edges_hz": [
+     16538,
+     17071
+    ],
+    "kbps": 122.1096,
+    "lowpass_arg_khz": 17.0,
+    "qval_reported": null,
+    "signal": "music_mono"
+   },
+   {
+    "V": 1.5,
+    "bytes": 430898,
+    "edges_hz": [
+     16538,
+     17071
+    ],
+    "kbps": 114.90613333333333,
+    "lowpass_arg_khz": 17.0,
+    "qval_reported": null,
+    "signal": "music_mono"
+   },
+   {
+    "V": 2.0,
+    "bytes": 404404,
+    "edges_hz": [
+     16538,
+     17071
+    ],
+    "kbps": 107.84106666666666,
+    "lowpass_arg_khz": 17.0,
+    "qval_reported": null,
+    "signal": "music_mono"
+   },
+   {
+    "V": 2.5,
+    "bytes": 392487,
+    "edges_hz": [
+     16538,
+     17071
+    ],
+    "kbps": 104.6632,
+    "lowpass_arg_khz": 17.0,
+    "qval_reported": null,
+    "signal": "music_mono"
+   },
+   {
+    "V": 3.0,
+    "bytes": 380704,
+    "edges_hz": [
+     16538,
+     17071
+    ],
+    "kbps": 101.52106666666667,
+    "lowpass_arg_khz": 17.0,
+    "qval_reported": null,
+    "signal": "music_mono"
+   },
+   {
+    "V": 3.5,
+    "bytes": 362594,
+    "edges_hz": [
+     16538,
+     17071
+    ],
+    "kbps": 96.69173333333333,
+    "lowpass_arg_khz": 17.0,
+    "qval_reported": null,
+    "signal": "music_mono"
+   },
+   {
+    "V": 4.0,
+    "bytes": 345702,
+    "edges_hz": [
+     16538,
+     17071
+    ],
+    "kbps": 92.18719999999999,
+    "lowpass_arg_khz": 17.0,
+    "qval_reported": null,
+    "signal": "music_mono"
+   },
+   {
+    "V": 4.5,
+    "bytes": 335891,
+    "edges_hz": [
+     16538,
+     17071
+    ],
+    "kbps": 89.57093333333333,
+    "lowpass_arg_khz": 17.0,
+    "qval_reported": null,
+    "signal": "music_mono"
+   },
+   {
+    "V": 5.0,
+    "bytes": 306158,
+    "edges_hz": [
+     16538,
+     17071
+    ],
+    "kbps": 81.64213333333333,
+    "lowpass_arg_khz": 17.0,
+    "qval_reported": null,
+    "signal": "music_mono"
+   },
+   {
+    "V": 5.5,
+    "bytes": 294920,
+    "edges_hz": [
+     16538,
+     17071
+    ],
+    "kbps": 78.64533333333333,
+    "lowpass_arg_khz": 17.0,
+    "qval_reported": null,
+    "signal": "music_mono"
+   },
+   {
+    "V": 6.0,
+    "bytes": 275013,
+    "edges_hz": [
+     16538,
+     17071
+    ],
+    "kbps": 73.3368,
+    "lowpass_arg_khz": 17.0,
+    "qval_reported": null,
+    "signal": "music_mono"
+   },
+   {
+    "V": 6.5,
+    "bytes": 267737,
+    "edges_hz": [
+     16538,
+     17071
+    ],
+    "kbps": 71.39653333333334,
+    "lowpass_arg_khz": 17.0,
+    "qval_reported": null,
+    "signal": "music_mono"
+   },
+   {
+    "V": 7.0,
+    "bytes": 249280,
+    "edges_hz": [
+     16538,
+     17071
+    ],
+    "kbps": 66.47466666666668,
+    "lowpass_arg_khz": 17.0,
+    "qval_reported": null,
+    "signal": "music_mono"
+   },
+   {
+    "V": 7.5,
+    "bytes": 244554,
+    "edges_hz": [
+     16538,
+     17071
+    ],
+    "kbps": 65.2144,
+    "lowpass_arg_khz": 17.0,
+    "qval_reported": null,
+    "signal": "music_mono"
+   },
+   {
+    "V": 8.0,
+    "bytes": 236038,
+    "edges_hz": [
+     16538,
+     17071
+    ],
+    "kbps": 62.943466666666666,
+    "lowpass_arg_khz": 17.0,
+    "qval_reported": null,
+    "signal": "music_mono"
+   },
+   {
+    "V": 8.5,
+    "bytes": 229082,
+    "edges_hz": [
+     16538,
+     17071
+    ],
+    "kbps": 61.08853333333333,
+    "lowpass_arg_khz": 17.0,
+    "qval_reported": null,
+    "signal": "music_mono"
+   },
+   {
+    "V": 9.0,
+    "bytes": 219764,
+    "edges_hz": [
+     16538,
+     17071
+    ],
+    "kbps": 58.60373333333333,
+    "lowpass_arg_khz": 17.0,
+    "qval_reported": null,
+    "signal": "music_mono"
+   },
+   {
+    "V": 0.0,
+    "bytes": 698355,
+    "edges_hz": null,
+    "kbps": 186.228,
+    "lowpass_arg_khz": null,
+    "qval_reported": null,
+    "signal": "transient_stereo"
+   },
+   {
+    "V": 0.5,
+    "bytes": 637765,
+    "edges_hz": [
+     21517,
+     22050
+    ],
+    "kbps": 170.07066666666665,
+    "lowpass_arg_khz": null,
+    "qval_reported": null,
+    "signal": "transient_stereo"
+   },
+   {
+    "V": 1.0,
+    "bytes": 586008,
+    "edges_hz": [
+     19383,
+     19916
+    ],
+    "kbps": 156.2688,
+    "lowpass_arg_khz": null,
+    "qval_reported": null,
+    "signal": "transient_stereo"
+   },
+   {
+    "V": 1.5,
+    "bytes": 547802,
+    "edges_hz": [
+     18671,
+     19205
+    ],
+    "kbps": 146.08053333333334,
+    "lowpass_arg_khz": null,
+    "qval_reported": null,
+    "signal": "transient_stereo"
+   },
+   {
+    "V": 2.0,
+    "bytes": 514742,
+    "edges_hz": [
+     18671,
+     19205
+    ],
+    "kbps": 137.26453333333333,
+    "lowpass_arg_khz": null,
+    "qval_reported": null,
+    "signal": "transient_stereo"
+   },
+   {
+    "V": 2.5,
+    "bytes": 493336,
+    "edges_hz": [
+     17960,
+     18494
+    ],
+    "kbps": 131.55626666666666,
+    "lowpass_arg_khz": null,
+    "qval_reported": null,
+    "signal": "transient_stereo"
+   },
+   {
+    "V": 3.0,
+    "bytes": 473646,
+    "edges_hz": [
+     17960,
+     18494
+    ],
+    "kbps": 126.30560000000001,
+    "lowpass_arg_khz": null,
+    "qval_reported": null,
+    "signal": "transient_stereo"
+   },
+   {
+    "V": 3.5,
+    "bytes": 449285,
+    "edges_hz": [
+     17249,
+     17782
+    ],
+    "kbps": 119.80933333333333,
+    "lowpass_arg_khz": null,
+    "qval_reported": null,
+    "signal": "transient_stereo"
+   },
+   {
+    "V": 4.0,
+    "bytes": 426974,
+    "edges_hz": [
+     17249,
+     17782
+    ],
+    "kbps": 113.85973333333334,
+    "lowpass_arg_khz": null,
+    "qval_reported": null,
+    "signal": "transient_stereo"
+   },
+   {
+    "V": 4.5,
+    "bytes": 404288,
+    "edges_hz": [
+     17249,
+     17782
+    ],
+    "kbps": 107.81013333333333,
+    "lowpass_arg_khz": null,
+    "qval_reported": null,
+    "signal": "transient_stereo"
+   },
+   {
+    "V": 5.0,
+    "bytes": 367012,
+    "edges_hz": [
+     16538,
+     17071
+    ],
+    "kbps": 97.86986666666667,
+    "lowpass_arg_khz": null,
+    "qval_reported": null,
+    "signal": "transient_stereo"
+   },
+   {
+    "V": 5.5,
+    "bytes": 347213,
+    "edges_hz": [
+     16538,
+     17071
+    ],
+    "kbps": 92.59013333333333,
+    "lowpass_arg_khz": null,
+    "qval_reported": null,
+    "signal": "transient_stereo"
+   },
+   {
+    "V": 6.0,
+    "bytes": 322121,
+    "edges_hz": [
+     16538,
+     17071
+    ],
+    "kbps": 85.89893333333333,
+    "lowpass_arg_khz": null,
+    "qval_reported": null,
+    "signal": "transient_stereo"
+   },
+   {
+    "V": 6.5,
+    "bytes": 304629,
+    "edges_hz": [
+     15826,
+     16360
+    ],
+    "kbps": 81.2344,
+    "lowpass_arg_khz": null,
+    "qval_reported": null,
+    "signal": "transient_stereo"
+   },
+   {
+    "V": 7.0,
+    "bytes": 279247,
+    "edges_hz": [
+     15115,
+     15648
+    ],
+    "kbps": 74.46586666666667,
+    "lowpass_arg_khz": null,
+    "qval_reported": null,
+    "signal": "transient_stereo"
+   },
+   {
+    "V": 7.5,
+    "bytes": 271689,
+    "edges_hz": [
+     15115,
+     15648
+    ],
+    "kbps": 72.45039999999999,
+    "lowpass_arg_khz": null,
+    "qval_reported": null,
+    "signal": "transient_stereo"
+   },
+   {
+    "V": 8.0,
+    "bytes": 263602,
+    "edges_hz": [
+     15115,
+     15648
+    ],
+    "kbps": 70.29386666666667,
+    "lowpass_arg_khz": null,
+    "qval_reported": null,
+    "signal": "transient_stereo"
+   },
+   {
+    "V": 8.5,
+    "bytes": 250387,
+    "edges_hz": [
+     10847,
+     11381
+    ],
+    "kbps": 66.76986666666667,
+    "lowpass_arg_khz": null,
+    "qval_reported": null,
+    "signal": "transient_stereo"
+   },
+   {
+    "V": 9.0,
+    "bytes": 231224,
+    "edges_hz": [
+     7291,
+     7824
+    ],
+    "kbps": 61.65973333333333,
+    "lowpass_arg_khz": null,
+    "qval_reported": null,
+    "signal": "transient_stereo"
+   },
+   {
+    "V": 0.0,
+    "bytes": 688163,
+    "edges_hz": [
+     16538,
+     17071
+    ],
+    "kbps": 183.51013333333333,
+    "lowpass_arg_khz": 17.0,
+    "qval_reported": null,
+    "signal": "transient_stereo"
+   },
+   {
+    "V": 0.5,
+    "bytes": 628492,
+    "edges_hz": [
+     16538,
+     17071
+    ],
+    "kbps": 167.59786666666668,
+    "lowpass_arg_khz": 17.0,
+    "qval_reported": null,
+    "signal": "transient_stereo"
+   },
+   {
+    "V": 1.0,
+    "bytes": 579665,
+    "edges_hz": [
+     16538,
+     17071
+    ],
+    "kbps": 154.57733333333334,
+    "lowpass_arg_khz": 17.0,
+    "qval_reported": null,
+    "signal": "transient_stereo"
+   },
+   {
+    "V": 1.5,
+    "bytes": 543226,
+    "edges_hz": [
+     16538,
+     17071
+    ],
+    "kbps": 144.86026666666666,
+    "lowpass_arg_khz": 17.0,
+    "qval_reported": null,
+    "signal": "transient_stereo"
+   },
+   {
+    "V": 2.0,
+    "bytes": 510742,
+    "edges_hz": [
+     16538,
+     17071
+    ],
+    "kbps": 136.19786666666667,
+    "lowpass_arg_khz": 17.0,
+    "qval_reported": null,
+    "signal": "transient_stereo"
+   },
+   {
+    "V": 2.5,
+    "bytes": 490481,
+    "edges_hz": [
+     16538,
+     17071
+    ],
+    "kbps": 130.79493333333335,
+    "lowpass_arg_khz": 17.0,
+    "qval_reported": null,
+    "signal": "transient_stereo"
+   },
+   {
+    "V": 3.0,
+    "bytes": 470802,
+    "edges_hz": [
+     16538,
+     17071
+    ],
+    "kbps": 125.5472,
+    "lowpass_arg_khz": 17.0,
+    "qval_reported": null,
+    "signal": "transient_stereo"
+   },
+   {
+    "V": 3.5,
+    "bytes": 447853,
+    "edges_hz": [
+     16538,
+     17071
+    ],
+    "kbps": 119.42746666666666,
+    "lowpass_arg_khz": 17.0,
+    "qval_reported": null,
+    "signal": "transient_stereo"
+   },
+   {
+    "V": 4.0,
+    "bytes": 425679,
+    "edges_hz": [
+     16538,
+     17071
+    ],
+    "kbps": 113.5144,
+    "lowpass_arg_khz": 17.0,
+    "qval_reported": null,
+    "signal": "transient_stereo"
+   },
+   {
+    "V": 4.5,
+    "bytes": 403003,
+    "edges_hz": [
+     16538,
+     17071
+    ],
+    "kbps": 107.46746666666667,
+    "lowpass_arg_khz": 17.0,
+    "qval_reported": null,
+    "signal": "transient_stereo"
+   },
+   {
+    "V": 5.0,
+    "bytes": 367012,
+    "edges_hz": [
+     16538,
+     17071
+    ],
+    "kbps": 97.86986666666667,
+    "lowpass_arg_khz": 17.0,
+    "qval_reported": null,
+    "signal": "transient_stereo"
+   },
+   {
+    "V": 5.5,
+    "bytes": 347213,
+    "edges_hz": [
+     16538,
+     17071
+    ],
+    "kbps": 92.59013333333333,
+    "lowpass_arg_khz": 17.0,
+    "qval_reported": null,
+    "signal": "transient_stereo"
+   },
+   {
+    "V": 6.0,
+    "bytes": 322121,
+    "edges_hz": [
+     16538,
+     17071
+    ],
+    "kbps": 85.89893333333333,
+    "lowpass_arg_khz": 17.0,
+    "qval_reported": null,
+    "signal": "transient_stereo"
+   },
+   {
+    "V": 6.5,
+    "bytes": 306321,
+    "edges_hz": [
+     16538,
+     17071
+    ],
+    "kbps": 81.68560000000001,
+    "lowpass_arg_khz": 17.0,
+    "qval_reported": null,
+    "signal": "transient_stereo"
+   },
+   {
+    "V": 7.0,
+    "bytes": 284201,
+    "edges_hz": [
+     16538,
+     17071
+    ],
+    "kbps": 75.78693333333334,
+    "lowpass_arg_khz": 17.0,
+    "qval_reported": null,
+    "signal": "transient_stereo"
+   },
+   {
+    "V": 7.5,
+    "bytes": 276336,
+    "edges_hz": [
+     16538,
+     17071
+    ],
+    "kbps": 73.68960000000001,
+    "lowpass_arg_khz": 17.0,
+    "qval_reported": null,
+    "signal": "transient_stereo"
+   },
+   {
+    "V": 8.0,
+    "bytes": 268100,
+    "edges_hz": [
+     16538,
+     17071
+    ],
+    "kbps": 71.49333333333333,
+    "lowpass_arg_khz": 17.0,
+    "qval_reported": null,
+    "signal": "transient_stereo"
+   },
+   {
+    "V": 8.5,
+    "bytes": 263864,
+    "edges_hz": [
+     16538,
+     17071
+    ],
+    "kbps": 70.36373333333334,
+    "lowpass_arg_khz": 17.0,
+    "qval_reported": null,
+    "signal": "transient_stereo"
+   },
+   {
+    "V": 9.0,
+    "bytes": 259835,
+    "edges_hz": [
+     16538,
+     17071
+    ],
+    "kbps": 69.28933333333333,
+    "lowpass_arg_khz": 17.0,
+    "qval_reported": null,
+    "signal": "transient_stereo"
+   }
+  ]
+ },
+ "f3_f4": {
+  "f3": [
+   {
+    "ends_with_TAG_v1": false,
+    "id3_size": 0,
+    "mode": "-b 128 --cbr",
+    "output": "file",
+    "signal": "music_stereo",
+    "starts_with_ID3": false,
+    "xing_kind": "Info"
+   },
+   {
+    "ends_with_TAG_v1": false,
+    "id3_size": 0,
+    "mode": "-b 128 --cbr",
+    "output": "stdout",
+    "signal": "music_stereo",
+    "starts_with_ID3": false,
+    "xing_kind": ""
+   },
+   {
+    "ends_with_TAG_v1": false,
+    "id3_size": 0,
+    "mode": "-V 5",
+    "output": "file",
+    "signal": "music_stereo",
+    "starts_with_ID3": false,
+    "xing_kind": "Xing"
+   },
+   {
+    "ends_with_TAG_v1": false,
+    "id3_size": 0,
+    "mode": "-V 5",
+    "output": "stdout",
+    "signal": "music_stereo",
+    "starts_with_ID3": false,
+    "xing_kind": ""
+   },
+   {
+    "ends_with_TAG_v1": false,
+    "id3_size": 0,
+    "mode": "-b 128 --cbr",
+    "output": "file",
+    "signal": "music_dualmono",
+    "starts_with_ID3": false,
+    "xing_kind": "Info"
+   },
+   {
+    "ends_with_TAG_v1": false,
+    "id3_size": 0,
+    "mode": "-b 128 --cbr",
+    "output": "stdout",
+    "signal": "music_dualmono",
+    "starts_with_ID3": false,
+    "xing_kind": ""
+   },
+   {
+    "ends_with_TAG_v1": false,
+    "id3_size": 0,
+    "mode": "-V 5",
+    "output": "file",
+    "signal": "music_dualmono",
+    "starts_with_ID3": false,
+    "xing_kind": "Xing"
+   },
+   {
+    "ends_with_TAG_v1": false,
+    "id3_size": 0,
+    "mode": "-V 5",
+    "output": "stdout",
+    "signal": "music_dualmono",
+    "starts_with_ID3": false,
+    "xing_kind": ""
+   },
+   {
+    "ends_with_TAG_v1": false,
+    "id3_size": 0,
+    "mode": "-b 128 --cbr",
+    "output": "file",
+    "signal": "music_mono",
+    "starts_with_ID3": false,
+    "xing_kind": "Info"
+   },
+   {
+    "ends_with_TAG_v1": false,
+    "id3_size": 0,
+    "mode": "-b 128 --cbr",
+    "output": "stdout",
+    "signal": "music_mono",
+    "starts_with_ID3": false,
+    "xing_kind": ""
+   },
+   {
+    "ends_with_TAG_v1": false,
+    "id3_size": 0,
+    "mode": "-V 5",
+    "output": "file",
+    "signal": "music_mono",
+    "starts_with_ID3": false,
+    "xing_kind": "Xing"
+   },
+   {
+    "ends_with_TAG_v1": false,
+    "id3_size": 0,
+    "mode": "-V 5",
+    "output": "stdout",
+    "signal": "music_mono",
+    "starts_with_ID3": false,
+    "xing_kind": ""
+   },
+   {
+    "ends_with_TAG_v1": false,
+    "id3_size": 0,
+    "mode": "-b 128 --cbr",
+    "output": "file",
+    "signal": "transient_stereo",
+    "starts_with_ID3": false,
+    "xing_kind": "Info"
+   },
+   {
+    "ends_with_TAG_v1": false,
+    "id3_size": 0,
+    "mode": "-b 128 --cbr",
+    "output": "stdout",
+    "signal": "transient_stereo",
+    "starts_with_ID3": false,
+    "xing_kind": ""
+   },
+   {
+    "ends_with_TAG_v1": false,
+    "id3_size": 0,
+    "mode": "-V 5",
+    "output": "file",
+    "signal": "transient_stereo",
+    "starts_with_ID3": false,
+    "xing_kind": "Xing"
+   },
+   {
+    "ends_with_TAG_v1": false,
+    "id3_size": 0,
+    "mode": "-V 5",
+    "output": "stdout",
+    "signal": "transient_stereo",
+    "starts_with_ID3": false,
+    "xing_kind": ""
+   }
+  ],
+  "f4": [
+   {
+    "case": "stereo raw, -m j, --resample 44.1",
+    "ffprobe": {
+     "channels": "2",
+     "codec_name": "mp3",
+     "format_name": "mp3",
+     "sample_rate": "44100"
+    },
+    "stderr_last_line": "Encoding as 44.1 kHz j-stereo MPEG-1 Layer III VBR(q=5)"
+   },
+   {
+    "case": "mono raw, -m m, --resample 44.1",
+    "ffprobe": {
+     "channels": "1",
+     "codec_name": "mp3",
+     "format_name": "mp3",
+     "sample_rate": "44100"
+    },
+    "stderr_last_line": "Encoding as 44.1 kHz single-ch MPEG-1 Layer III VBR(q=5)"
+   },
+   {
+    "case": "mono raw WITHOUT -m m",
+    "ffprobe": {
+     "channels": "2",
+     "codec_name": "mp3",
+     "format_name": "mp3",
+     "sample_rate": "44100"
+    },
+    "stderr_last_line": "Encoding as 44.1 kHz j-stereo MPEG-1 Layer III VBR(q=5)"
+   },
+   {
+    "case": "-b 32 --cbr WITHOUT --resample",
+    "ffprobe": {
+     "channels": "2",
+     "codec_name": "mp3",
+     "format_name": "mp3",
+     "sample_rate": "16000"
+    },
+    "stderr_last_line": "Encoding as 16 kHz j-stereo MPEG-2 Layer III (16x)  32 kbps qval=3"
+   },
+   {
+    "case": "-b 32 --cbr with --resample",
+    "ffprobe": {
+     "channels": "2",
+     "codec_name": "mp3",
+     "format_name": "mp3",
+     "sample_rate": "44100"
+    },
+    "stderr_last_line": "Encoding as 44.1 kHz j-stereo MPEG-1 Layer III (44.1x)  32 kbps qval=3"
+   },
+   {
+    "case": "-b 64 --cbr WITHOUT --resample",
+    "ffprobe": {
+     "channels": "2",
+     "codec_name": "mp3",
+     "format_name": "mp3",
+     "sample_rate": "24000"
+    },
+    "stderr_last_line": "Encoding as 24 kHz j-stereo MPEG-2 Layer III (12x)  64 kbps qval=3"
+   },
+   {
+    "case": "-b 64 --cbr with --resample",
+    "ffprobe": {
+     "channels": "2",
+     "codec_name": "mp3",
+     "format_name": "mp3",
+     "sample_rate": "44100"
+    },
+    "stderr_last_line": "Encoding as 44.1 kHz j-stereo MPEG-1 Layer III (22x)  64 kbps qval=3"
+   },
+   {
+    "case": "-V 9 WITHOUT --resample",
+    "ffprobe": {
+     "channels": "2",
+     "codec_name": "mp3",
+     "format_name": "mp3",
+     "sample_rate": "22050"
+    },
+    "stderr_last_line": "Encoding as 22.05 kHz j-stereo MPEG-2 Layer III VBR(q=6.47451)"
+   },
+   {
+    "case": "-V 9 with --resample",
+    "ffprobe": {
+     "channels": "2",
+     "codec_name": "mp3",
+     "format_name": "mp3",
+     "sample_rate": "44100"
+    },
+    "stderr_last_line": "Encoding as 44.1 kHz j-stereo MPEG-1 Layer III VBR(q=9)"
+   },
+   {
+    "case": "-b 128 --cbr WITHOUT --resample",
+    "ffprobe": {
+     "channels": "2",
+     "codec_name": "mp3",
+     "format_name": "mp3",
+     "sample_rate": "44100"
+    },
+    "stderr_last_line": "Encoding as 44.1 kHz j-stereo MPEG-1 Layer III (11x) 128 kbps qval=3"
+   },
+   {
+    "case": "-b 128 --cbr with --resample",
+    "ffprobe": {
+     "channels": "2",
+     "codec_name": "mp3",
+     "format_name": "mp3",
+     "sample_rate": "44100"
+    },
+    "stderr_last_line": "Encoding as 44.1 kHz j-stereo MPEG-1 Layer III (11x) 128 kbps qval=3"
+   }
+  ]
+ },
+ "f5": {
+  "rows": [
+   {
+    "decoded_samples": 1324800,
+    "decoder": "ffmpeg pipe (-f mp3 -i pipe:0)",
+    "diff_samples": 1800,
+    "encode": "VBR -V5 -q0 --lowpass 17",
+    "has_xing_frame": false,
+    "lag_samples": 1105,
+    "lame_output": "stdout",
+    "length": "full",
+    "peak_corr": 0.9949719491307751,
+    "signal": "music_stereo",
+    "src_samples": 1323000,
+    "tag_delay": null,
+    "tag_padding": null
+   },
+   {
+    "decoded_samples": 1324800,
+    "decoder": "ffmpeg file path",
+    "diff_samples": 1800,
+    "encode": "VBR -V5 -q0 --lowpass 17",
+    "has_xing_frame": false,
+    "lag_samples": 1105,
+    "lame_output": "stdout",
+    "length": "full",
+    "peak_corr": 0.9949719491307751,
+    "signal": "music_stereo",
+    "src_samples": 1323000,
+    "tag_delay": null,
+    "tag_padding": null
+   },
+   {
+    "decoded_samples": 1324800,
+    "decoder": "mpg123",
+    "diff_samples": 1800,
+    "encode": "VBR -V5 -q0 --lowpass 17",
+    "has_xing_frame": false,
+    "lag_samples": 1105,
+    "lame_output": "stdout",
+    "length": "full",
+    "peak_corr": 0.9949719557522102,
+    "signal": "music_stereo",
+    "src_samples": 1323000,
+    "tag_delay": null,
+    "tag_padding": null
+   },
+   {
+    "decoded_samples": 1323695,
+    "decoder": "ffmpeg pipe (-f mp3 -i pipe:0)",
+    "diff_samples": 695,
+    "encode": "VBR -V5 -q0 --lowpass 17",
+    "has_xing_frame": true,
+    "lag_samples": 0,
+    "lame_output": "file",
+    "length": "full",
+    "peak_corr": 0.9971437312489771,
+    "signal": "music_stereo",
+    "src_samples": 1323000,
+    "tag_delay": 576,
+    "tag_padding": 1224
+   },
+   {
+    "decoded_samples": 1323000,
+    "decoder": "ffmpeg file path",
+    "diff_samples": 0,
+    "encode": "VBR -V5 -q0 --lowpass 17",
+    "has_xing_frame": true,
+    "lag_samples": 0,
+    "lame_output": "file",
+    "length": "full",
+    "peak_corr": 0.9971437312489771,
+    "signal": "music_stereo",
+    "src_samples": 1323000,
+    "tag_delay": 576,
+    "tag_padding": 1224
+   },
+   {
+    "decoded_samples": 1323000,
+    "decoder": "mpg123",
+    "diff_samples": 0,
+    "encode": "VBR -V5 -q0 --lowpass 17",
+    "has_xing_frame": true,
+    "lag_samples": 0,
+    "lame_output": "file",
+    "length": "full",
+    "peak_corr": 0.9971437409565378,
+    "signal": "music_stereo",
+    "src_samples": 1323000,
+    "tag_delay": 576,
+    "tag_padding": 1224
+   },
+   {
+    "decoded_samples": 1324800,
+    "decoder": "ffmpeg pipe (-f mp3 -i pipe:0)",
+    "diff_samples": 1800,
+    "encode": "CBR 128 (reference)",
+    "has_xing_frame": false,
+    "lag_samples": 1105,
+    "lame_output": "stdout",
+    "length": "full",
+    "peak_corr": 0.9939895511379183,
+    "signal": "music_stereo",
+    "src_samples": 1323000,
+    "tag_delay": null,
+    "tag_padding": null
+   },
+   {
+    "decoded_samples": 1324800,
+    "decoder": "ffmpeg file path",
+    "diff_samples": 1800,
+    "encode": "CBR 128 (reference)",
+    "has_xing_frame": false,
+    "lag_samples": 1105,
+    "lame_output": "stdout",
+    "length": "full",
+    "peak_corr": 0.9939895511379183,
+    "signal": "music_stereo",
+    "src_samples": 1323000,
+    "tag_delay": null,
+    "tag_padding": null
+   },
+   {
+    "decoded_samples": 1324800,
+    "decoder": "mpg123",
+    "diff_samples": 1800,
+    "encode": "CBR 128 (reference)",
+    "has_xing_frame": false,
+    "lag_samples": 1105,
+    "lame_output": "stdout",
+    "length": "full",
+    "peak_corr": 0.9939895796606982,
+    "signal": "music_stereo",
+    "src_samples": 1323000,
+    "tag_delay": null,
+    "tag_padding": null
+   },
+   {
+    "decoded_samples": 1323695,
+    "decoder": "ffmpeg pipe (-f mp3 -i pipe:0)",
+    "diff_samples": 695,
+    "encode": "CBR 128 (reference)",
+    "has_xing_frame": true,
+    "lag_samples": 0,
+    "lame_output": "file",
+    "length": "full",
+    "peak_corr": 0.9961705257942417,
+    "signal": "music_stereo",
+    "src_samples": 1323000,
+    "tag_delay": 576,
+    "tag_padding": 1224
+   },
+   {
+    "decoded_samples": 1323000,
+    "decoder": "ffmpeg file path",
+    "diff_samples": 0,
+    "encode": "CBR 128 (reference)",
+    "has_xing_frame": true,
+    "lag_samples": 0,
+    "lame_output": "file",
+    "length": "full",
+    "peak_corr": 0.9961705257942417,
+    "signal": "music_stereo",
+    "src_samples": 1323000,
+    "tag_delay": 576,
+    "tag_padding": 1224
+   },
+   {
+    "decoded_samples": 1323000,
+    "decoder": "mpg123",
+    "diff_samples": 0,
+    "encode": "CBR 128 (reference)",
+    "has_xing_frame": true,
+    "lag_samples": 0,
+    "lame_output": "file",
+    "length": "full",
+    "peak_corr": 0.9961705531032361,
+    "signal": "music_stereo",
+    "src_samples": 1323000,
+    "tag_delay": 576,
+    "tag_padding": 1224
+   },
+   {
+    "decoded_samples": 442368,
+    "decoder": "ffmpeg pipe (-f mp3 -i pipe:0)",
+    "diff_samples": 1368,
+    "encode": "VBR -V5 -q0 --lowpass 17",
+    "has_xing_frame": false,
+    "lag_samples": 1105,
+    "lame_output": "stdout",
+    "length": "10s excerpt",
+    "peak_corr": 0.994772598655922,
+    "signal": "music_stereo",
+    "src_samples": 441000,
+    "tag_delay": null,
+    "tag_padding": null
+   },
+   {
+    "decoded_samples": 442368,
+    "decoder": "ffmpeg file path",
+    "diff_samples": 1368,
+    "encode": "VBR -V5 -q0 --lowpass 17",
+    "has_xing_frame": false,
+    "lag_samples": 1105,
+    "lame_output": "stdout",
+    "length": "10s excerpt",
+    "peak_corr": 0.994772598655922,
+    "signal": "music_stereo",
+    "src_samples": 441000,
+    "tag_delay": null,
+    "tag_padding": null
+   },
+   {
+    "decoded_samples": 442368,
+    "decoder": "mpg123",
+    "diff_samples": 1368,
+    "encode": "VBR -V5 -q0 --lowpass 17",
+    "has_xing_frame": false,
+    "lag_samples": 1105,
+    "lame_output": "stdout",
+    "length": "10s excerpt",
+    "peak_corr": 0.9947725927885552,
+    "signal": "music_stereo",
+    "src_samples": 441000,
+    "tag_delay": null,
+    "tag_padding": null
+   },
+   {
+    "decoded_samples": 441263,
+    "decoder": "ffmpeg pipe (-f mp3 -i pipe:0)",
+    "diff_samples": 263,
+    "encode": "VBR -V5 -q0 --lowpass 17",
+    "has_xing_frame": true,
+    "lag_samples": 0,
+    "lame_output": "file",
+    "length": "10s excerpt",
+    "peak_corr": 0.9971316260421241,
+    "signal": "music_stereo",
+    "src_samples": 441000,
+    "tag_delay": 576,
+    "tag_padding": 792
+   },
+   {
+    "decoded_samples": 441000,
+    "decoder": "ffmpeg file path",
+    "diff_samples": 0,
+    "encode": "VBR -V5 -q0 --lowpass 17",
+    "has_xing_frame": true,
+    "lag_samples": 0,
+    "lame_output": "file",
+    "length": "10s excerpt",
+    "peak_corr": 0.9971316260421241,
+    "signal": "music_stereo",
+    "src_samples": 441000,
+    "tag_delay": 576,
+    "tag_padding": 792
+   },
+   {
+    "decoded_samples": 441000,
+    "decoder": "mpg123",
+    "diff_samples": 0,
+    "encode": "VBR -V5 -q0 --lowpass 17",
+    "has_xing_frame": true,
+    "lag_samples": 0,
+    "lame_output": "file",
+    "length": "10s excerpt",
+    "peak_corr": 0.997131630815513,
+    "signal": "music_stereo",
+    "src_samples": 441000,
+    "tag_delay": 576,
+    "tag_padding": 792
+   },
+   {
+    "decoded_samples": 442368,
+    "decoder": "ffmpeg pipe (-f mp3 -i pipe:0)",
+    "diff_samples": 1368,
+    "encode": "CBR 128 (reference)",
+    "has_xing_frame": false,
+    "lag_samples": 1105,
+    "lame_output": "stdout",
+    "length": "10s excerpt",
+    "peak_corr": 0.9938753279438376,
+    "signal": "music_stereo",
+    "src_samples": 441000,
+    "tag_delay": null,
+    "tag_padding": null
+   },
+   {
+    "decoded_samples": 442368,
+    "decoder": "ffmpeg file path",
+    "diff_samples": 1368,
+    "encode": "CBR 128 (reference)",
+    "has_xing_frame": false,
+    "lag_samples": 1105,
+    "lame_output": "stdout",
+    "length": "10s excerpt",
+    "peak_corr": 0.9938753279438376,
+    "signal": "music_stereo",
+    "src_samples": 441000,
+    "tag_delay": null,
+    "tag_padding": null
+   },
+   {
+    "decoded_samples": 442368,
+    "decoder": "mpg123",
+    "diff_samples": 1368,
+    "encode": "CBR 128 (reference)",
+    "has_xing_frame": false,
+    "lag_samples": 1105,
+    "lame_output": "stdout",
+    "length": "10s excerpt",
+    "peak_corr": 0.9938753419554034,
+    "signal": "music_stereo",
+    "src_samples": 441000,
+    "tag_delay": null,
+    "tag_padding": null
+   },
+   {
+    "decoded_samples": 441263,
+    "decoder": "ffmpeg pipe (-f mp3 -i pipe:0)",
+    "diff_samples": 263,
+    "encode": "CBR 128 (reference)",
+    "has_xing_frame": true,
+    "lag_samples": 0,
+    "lame_output": "file",
+    "length": "10s excerpt",
+    "peak_corr": 0.996205644776338,
+    "signal": "music_stereo",
+    "src_samples": 441000,
+    "tag_delay": 576,
+    "tag_padding": 792
+   },
+   {
+    "decoded_samples": 441000,
+    "decoder": "ffmpeg file path",
+    "diff_samples": 0,
+    "encode": "CBR 128 (reference)",
+    "has_xing_frame": true,
+    "lag_samples": 0,
+    "lame_output": "file",
+    "length": "10s excerpt",
+    "peak_corr": 0.996205644776338,
+    "signal": "music_stereo",
+    "src_samples": 441000,
+    "tag_delay": 576,
+    "tag_padding": 792
+   },
+   {
+    "decoded_samples": 441000,
+    "decoder": "mpg123",
+    "diff_samples": 0,
+    "encode": "CBR 128 (reference)",
+    "has_xing_frame": true,
+    "lag_samples": 0,
+    "lame_output": "file",
+    "length": "10s excerpt",
+    "peak_corr": 0.9962056657450994,
+    "signal": "music_stereo",
+    "src_samples": 441000,
+    "tag_delay": 576,
+    "tag_padding": 792
+   },
+   {
+    "decoded_samples": 1324800,
+    "decoder": "ffmpeg pipe (-f mp3 -i pipe:0)",
+    "diff_samples": 1800,
+    "encode": "VBR -V5 -q0 --lowpass 17",
+    "has_xing_frame": false,
+    "lag_samples": 1105,
+    "lame_output": "stdout",
+    "length": "full",
+    "peak_corr": 0.994977596972644,
+    "signal": "music_dualmono",
+    "src_samples": 1323000,
+    "tag_delay": null,
+    "tag_padding": null
+   },
+   {
+    "decoded_samples": 1324800,
+    "decoder": "ffmpeg file path",
+    "diff_samples": 1800,
+    "encode": "VBR -V5 -q0 --lowpass 17",
+    "has_xing_frame": false,
+    "lag_samples": 1105,
+    "lame_output": "stdout",
+    "length": "full",
+    "peak_corr": 0.994977596972644,
+    "signal": "music_dualmono",
+    "src_samples": 1323000,
+    "tag_delay": null,
+    "tag_padding": null
+   },
+   {
+    "decoded_samples": 1324800,
+    "decoder": "mpg123",
+    "diff_samples": 1800,
+    "encode": "VBR -V5 -q0 --lowpass 17",
+    "has_xing_frame": false,
+    "lag_samples": 1105,
+    "lame_output": "stdout",
+    "length": "full",
+    "peak_corr": 0.9949776007190758,
+    "signal": "music_dualmono",
+    "src_samples": 1323000,
+    "tag_delay": null,
+    "tag_padding": null
+   },
+   {
+    "decoded_samples": 1323695,
+    "decoder": "ffmpeg pipe (-f mp3 -i pipe:0)",
+    "diff_samples": 695,
+    "encode": "VBR -V5 -q0 --lowpass 17",
+    "has_xing_frame": true,
+    "lag_samples": 0,
+    "lame_output": "file",
+    "length": "full",
+    "peak_corr": 0.9971493578963483,
+    "signal": "music_dualmono",
+    "src_samples": 1323000,
+    "tag_delay": 576,
+    "tag_padding": 1224
+   },
+   {
+    "decoded_samples": 1323000,
+    "decoder": "ffmpeg file path",
+    "diff_samples": 0,
+    "encode": "VBR -V5 -q0 --lowpass 17",
+    "has_xing_frame": true,
+    "lag_samples": 0,
+    "lame_output": "file",
+    "length": "full",
+    "peak_corr": 0.9971493578963483,
+    "signal": "music_dualmono",
+    "src_samples": 1323000,
+    "tag_delay": 576,
+    "tag_padding": 1224
+   },
+   {
+    "decoded_samples": 1323000,
+    "decoder": "mpg123",
+    "diff_samples": 0,
+    "encode": "VBR -V5 -q0 --lowpass 17",
+    "has_xing_frame": true,
+    "lag_samples": 0,
+    "lame_output": "file",
+    "length": "full",
+    "peak_corr": 0.9971493624592835,
+    "signal": "music_dualmono",
+    "src_samples": 1323000,
+    "tag_delay": 576,
+    "tag_padding": 1224
+   },
+   {
+    "decoded_samples": 1324800,
+    "decoder": "ffmpeg pipe (-f mp3 -i pipe:0)",
+    "diff_samples": 1800,
+    "encode": "CBR 128 (reference)",
+    "has_xing_frame": false,
+    "lag_samples": 1105,
+    "lame_output": "stdout",
+    "length": "full",
+    "peak_corr": 0.995390297089143,
+    "signal": "music_dualmono",
+    "src_samples": 1323000,
+    "tag_delay": null,
+    "tag_padding": null
+   },
+   {
+    "decoded_samples": 1324800,
+    "decoder": "ffmpeg file path",
+    "diff_samples": 1800,
+    "encode": "CBR 128 (reference)",
+    "has_xing_frame": false,
+    "lag_samples": 1105,
+    "lame_output": "stdout",
+    "length": "full",
+    "peak_corr": 0.995390297089143,
+    "signal": "music_dualmono",
+    "src_samples": 1323000,
+    "tag_delay": null,
+    "tag_padding": null
+   },
+   {
+    "decoded_samples": 1324800,
+    "decoder": "mpg123",
+    "diff_samples": 1800,
+    "encode": "CBR 128 (reference)",
+    "has_xing_frame": false,
+    "lag_samples": 1105,
+    "lame_output": "stdout",
+    "length": "full",
+    "peak_corr": 0.9953903512950161,
+    "signal": "music_dualmono",
+    "src_samples": 1323000,
+    "tag_delay": null,
+    "tag_padding": null
+   },
+   {
+    "decoded_samples": 1323695,
+    "decoder": "ffmpeg pipe (-f mp3 -i pipe:0)",
+    "diff_samples": 695,
+    "encode": "CBR 128 (reference)",
+    "has_xing_frame": true,
+    "lag_samples": 0,
+    "lame_output": "file",
+    "length": "full",
+    "peak_corr": 0.9975635424516079,
+    "signal": "music_dualmono",
+    "src_samples": 1323000,
+    "tag_delay": 576,
+    "tag_padding": 1224
+   },
+   {
+    "decoded_samples": 1323000,
+    "decoder": "ffmpeg file path",
+    "diff_samples": 0,
+    "encode": "CBR 128 (reference)",
+    "has_xing_frame": true,
+    "lag_samples": 0,
+    "lame_output": "file",
+    "length": "full",
+    "peak_corr": 0.9975635424516079,
+    "signal": "music_dualmono",
+    "src_samples": 1323000,
+    "tag_delay": 576,
+    "tag_padding": 1224
+   },
+   {
+    "decoded_samples": 1323000,
+    "decoder": "mpg123",
+    "diff_samples": 0,
+    "encode": "CBR 128 (reference)",
+    "has_xing_frame": true,
+    "lag_samples": 0,
+    "lame_output": "file",
+    "length": "full",
+    "peak_corr": 0.9975635959757584,
+    "signal": "music_dualmono",
+    "src_samples": 1323000,
+    "tag_delay": 576,
+    "tag_padding": 1224
+   },
+   {
+    "decoded_samples": 442368,
+    "decoder": "ffmpeg pipe (-f mp3 -i pipe:0)",
+    "diff_samples": 1368,
+    "encode": "VBR -V5 -q0 --lowpass 17",
+    "has_xing_frame": false,
+    "lag_samples": 1105,
+    "lame_output": "stdout",
+    "length": "10s excerpt",
+    "peak_corr": 0.9947670886468565,
+    "signal": "music_dualmono",
+    "src_samples": 441000,
+    "tag_delay": null,
+    "tag_padding": null
+   },
+   {
+    "decoded_samples": 442368,
+    "decoder": "ffmpeg file path",
+    "diff_samples": 1368,
+    "encode": "VBR -V5 -q0 --lowpass 17",
+    "has_xing_frame": false,
+    "lag_samples": 1105,
+    "lame_output": "stdout",
+    "length": "10s excerpt",
+    "peak_corr": 0.9947670886468565,
+    "signal": "music_dualmono",
+    "src_samples": 441000,
+    "tag_delay": null,
+    "tag_padding": null
+   },
+   {
+    "decoded_samples": 442368,
+    "decoder": "mpg123",
+    "diff_samples": 1368,
+    "encode": "VBR -V5 -q0 --lowpass 17",
+    "has_xing_frame": false,
+    "lag_samples": 1105,
+    "lame_output": "stdout",
+    "length": "10s excerpt",
+    "peak_corr": 0.9947670818367641,
+    "signal": "music_dualmono",
+    "src_samples": 441000,
+    "tag_delay": null,
+    "tag_padding": null
+   },
+   {
+    "decoded_samples": 441263,
+    "decoder": "ffmpeg pipe (-f mp3 -i pipe:0)",
+    "diff_samples": 263,
+    "encode": "VBR -V5 -q0 --lowpass 17",
+    "has_xing_frame": true,
+    "lag_samples": 0,
+    "lame_output": "file",
+    "length": "10s excerpt",
+    "peak_corr": 0.9971257602068775,
+    "signal": "music_dualmono",
+    "src_samples": 441000,
+    "tag_delay": 576,
+    "tag_padding": 792
+   },
+   {
+    "decoded_samples": 441000,
+    "decoder": "ffmpeg file path",
+    "diff_samples": 0,
+    "encode": "VBR -V5 -q0 --lowpass 17",
+    "has_xing_frame": true,
+    "lag_samples": 0,
+    "lame_output": "file",
+    "length": "10s excerpt",
+    "peak_corr": 0.9971257602068775,
+    "signal": "music_dualmono",
+    "src_samples": 441000,
+    "tag_delay": 576,
+    "tag_padding": 792
+   },
+   {
+    "decoded_samples": 441000,
+    "decoder": "mpg123",
+    "diff_samples": 0,
+    "encode": "VBR -V5 -q0 --lowpass 17",
+    "has_xing_frame": true,
+    "lag_samples": 0,
+    "lame_output": "file",
+    "length": "10s excerpt",
+    "peak_corr": 0.9971257617750168,
+    "signal": "music_dualmono",
+    "src_samples": 441000,
+    "tag_delay": 576,
+    "tag_padding": 792
+   },
+   {
+    "decoded_samples": 442368,
+    "decoder": "ffmpeg pipe (-f mp3 -i pipe:0)",
+    "diff_samples": 1368,
+    "encode": "CBR 128 (reference)",
+    "has_xing_frame": false,
+    "lag_samples": 1105,
+    "lame_output": "stdout",
+    "length": "10s excerpt",
+    "peak_corr": 0.9951890549812955,
+    "signal": "music_dualmono",
+    "src_samples": 441000,
+    "tag_delay": null,
+    "tag_padding": null
+   },
+   {
+    "decoded_samples": 442368,
+    "decoder": "ffmpeg file path",
+    "diff_samples": 1368,
+    "encode": "CBR 128 (reference)",
+    "has_xing_frame": false,
+    "lag_samples": 1105,
+    "lame_output": "stdout",
+    "length": "10s excerpt",
+    "peak_corr": 0.9951890549812955,
+    "signal": "music_dualmono",
+    "src_samples": 441000,
+    "tag_delay": null,
+    "tag_padding": null
+   },
+   {
+    "decoded_samples": 442368,
+    "decoder": "mpg123",
+    "diff_samples": 1368,
+    "encode": "CBR 128 (reference)",
+    "has_xing_frame": false,
+    "lag_samples": 1105,
+    "lame_output": "stdout",
+    "length": "10s excerpt",
+    "peak_corr": 0.9951890664378725,
+    "signal": "music_dualmono",
+    "src_samples": 441000,
+    "tag_delay": null,
+    "tag_padding": null
+   },
+   {
+    "decoded_samples": 441263,
+    "decoder": "ffmpeg pipe (-f mp3 -i pipe:0)",
+    "diff_samples": 263,
+    "encode": "CBR 128 (reference)",
+    "has_xing_frame": true,
+    "lag_samples": 0,
+    "lame_output": "file",
+    "length": "10s excerpt",
+    "peak_corr": 0.9975124452724806,
+    "signal": "music_dualmono",
+    "src_samples": 441000,
+    "tag_delay": 576,
+    "tag_padding": 792
+   },
+   {
+    "decoded_samples": 441000,
+    "decoder": "ffmpeg file path",
+    "diff_samples": 0,
+    "encode": "CBR 128 (reference)",
+    "has_xing_frame": true,
+    "lag_samples": 0,
+    "lame_output": "file",
+    "length": "10s excerpt",
+    "peak_corr": 0.9975124452724806,
+    "signal": "music_dualmono",
+    "src_samples": 441000,
+    "tag_delay": 576,
+    "tag_padding": 792
+   },
+   {
+    "decoded_samples": 441000,
+    "decoder": "mpg123",
+    "diff_samples": 0,
+    "encode": "CBR 128 (reference)",
+    "has_xing_frame": true,
+    "lag_samples": 0,
+    "lame_output": "file",
+    "length": "10s excerpt",
+    "peak_corr": 0.9975124550520582,
+    "signal": "music_dualmono",
+    "src_samples": 441000,
+    "tag_delay": 576,
+    "tag_padding": 792
+   },
+   {
+    "decoded_samples": 1324800,
+    "decoder": "ffmpeg pipe (-f mp3 -i pipe:0)",
+    "diff_samples": 1800,
+    "encode": "VBR -V5 -q0 --lowpass 17",
+    "has_xing_frame": false,
+    "lag_samples": 1105,
+    "lame_output": "stdout",
+    "length": "full",
+    "peak_corr": 0.9949724538295224,
+    "signal": "music_mono",
+    "src_samples": 1323000,
+    "tag_delay": null,
+    "tag_padding": null
+   },
+   {
+    "decoded_samples": 1324800,
+    "decoder": "ffmpeg file path",
+    "diff_samples": 1800,
+    "encode": "VBR -V5 -q0 --lowpass 17",
+    "has_xing_frame": false,
+    "lag_samples": 1105,
+    "lame_output": "stdout",
+    "length": "full",
+    "peak_corr": 0.9949724538295224,
+    "signal": "music_mono",
+    "src_samples": 1323000,
+    "tag_delay": null,
+    "tag_padding": null
+   },
+   {
+    "decoded_samples": 1324800,
+    "decoder": "mpg123",
+    "diff_samples": 1800,
+    "encode": "VBR -V5 -q0 --lowpass 17",
+    "has_xing_frame": false,
+    "lag_samples": 1105,
+    "lame_output": "stdout",
+    "length": "full",
+    "peak_corr": 0.9949724553136374,
+    "signal": "music_mono",
+    "src_samples": 1323000,
+    "tag_delay": null,
+    "tag_padding": null
+   },
+   {
+    "decoded_samples": 1323695,
+    "decoder": "ffmpeg pipe (-f mp3 -i pipe:0)",
+    "diff_samples": 695,
+    "encode": "VBR -V5 -q0 --lowpass 17",
+    "has_xing_frame": true,
+    "lag_samples": 0,
+    "lame_output": "file",
+    "length": "full",
+    "peak_corr": 0.997143907829709,
+    "signal": "music_mono",
+    "src_samples": 1323000,
+    "tag_delay": 576,
+    "tag_padding": 1224
+   },
+   {
+    "decoded_samples": 1323000,
+    "decoder": "ffmpeg file path",
+    "diff_samples": 0,
+    "encode": "VBR -V5 -q0 --lowpass 17",
+    "has_xing_frame": true,
+    "lag_samples": 0,
+    "lame_output": "file",
+    "length": "full",
+    "peak_corr": 0.997143907829709,
+    "signal": "music_mono",
+    "src_samples": 1323000,
+    "tag_delay": 576,
+    "tag_padding": 1224
+   },
+   {
+    "decoded_samples": 1323000,
+    "decoder": "mpg123",
+    "diff_samples": 0,
+    "encode": "VBR -V5 -q0 --lowpass 17",
+    "has_xing_frame": true,
+    "lag_samples": 0,
+    "lame_output": "file",
+    "length": "full",
+    "peak_corr": 0.9971439092620404,
+    "signal": "music_mono",
+    "src_samples": 1323000,
+    "tag_delay": 576,
+    "tag_padding": 1224
+   },
+   {
+    "decoded_samples": 1324800,
+    "decoder": "ffmpeg pipe (-f mp3 -i pipe:0)",
+    "diff_samples": 1800,
+    "encode": "CBR 128 (reference)",
+    "has_xing_frame": false,
+    "lag_samples": 1105,
+    "lame_output": "stdout",
+    "length": "full",
+    "peak_corr": 0.9968062569048365,
+    "signal": "music_mono",
+    "src_samples": 1323000,
+    "tag_delay": null,
+    "tag_padding": null
+   },
+   {
+    "decoded_samples": 1324800,
+    "decoder": "ffmpeg file path",
+    "diff_samples": 1800,
+    "encode": "CBR 128 (reference)",
+    "has_xing_frame": false,
+    "lag_samples": 1105,
+    "lame_output": "stdout",
+    "length": "full",
+    "peak_corr": 0.9968062569048365,
+    "signal": "music_mono",
+    "src_samples": 1323000,
+    "tag_delay": null,
+    "tag_padding": null
+   },
+   {
+    "decoded_samples": 1324800,
+    "decoder": "mpg123",
+    "diff_samples": 1800,
+    "encode": "CBR 128 (reference)",
+    "has_xing_frame": false,
+    "lag_samples": 1105,
+    "lame_output": "stdout",
+    "length": "full",
+    "peak_corr": 0.9968062570062735,
+    "signal": "music_mono",
+    "src_samples": 1323000,
+    "tag_delay": null,
+    "tag_padding": null
+   },
+   {
+    "decoded_samples": 1323695,
+    "decoder": "ffmpeg pipe (-f mp3 -i pipe:0)",
+    "diff_samples": 695,
+    "encode": "CBR 128 (reference)",
+    "has_xing_frame": true,
+    "lag_samples": 0,
+    "lame_output": "file",
+    "length": "full",
+    "peak_corr": 0.9989771839201971,
+    "signal": "music_mono",
+    "src_samples": 1323000,
+    "tag_delay": 576,
+    "tag_padding": 1224
+   },
+   {
+    "decoded_samples": 1323000,
+    "decoder": "ffmpeg file path",
+    "diff_samples": 0,
+    "encode": "CBR 128 (reference)",
+    "has_xing_frame": true,
+    "lag_samples": 0,
+    "lame_output": "file",
+    "length": "full",
+    "peak_corr": 0.9989771839201971,
+    "signal": "music_mono",
+    "src_samples": 1323000,
+    "tag_delay": 576,
+    "tag_padding": 1224
+   },
+   {
+    "decoded_samples": 1323000,
+    "decoder": "mpg123",
+    "diff_samples": 0,
+    "encode": "CBR 128 (reference)",
+    "has_xing_frame": true,
+    "lag_samples": 0,
+    "lame_output": "file",
+    "length": "full",
+    "peak_corr": 0.9989771840211727,
+    "signal": "music_mono",
+    "src_samples": 1323000,
+    "tag_delay": 576,
+    "tag_padding": 1224
+   },
+   {
+    "decoded_samples": 442368,
+    "decoder": "ffmpeg pipe (-f mp3 -i pipe:0)",
+    "diff_samples": 1368,
+    "encode": "VBR -V5 -q0 --lowpass 17",
+    "has_xing_frame": false,
+    "lag_samples": 1105,
+    "lame_output": "stdout",
+    "length": "10s excerpt",
+    "peak_corr": 0.9947410442063395,
+    "signal": "music_mono",
+    "src_samples": 441000,
+    "tag_delay": null,
+    "tag_padding": null
+   },
+   {
+    "decoded_samples": 442368,
+    "decoder": "ffmpeg file path",
+    "diff_samples": 1368,
+    "encode": "VBR -V5 -q0 --lowpass 17",
+    "has_xing_frame": false,
+    "lag_samples": 1105,
+    "lame_output": "stdout",
+    "length": "10s excerpt",
+    "peak_corr": 0.9947410442063395,
+    "signal": "music_mono",
+    "src_samples": 441000,
+    "tag_delay": null,
+    "tag_padding": null
+   },
+   {
+    "decoded_samples": 442368,
+    "decoder": "mpg123",
+    "diff_samples": 1368,
+    "encode": "VBR -V5 -q0 --lowpass 17",
+    "has_xing_frame": false,
+    "lag_samples": 1105,
+    "lame_output": "stdout",
+    "length": "10s excerpt",
+    "peak_corr": 0.9947410465959893,
+    "signal": "music_mono",
+    "src_samples": 441000,
+    "tag_delay": null,
+    "tag_padding": null
+   },
+   {
+    "decoded_samples": 441263,
+    "decoder": "ffmpeg pipe (-f mp3 -i pipe:0)",
+    "diff_samples": 263,
+    "encode": "VBR -V5 -q0 --lowpass 17",
+    "has_xing_frame": true,
+    "lag_samples": 0,
+    "lame_output": "file",
+    "length": "10s excerpt",
+    "peak_corr": 0.9970997729636153,
+    "signal": "music_mono",
+    "src_samples": 441000,
+    "tag_delay": 576,
+    "tag_padding": 792
+   },
+   {
+    "decoded_samples": 441000,
+    "decoder": "ffmpeg file path",
+    "diff_samples": 0,
+    "encode": "VBR -V5 -q0 --lowpass 17",
+    "has_xing_frame": true,
+    "lag_samples": 0,
+    "lame_output": "file",
+    "length": "10s excerpt",
+    "peak_corr": 0.9970997729636153,
+    "signal": "music_mono",
+    "src_samples": 441000,
+    "tag_delay": 576,
+    "tag_padding": 792
+   },
+   {
+    "decoded_samples": 441000,
+    "decoder": "mpg123",
+    "diff_samples": 0,
+    "encode": "VBR -V5 -q0 --lowpass 17",
+    "has_xing_frame": true,
+    "lag_samples": 0,
+    "lame_output": "file",
+    "length": "10s excerpt",
+    "peak_corr": 0.9970997753470879,
+    "signal": "music_mono",
+    "src_samples": 441000,
+    "tag_delay": 576,
+    "tag_padding": 792
+   },
+   {
+    "decoded_samples": 442368,
+    "decoder": "ffmpeg pipe (-f mp3 -i pipe:0)",
+    "diff_samples": 1368,
+    "encode": "CBR 128 (reference)",
+    "has_xing_frame": false,
+    "lag_samples": 1105,
+    "lame_output": "stdout",
+    "length": "10s excerpt",
+    "peak_corr": 0.9965716354277615,
+    "signal": "music_mono",
+    "src_samples": 441000,
+    "tag_delay": null,
+    "tag_padding": null
+   },
+   {
+    "decoded_samples": 442368,
+    "decoder": "ffmpeg file path",
+    "diff_samples": 1368,
+    "encode": "CBR 128 (reference)",
+    "has_xing_frame": false,
+    "lag_samples": 1105,
+    "lame_output": "stdout",
+    "length": "10s excerpt",
+    "peak_corr": 0.9965716354277615,
+    "signal": "music_mono",
+    "src_samples": 441000,
+    "tag_delay": null,
+    "tag_padding": null
+   },
+   {
+    "decoded_samples": 442368,
+    "decoder": "mpg123",
+    "diff_samples": 1368,
+    "encode": "CBR 128 (reference)",
+    "has_xing_frame": false,
+    "lag_samples": 1105,
+    "lame_output": "stdout",
+    "length": "10s excerpt",
+    "peak_corr": 0.9965716340028214,
+    "signal": "music_mono",
+    "src_samples": 441000,
+    "tag_delay": null,
+    "tag_padding": null
+   },
+   {
+    "decoded_samples": 441263,
+    "decoder": "ffmpeg pipe (-f mp3 -i pipe:0)",
+    "diff_samples": 263,
+    "encode": "CBR 128 (reference)",
+    "has_xing_frame": true,
+    "lag_samples": 0,
+    "lame_output": "file",
+    "length": "10s excerpt",
+    "peak_corr": 0.9988919868207473,
+    "signal": "music_mono",
+    "src_samples": 441000,
+    "tag_delay": 576,
+    "tag_padding": 792
+   },
+   {
+    "decoded_samples": 441000,
+    "decoder": "ffmpeg file path",
+    "diff_samples": 0,
+    "encode": "CBR 128 (reference)",
+    "has_xing_frame": true,
+    "lag_samples": 0,
+    "lame_output": "file",
+    "length": "10s excerpt",
+    "peak_corr": 0.9988919868207473,
+    "signal": "music_mono",
+    "src_samples": 441000,
+    "tag_delay": 576,
+    "tag_padding": 792
+   },
+   {
+    "decoded_samples": 441000,
+    "decoder": "mpg123",
+    "diff_samples": 0,
+    "encode": "CBR 128 (reference)",
+    "has_xing_frame": true,
+    "lag_samples": 0,
+    "lame_output": "file",
+    "length": "10s excerpt",
+    "peak_corr": 0.9988919854005562,
+    "signal": "music_mono",
+    "src_samples": 441000,
+    "tag_delay": 576,
+    "tag_padding": 792
+   },
+   {
+    "decoded_samples": 1324800,
+    "decoder": "ffmpeg pipe (-f mp3 -i pipe:0)",
+    "diff_samples": 1800,
+    "encode": "VBR -V5 -q0 --lowpass 17",
+    "has_xing_frame": false,
+    "lag_samples": 1105,
+    "lame_output": "stdout",
+    "length": "full",
+    "peak_corr": 0.9760015260298411,
+    "signal": "transient_stereo",
+    "src_samples": 1323000,
+    "tag_delay": null,
+    "tag_padding": null
+   },
+   {
+    "decoded_samples": 1324800,
+    "decoder": "ffmpeg file path",
+    "diff_samples": 1800,
+    "encode": "VBR -V5 -q0 --lowpass 17",
+    "has_xing_frame": false,
+    "lag_samples": 1105,
+    "lame_output": "stdout",
+    "length": "full",
+    "peak_corr": 0.9760015260298411,
+    "signal": "transient_stereo",
+    "src_samples": 1323000,
+    "tag_delay": null,
+    "tag_padding": null
+   },
+   {
+    "decoded_samples": 1324800,
+    "decoder": "mpg123",
+    "diff_samples": 1800,
+    "encode": "VBR -V5 -q0 --lowpass 17",
+    "has_xing_frame": false,
+    "lag_samples": 1105,
+    "lame_output": "stdout",
+    "length": "full",
+    "peak_corr": 0.9760015094036935,
+    "signal": "transient_stereo",
+    "src_samples": 1323000,
+    "tag_delay": null,
+    "tag_padding": null
+   },
+   {
+    "decoded_samples": 1323695,
+    "decoder": "ffmpeg pipe (-f mp3 -i pipe:0)",
+    "diff_samples": 695,
+    "encode": "VBR -V5 -q0 --lowpass 17",
+    "has_xing_frame": true,
+    "lag_samples": 0,
+    "lame_output": "file",
+    "length": "full",
+    "peak_corr": 0.9823586389277112,
+    "signal": "transient_stereo",
+    "src_samples": 1323000,
+    "tag_delay": 576,
+    "tag_padding": 1224
+   },
+   {
+    "decoded_samples": 1323000,
+    "decoder": "ffmpeg file path",
+    "diff_samples": 0,
+    "encode": "VBR -V5 -q0 --lowpass 17",
+    "has_xing_frame": true,
+    "lag_samples": 0,
+    "lame_output": "file",
+    "length": "full",
+    "peak_corr": 0.9823586389277112,
+    "signal": "transient_stereo",
+    "src_samples": 1323000,
+    "tag_delay": 576,
+    "tag_padding": 1224
+   },
+   {
+    "decoded_samples": 1323000,
+    "decoder": "mpg123",
+    "diff_samples": 0,
+    "encode": "VBR -V5 -q0 --lowpass 17",
+    "has_xing_frame": true,
+    "lag_samples": 0,
+    "lame_output": "file",
+    "length": "full",
+    "peak_corr": 0.9823586187512041,
+    "signal": "transient_stereo",
+    "src_samples": 1323000,
+    "tag_delay": 576,
+    "tag_padding": 1224
+   },
+   {
+    "decoded_samples": 1324800,
+    "decoder": "ffmpeg pipe (-f mp3 -i pipe:0)",
+    "diff_samples": 1800,
+    "encode": "CBR 128 (reference)",
+    "has_xing_frame": false,
+    "lag_samples": 1105,
+    "lame_output": "stdout",
+    "length": "full",
+    "peak_corr": 0.969938106795721,
+    "signal": "transient_stereo",
+    "src_samples": 1323000,
+    "tag_delay": null,
+    "tag_padding": null
+   },
+   {
+    "decoded_samples": 1324800,
+    "decoder": "ffmpeg file path",
+    "diff_samples": 1800,
+    "encode": "CBR 128 (reference)",
+    "has_xing_frame": false,
+    "lag_samples": 1105,
+    "lame_output": "stdout",
+    "length": "full",
+    "peak_corr": 0.969938106795721,
+    "signal": "transient_stereo",
+    "src_samples": 1323000,
+    "tag_delay": null,
+    "tag_padding": null
+   },
+   {
+    "decoded_samples": 1324800,
+    "decoder": "mpg123",
+    "diff_samples": 1800,
+    "encode": "CBR 128 (reference)",
+    "has_xing_frame": false,
+    "lag_samples": 1105,
+    "lame_output": "stdout",
+    "length": "full",
+    "peak_corr": 0.9699374324056893,
+    "signal": "transient_stereo",
+    "src_samples": 1323000,
+    "tag_delay": null,
+    "tag_padding": null
+   },
+   {
+    "decoded_samples": 1323695,
+    "decoder": "ffmpeg pipe (-f mp3 -i pipe:0)",
+    "diff_samples": 695,
+    "encode": "CBR 128 (reference)",
+    "has_xing_frame": true,
+    "lag_samples": 0,
+    "lame_output": "file",
+    "length": "full",
+    "peak_corr": 0.9763115630732417,
+    "signal": "transient_stereo",
+    "src_samples": 1323000,
+    "tag_delay": 576,
+    "tag_padding": 1224
+   },
+   {
+    "decoded_samples": 1323000,
+    "decoder": "ffmpeg file path",
+    "diff_samples": 0,
+    "encode": "CBR 128 (reference)",
+    "has_xing_frame": true,
+    "lag_samples": 0,
+    "lame_output": "file",
+    "length": "full",
+    "peak_corr": 0.9763115630732417,
+    "signal": "transient_stereo",
+    "src_samples": 1323000,
+    "tag_delay": 576,
+    "tag_padding": 1224
+   },
+   {
+    "decoded_samples": 1323000,
+    "decoder": "mpg123",
+    "diff_samples": 0,
+    "encode": "CBR 128 (reference)",
+    "has_xing_frame": true,
+    "lag_samples": 0,
+    "lame_output": "file",
+    "length": "full",
+    "peak_corr": 0.9763109143809482,
+    "signal": "transient_stereo",
+    "src_samples": 1323000,
+    "tag_delay": 576,
+    "tag_padding": 1224
+   },
+   {
+    "decoded_samples": 442368,
+    "decoder": "ffmpeg pipe (-f mp3 -i pipe:0)",
+    "diff_samples": 1368,
+    "encode": "VBR -V5 -q0 --lowpass 17",
+    "has_xing_frame": false,
+    "lag_samples": 1105,
+    "lame_output": "stdout",
+    "length": "10s excerpt",
+    "peak_corr": 0.9736577804905181,
+    "signal": "transient_stereo",
+    "src_samples": 441000,
+    "tag_delay": null,
+    "tag_padding": null
+   },
+   {
+    "decoded_samples": 442368,
+    "decoder": "ffmpeg file path",
+    "diff_samples": 1368,
+    "encode": "VBR -V5 -q0 --lowpass 17",
+    "has_xing_frame": false,
+    "lag_samples": 1105,
+    "lame_output": "stdout",
+    "length": "10s excerpt",
+    "peak_corr": 0.9736577804905181,
+    "signal": "transient_stereo",
+    "src_samples": 441000,
+    "tag_delay": null,
+    "tag_padding": null
+   },
+   {
+    "decoded_samples": 442368,
+    "decoder": "mpg123",
+    "diff_samples": 1368,
+    "encode": "VBR -V5 -q0 --lowpass 17",
+    "has_xing_frame": false,
+    "lag_samples": 1105,
+    "lame_output": "stdout",
+    "length": "10s excerpt",
+    "peak_corr": 0.9736577588609407,
+    "signal": "transient_stereo",
+    "src_samples": 441000,
+    "tag_delay": null,
+    "tag_padding": null
+   },
+   {
+    "decoded_samples": 441263,
+    "decoder": "ffmpeg pipe (-f mp3 -i pipe:0)",
+    "diff_samples": 263,
+    "encode": "VBR -V5 -q0 --lowpass 17",
+    "has_xing_frame": true,
+    "lag_samples": 0,
+    "lame_output": "file",
+    "length": "10s excerpt",
+    "peak_corr": 0.9772139478905549,
+    "signal": "transient_stereo",
+    "src_samples": 441000,
+    "tag_delay": 576,
+    "tag_padding": 792
+   },
+   {
+    "decoded_samples": 441000,
+    "decoder": "ffmpeg file path",
+    "diff_samples": 0,
+    "encode": "VBR -V5 -q0 --lowpass 17",
+    "has_xing_frame": true,
+    "lag_samples": 0,
+    "lame_output": "file",
+    "length": "10s excerpt",
+    "peak_corr": 0.9772139478905549,
+    "signal": "transient_stereo",
+    "src_samples": 441000,
+    "tag_delay": 576,
+    "tag_padding": 792
+   },
+   {
+    "decoded_samples": 441000,
+    "decoder": "mpg123",
+    "diff_samples": 0,
+    "encode": "VBR -V5 -q0 --lowpass 17",
+    "has_xing_frame": true,
+    "lag_samples": 0,
+    "lame_output": "file",
+    "length": "10s excerpt",
+    "peak_corr": 0.9772139149143242,
+    "signal": "transient_stereo",
+    "src_samples": 441000,
+    "tag_delay": 576,
+    "tag_padding": 792
+   },
+   {
+    "decoded_samples": 442368,
+    "decoder": "ffmpeg pipe (-f mp3 -i pipe:0)",
+    "diff_samples": 1368,
+    "encode": "CBR 128 (reference)",
+    "has_xing_frame": false,
+    "lag_samples": 1105,
+    "lame_output": "stdout",
+    "length": "10s excerpt",
+    "peak_corr": 0.967935172522853,
+    "signal": "transient_stereo",
+    "src_samples": 441000,
+    "tag_delay": null,
+    "tag_padding": null
+   },
+   {
+    "decoded_samples": 442368,
+    "decoder": "ffmpeg file path",
+    "diff_samples": 1368,
+    "encode": "CBR 128 (reference)",
+    "has_xing_frame": false,
+    "lag_samples": 1105,
+    "lame_output": "stdout",
+    "length": "10s excerpt",
+    "peak_corr": 0.967935172522853,
+    "signal": "transient_stereo",
+    "src_samples": 441000,
+    "tag_delay": null,
+    "tag_padding": null
+   },
+   {
+    "decoded_samples": 442368,
+    "decoder": "mpg123",
+    "diff_samples": 1368,
+    "encode": "CBR 128 (reference)",
+    "has_xing_frame": false,
+    "lag_samples": 1105,
+    "lame_output": "stdout",
+    "length": "10s excerpt",
+    "peak_corr": 0.9679351799213826,
+    "signal": "transient_stereo",
+    "src_samples": 441000,
+    "tag_delay": null,
+    "tag_padding": null
+   },
+   {
+    "decoded_samples": 441263,
+    "decoder": "ffmpeg pipe (-f mp3 -i pipe:0)",
+    "diff_samples": 263,
+    "encode": "CBR 128 (reference)",
+    "has_xing_frame": true,
+    "lag_samples": 0,
+    "lame_output": "file",
+    "length": "10s excerpt",
+    "peak_corr": 0.971483970824921,
+    "signal": "transient_stereo",
+    "src_samples": 441000,
+    "tag_delay": 576,
+    "tag_padding": 792
+   },
+   {
+    "decoded_samples": 441000,
+    "decoder": "ffmpeg file path",
+    "diff_samples": 0,
+    "encode": "CBR 128 (reference)",
+    "has_xing_frame": true,
+    "lag_samples": 0,
+    "lame_output": "file",
+    "length": "10s excerpt",
+    "peak_corr": 0.971483970824921,
+    "signal": "transient_stereo",
+    "src_samples": 441000,
+    "tag_delay": 576,
+    "tag_padding": 792
+   },
+   {
+    "decoded_samples": 441000,
+    "decoder": "mpg123",
+    "diff_samples": 0,
+    "encode": "CBR 128 (reference)",
+    "has_xing_frame": true,
+    "lag_samples": 0,
+    "lame_output": "file",
+    "length": "10s excerpt",
+    "peak_corr": 0.9714839913723481,
+    "signal": "transient_stereo",
+    "src_samples": 441000,
+    "tag_delay": 576,
+    "tag_padding": 792
+   }
+  ]
+ },
+ "real_tracks_used": 0,
+ "signals": {
+  "music_dualmono": {
+   "channels": 2,
+   "note": "mid mix copied to both channels",
+   "pcm_sha": "dc4e99d4a1c1"
+  },
+  "music_mono": {
+   "channels": 1,
+   "note": "mid mix, 1 channel",
+   "pcm_sha": "89fdf2cc44dc"
+  },
+  "music_stereo": {
+   "channels": 2,
+   "note": "chords+bass+hi-hat bursts+click track, decorrelated L/R",
+   "pcm_sha": "9851e833e7d2"
+  },
+  "transient_stereo": {
+   "channels": 2,
+   "note": "extra: Karplus-Strong plucks + castanet-like clicks (F14 transient material)",
+   "pcm_sha": "cce5c86a69ee"
+  }
+ }
+}

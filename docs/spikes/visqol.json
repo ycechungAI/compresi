@@ -1,0 +1,3174 @@
+{
+ "date": "2026-10-19",
+ "env": {
+  "ffmpeg": "ffmpeg version 9.0.2 Copyright (c) 2000-2026 the FFmpeg developers",
+  "lame": "LAME 64bits version 4.0 (https://lame.sourceforge.io)",
+  "mpg123": "mpg123 1.33.7",
+  "numpy": "2.5.4",
+  "python": "3.13.16"
+ },
+ "f14_reused": {
+  "recompute_check": [
+   {
+    "abs_diff": 6.661338147750939e-15,
+    "f14_value": 3.45146969391674,
+    "recomputed": 3.4514696939167333,
+    "signal": "music_stereo"
+   },
+   {
+    "abs_diff": 2.220446049250313e-15,
+    "f14_value": 3.8494103167478873,
+    "recomputed": 3.8494103167478895,
+    "signal": "music_dualmono"
+   },
+   {
+    "abs_diff": 4.973799150320701e-14,
+    "f14_value": 4.645180621560959,
+    "recomputed": 4.645180621561009,
+    "signal": "music_mono"
+   },
+   {
+    "abs_diff": 2.842170943040401e-14,
+    "f14_value": 4.473429841734946,
+    "recomputed": 4.473429841734918,
+    "signal": "transient_stereo"
+   }
+  ],
+  "rows": [
+   {
+    "bytes": 480653,
+    "family": "CBR128",
+    "hf_lsd_db_12_16k": 6.664056195159837,
+    "kbps": 128.17413333333334,
+    "lag_removed_samples": 1105,
+    "q_arg": "default",
+    "qval_reported": 3,
+    "signal": "music_stereo",
+    "snr_db": 20.03358860631295,
+    "visqol_moslqo": 3.45146969391674
+   },
+   {
+    "bytes": 600802,
+    "family": "VBR-V5",
+    "hf_lsd_db_12_16k": 2.735530976377713,
+    "kbps": 160.21386666666666,
+    "lag_removed_samples": 1105,
+    "q_arg": "default",
+    "qval_reported": null,
+    "signal": "music_stereo",
+    "snr_db": 22.422744584077154,
+    "visqol_moslqo": 3.689500217125035
+   },
+   {
+    "bytes": 600802,
+    "family": "VBR-V5",
+    "hf_lsd_db_12_16k": 2.735530976377713,
+    "kbps": 160.21386666666666,
+    "lag_removed_samples": 1105,
+    "q_arg": 0,
+    "qval_reported": null,
+    "signal": "music_stereo",
+    "snr_db": 22.422744584077154,
+    "visqol_moslqo": 3.68950021712506
+   },
+   {
+    "bytes": 600802,
+    "family": "VBR-V5",
+    "hf_lsd_db_12_16k": 2.735530976377713,
+    "kbps": 160.21386666666666,
+    "lag_removed_samples": 1105,
+    "q_arg": 2,
+    "qval_reported": null,
+    "signal": "music_stereo",
+    "snr_db": 22.422744584077154,
+    "visqol_moslqo": 3.6895002171250564
+   },
+   {
+    "bytes": 600802,
+    "family": "VBR-V5",
+    "hf_lsd_db_12_16k": 2.735530976377713,
+    "kbps": 160.21386666666666,
+    "lag_removed_samples": 1105,
+    "q_arg": 4,
+    "qval_reported": null,
+    "signal": "music_stereo",
+    "snr_db": 22.422744584077154,
+    "visqol_moslqo": 3.689500217125076
+   },
+   {
+    "bytes": 480653,
+    "family": "CBR128",
+    "hf_lsd_db_12_16k": 2.97574720957808,
+    "kbps": 128.17413333333334,
+    "lag_removed_samples": 1105,
+    "q_arg": "default",
+    "qval_reported": 3,
+    "signal": "music_dualmono",
+    "snr_db": 21.316578215039137,
+    "visqol_moslqo": 3.8494103167478873
+   },
+   {
+    "bytes": 327336,
+    "family": "VBR-V5",
+    "hf_lsd_db_12_16k": 2.6013704320733684,
+    "kbps": 87.28960000000001,
+    "lag_removed_samples": 1105,
+    "q_arg": "default",
+    "qval_reported": null,
+    "signal": "music_dualmono",
+    "snr_db": 22.44680361469039,
+    "visqol_moslqo": 3.704082969916568
+   },
+   {
+    "bytes": 327336,
+    "family": "VBR-V5",
+    "hf_lsd_db_12_16k": 2.6013704320733684,
+    "kbps": 87.28960000000001,
+    "lag_removed_samples": 1105,
+    "q_arg": 0,
+    "qval_reported": null,
+    "signal": "music_dualmono",
+    "snr_db": 22.44680361469039,
+    "visqol_moslqo": 3.704082969916543
+   },
+   {
+    "bytes": 327336,
+    "family": "VBR-V5",
+    "hf_lsd_db_12_16k": 2.6013704320733684,
+    "kbps": 87.28960000000001,
+    "lag_removed_samples": 1105,
+    "q_arg": 2,
+    "qval_reported": null,
+    "signal": "music_dualmono",
+    "snr_db": 22.44680361469039,
+    "visqol_moslqo": 3.7040829699165414
+   },
+   {
+    "bytes": 327336,
+    "family": "VBR-V5",
+    "hf_lsd_db_12_16k": 2.6013704320733684,
+    "kbps": 87.28960000000001,
+    "lag_removed_samples": 1105,
+    "q_arg": 4,
+    "qval_reported": null,
+    "signal": "music_dualmono",
+    "snr_db": 22.44680361469039,
+    "visqol_moslqo": 3.704082969916527
+   },
+   {
+    "bytes": 480653,
+    "family": "CBR128",
+    "hf_lsd_db_12_16k": 2.13204766314797,
+    "kbps": 128.17413333333334,
+    "lag_removed_samples": 1105,
+    "q_arg": "default",
+    "qval_reported": 3,
+    "signal": "music_mono",
+    "snr_db": 23.361570543499365,
+    "visqol_moslqo": 4.645180621560959
+   },
+   {
+    "bytes": 306158,
+    "family": "VBR-V5",
+    "hf_lsd_db_12_16k": 2.6019779877616314,
+    "kbps": 81.64213333333333,
+    "lag_removed_samples": 1105,
+    "q_arg": "default",
+    "qval_reported": null,
+    "signal": "music_mono",
+    "snr_db": 22.427432133851475,
+    "visqol_moslqo": 3.6959375090139113
+   },
+   {
+    "bytes": 306158,
+    "family": "VBR-V5",
+    "hf_lsd_db_12_16k": 2.6019779877616314,
+    "kbps": 81.64213333333333,
+    "lag_removed_samples": 1105,
+    "q_arg": 0,
+    "qval_reported": null,
+    "signal": "music_mono",
+    "snr_db": 22.427432133851475,
+    "visqol_moslqo": 3.6959375090139215
+   },
+   {
+    "bytes": 306158,
+    "family": "VBR-V5",
+    "hf_lsd_db_12_16k": 2.6019779877616314,
+    "kbps": 81.64213333333333,
+    "lag_removed_samples": 1105,
+    "q_arg": 2,
+    "qval_reported": null,
+    "signal": "music_mono",
+    "snr_db": 22.427432133851475,
+    "visqol_moslqo": 3.6959375090139224
+   },
+   {
+    "bytes": 306158,
+    "family": "VBR-V5",
+    "hf_lsd_db_12_16k": 2.6019779877616314,
+    "kbps": 81.64213333333333,
+    "lag_removed_samples": 1105,
+    "q_arg": 4,
+    "qval_reported": null,
+    "signal": "music_mono",
+    "snr_db": 22.427432133851475,
+    "visqol_moslqo": 3.695937509013948
+   },
+   {
+    "bytes": 480653,
+    "family": "CBR128",
+    "hf_lsd_db_12_16k": NaN,
+    "kbps": 128.17413333333334,
+    "lag_removed_samples": 1105,
+    "q_arg": "default",
+    "qval_reported": 3,
+    "signal": "transient_stereo",
+    "snr_db": 13.32743427557272,
+    "visqol_moslqo": 4.473429841734946
+   },
+   {
+    "bytes": 367012,
+    "family": "VBR-V5",
+    "hf_lsd_db_12_16k": NaN,
+    "kbps": 97.86986666666667,
+    "lag_removed_samples": 1105,
+    "q_arg": "default",
+    "qval_reported": null,
+    "signal": "transient_stereo",
+    "snr_db": 14.460522603675614,
+    "visqol_moslqo": 4.51470075167706
+   },
+   {
+    "bytes": 367012,
+    "family": "VBR-V5",
+    "hf_lsd_db_12_16k": NaN,
+    "kbps": 97.86986666666667,
+    "lag_removed_samples": 1105,
+    "q_arg": 0,
+    "qval_reported": null,
+    "signal": "transient_stereo",
+    "snr_db": 14.460522603675614,
+    "visqol_moslqo": 4.514700751677045
+   },
+   {
+    "bytes": 367012,
+    "family": "VBR-V5",
+    "hf_lsd_db_12_16k": NaN,
+    "kbps": 97.86986666666667,
+    "lag_removed_samples": 1105,
+    "q_arg": 2,
+    "qval_reported": null,
+    "signal": "transient_stereo",
+    "snr_db": 14.460522603675614,
+    "visqol_moslqo": 4.514700751677057
+   },
+   {
+    "bytes": 367012,
+    "family": "VBR-V5",
+    "hf_lsd_db_12_16k": NaN,
+    "kbps": 97.86986666666667,
+    "lag_removed_samples": 1105,
+    "q_arg": 4,
+    "qval_reported": null,
+    "signal": "transient_stereo",
+    "snr_db": 14.460522603675614,
+    "visqol_moslqo": 4.514700751677026
+   }
+  ]
+ },
+ "lowpass_pin": {
+  "rows": [
+   {
+    "arg": "reference (-b 128)",
+    "edges_hz": [
+     16538,
+     17071
+    ],
+    "signal": "music_stereo"
+   },
+   {
+    "arg": "-V 5 --lowpass 16.538",
+    "edges_hz": [
+     16538,
+     17071
+    ],
+    "signal": "music_stereo"
+   },
+   {
+    "arg": "-V 5 --lowpass 17.000",
+    "edges_hz": [
+     16538,
+     17071
+    ],
+    "signal": "music_stereo"
+   },
+   {
+    "arg": "-V 5 --lowpass 17.071",
+    "edges_hz": [
+     17249,
+     17782
+    ],
+    "signal": "music_stereo"
+   },
+   {
+    "arg": "-V 5 --lowpass 17.500",
+    "edges_hz": [
+     17249,
+     17782
+    ],
+    "signal": "music_stereo"
+   },
+   {
+    "arg": "-V 5 --lowpass 18.000",
+    "edges_hz": [
+     17960,
+     18494
+    ],
+    "signal": "music_stereo"
+   },
+   {
+    "arg": "reference (-b 128)",
+    "edges_hz": [
+     20094,
+     20627
+    ],
+    "signal": "music_mono"
+   },
+   {
+    "arg": "-V 5 --lowpass 20.000",
+    "edges_hz": [
+     20094,
+     20627
+    ],
+    "signal": "music_mono"
+   },
+   {
+    "arg": "-V 5 --lowpass 20.500",
+    "edges_hz": [
+     20094,
+     20627
+    ],
+    "signal": "music_mono"
+   },
+   {
+    "arg": "-V 5 --lowpass 20.627",
+    "edges_hz": [
+     20094,
+     20627
+    ],
+    "signal": "music_mono"
+   },
+   {
+    "arg": "-V 5 --lowpass 21.000",
+    "edges_hz": [
+     20805,
+     21339
+    ],
+    "signal": "music_mono"
+   }
+  ]
+ },
+ "lowpass_sensitivity": {
+  "reference": "-V 5 -q 0, default lowpass",
+  "rows": [
+   {
+    "bytes_vs_default_pct": -25.78089783965464,
+    "dq_mean_vs_default_lowpass": -1.7740051777548016,
+    "lowpass_khz": 10.0,
+    "signal": "music_stereo"
+   },
+   {
+    "bytes_vs_default_pct": -19.91081503801252,
+    "dq_mean_vs_default_lowpass": -1.480252242929625,
+    "lowpass_khz": 12.0,
+    "signal": "music_stereo"
+   },
+   {
+    "bytes_vs_default_pct": -10.420845320966032,
+    "dq_mean_vs_default_lowpass": -0.8764786068492639,
+    "lowpass_khz": 14.0,
+    "signal": "music_stereo"
+   },
+   {
+    "bytes_vs_default_pct": -5.7112561223903295,
+    "dq_mean_vs_default_lowpass": -0.5465368385723178,
+    "lowpass_khz": 15.0,
+    "signal": "music_stereo"
+   },
+   {
+    "bytes_vs_default_pct": -1.6298642561314636,
+    "dq_mean_vs_default_lowpass": -0.24664471822888764,
+    "lowpass_khz": 16.0,
+    "signal": "music_stereo"
+   },
+   {
+    "bytes_vs_default_pct": 1.3131184786521866,
+    "dq_mean_vs_default_lowpass": 0.15152504425664803,
+    "lowpass_khz": 17.071,
+    "signal": "music_stereo"
+   },
+   {
+    "bytes_vs_default_pct": 3.882480358433993,
+    "dq_mean_vs_default_lowpass": 0.4197799791424379,
+    "lowpass_khz": 19.0,
+    "signal": "music_stereo"
+   },
+   {
+    "bytes_vs_default_pct": -24.067100023294763,
+    "dq_mean_vs_default_lowpass": -1.7872442662218202,
+    "lowpass_khz": 10.0,
+    "signal": "music_dualmono"
+   },
+   {
+    "bytes_vs_default_pct": -18.388168476633126,
+    "dq_mean_vs_default_lowpass": -1.4932935643695113,
+    "lowpass_khz": 12.0,
+    "signal": "music_dualmono"
+   },
+   {
+    "bytes_vs_default_pct": -9.644311084981528,
+    "dq_mean_vs_default_lowpass": -0.8822500835052494,
+    "lowpass_khz": 14.0,
+    "signal": "music_dualmono"
+   },
+   {
+    "bytes_vs_default_pct": -5.092957215276927,
+    "dq_mean_vs_default_lowpass": -0.5555749134358211,
+    "lowpass_khz": 15.0,
+    "signal": "music_dualmono"
+   },
+   {
+    "bytes_vs_default_pct": -1.4464941374835005,
+    "dq_mean_vs_default_lowpass": -0.25537171290885263,
+    "lowpass_khz": 16.0,
+    "signal": "music_dualmono"
+   },
+   {
+    "bytes_vs_default_pct": 1.2512617999090425,
+    "dq_mean_vs_default_lowpass": 0.15371790673571425,
+    "lowpass_khz": 17.071,
+    "signal": "music_dualmono"
+   },
+   {
+    "bytes_vs_default_pct": 3.7329865001275664,
+    "dq_mean_vs_default_lowpass": 0.4374883048375489,
+    "lowpass_khz": 19.0,
+    "signal": "music_dualmono"
+   },
+   {
+    "bytes_vs_default_pct": -25.244138307465946,
+    "dq_mean_vs_default_lowpass": -1.7824749000262352,
+    "lowpass_khz": 10.0,
+    "signal": "music_mono"
+   },
+   {
+    "bytes_vs_default_pct": -19.25281218852343,
+    "dq_mean_vs_default_lowpass": -1.4896880440033575,
+    "lowpass_khz": 12.0,
+    "signal": "music_mono"
+   },
+   {
+    "bytes_vs_default_pct": -10.040818263799899,
+    "dq_mean_vs_default_lowpass": -0.8791018922227819,
+    "lowpass_khz": 14.0,
+    "signal": "music_mono"
+   },
+   {
+    "bytes_vs_default_pct": -5.317943423987847,
+    "dq_mean_vs_default_lowpass": -0.5536343139783483,
+    "lowpass_khz": 15.0,
+    "signal": "music_mono"
+   },
+   {
+    "bytes_vs_default_pct": -1.5259385827519067,
+    "dq_mean_vs_default_lowpass": -0.25083523970334226,
+    "lowpass_khz": 16.0,
+    "signal": "music_mono"
+   },
+   {
+    "bytes_vs_default_pct": 1.2978190706725456,
+    "dq_mean_vs_default_lowpass": 0.1503514204873806,
+    "lowpass_khz": 17.071,
+    "signal": "music_mono"
+   },
+   {
+    "bytes_vs_default_pct": 3.857266600218323,
+    "dq_mean_vs_default_lowpass": 0.42995480742421616,
+    "lowpass_khz": 19.0,
+    "signal": "music_mono"
+   },
+   {
+    "bytes_vs_default_pct": -9.189433225550603,
+    "dq_mean_vs_default_lowpass": -0.7963987776249143,
+    "lowpass_khz": 10.0,
+    "signal": "transient_stereo"
+   },
+   {
+    "bytes_vs_default_pct": -6.812030992617901,
+    "dq_mean_vs_default_lowpass": -0.5533445745933783,
+    "lowpass_khz": 12.0,
+    "signal": "transient_stereo"
+   },
+   {
+    "bytes_vs_default_pct": -3.2710633884448836,
+    "dq_mean_vs_default_lowpass": -0.27285267855315504,
+    "lowpass_khz": 14.0,
+    "signal": "transient_stereo"
+   },
+   {
+    "bytes_vs_default_pct": -1.8820084192544662,
+    "dq_mean_vs_default_lowpass": -0.11341079497853575,
+    "lowpass_khz": 15.0,
+    "signal": "transient_stereo"
+   },
+   {
+    "bytes_vs_default_pct": -0.5676285766579192,
+    "dq_mean_vs_default_lowpass": -0.05154070178635983,
+    "lowpass_khz": 16.0,
+    "signal": "transient_stereo"
+   },
+   {
+    "bytes_vs_default_pct": 0.38289305106460336,
+    "dq_mean_vs_default_lowpass": 0.04402398102176264,
+    "lowpass_khz": 17.071,
+    "signal": "transient_stereo"
+   },
+   {
+    "bytes_vs_default_pct": 1.0151912634982718,
+    "dq_mean_vs_default_lowpass": 0.10134890449440921,
+    "lowpass_khz": 19.0,
+    "signal": "transient_stereo"
+   }
+  ]
+ },
+ "quality": {
+  "core_s": 9.0,
+  "pins": {
+   "music_dualmono": {
+    "edges_hz": [
+     16538,
+     17071
+    ],
+    "tag_hz": 17000,
+    "upper_edge_hz": 17071
+   },
+   "music_mono": {
+    "edges_hz": [
+     20094,
+     20627
+    ],
+    "tag_hz": 20500,
+    "upper_edge_hz": 20627
+   },
+   "music_stereo": {
+    "edges_hz": [
+     16538,
+     17071
+    ],
+    "tag_hz": 17000,
+    "upper_edge_hz": 17071
+   },
+   "transient_stereo": {
+    "edges_hz": [
+     16538,
+     17071
+    ],
+    "tag_hz": 17000,
+    "upper_edge_hz": 17071
+   }
+  },
+  "rows": [
+   {
+    "bytes": 530388,
+    "bytes_vs_cbr128_pct": 0.0,
+    "dq_each": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "dq_mean": 0.0,
+    "dq_min": 0.0,
+    "edges_hz": [
+     16538,
+     17071
+    ],
+    "eval_s_mean": 0.613242207999671,
+    "lag_each": [
+     1105,
+     1105,
+     1105
+    ],
+    "lowpass_khz": null,
+    "pin_kind": "",
+    "q_arg": null,
+    "q_each": [
+     3.3995496570556103,
+     3.459285636733429,
+     3.483425719912592
+    ],
+    "q_mean": 3.4474203379005437,
+    "setting": "CBR 128 (reference)",
+    "signal": "music_stereo"
+   },
+   {
+    "bytes": 761193,
+    "bytes_vs_cbr128_pct": 43.516256023891955,
+    "dq_each": [
+     0.5180099050959948,
+     0.498030311238554,
+     0.43668391287396524
+    ],
+    "dq_mean": 0.484241376402838,
+    "dq_min": 0.43668391287396524,
+    "edges_hz": [
+     17249,
+     17782
+    ],
+    "eval_s_mean": 0.5696123473341382,
+    "lag_each": [
+     1105,
+     1105,
+     1105
+    ],
+    "lowpass_khz": 17.071,
+    "pin_kind": "A: upper edge",
+    "q_arg": 0,
+    "q_each": [
+     3.917559562151605,
+     3.957315947971983,
+     3.9201096327865574
+    ],
+    "q_mean": 3.9316617143033823,
+    "setting": "V4",
+    "signal": "music_stereo"
+   },
+   {
+    "bytes": 669779,
+    "bytes_vs_cbr128_pct": 26.28094904107936,
+    "dq_each": [
+     0.4102575852240413,
+     0.4200243791018421,
+     0.33899406141682986
+    ],
+    "dq_mean": 0.3897586752475711,
+    "dq_min": 0.33899406141682986,
+    "edges_hz": [
+     17249,
+     17782
+    ],
+    "eval_s_mean": 0.5584585280012107,
+    "lag_each": [
+     1105,
+     1105,
+     1105
+    ],
+    "lowpass_khz": 17.071,
+    "pin_kind": "A: upper edge",
+    "q_arg": 0,
+    "q_each": [
+     3.8098072422796516,
+     3.879310015835271,
+     3.822419781329422
+    ],
+    "q_mean": 3.837179013148115,
+    "setting": "V5",
+    "signal": "music_stereo"
+   },
+   {
+    "bytes": 598479,
+    "bytes_vs_cbr128_pct": 12.837960134844684,
+    "dq_each": [
+     0.32639806504179836,
+     0.3685668805827218,
+     0.22747900041909297
+    ],
+    "dq_mean": 0.30748131534787104,
+    "dq_min": 0.22747900041909297,
+    "edges_hz": [
+     17249,
+     17782
+    ],
+    "eval_s_mean": 0.5528680416658366,
+    "lag_each": [
+     1105,
+     1105,
+     1105
+    ],
+    "lowpass_khz": 17.071,
+    "pin_kind": "A: upper edge",
+    "q_arg": 0,
+    "q_each": [
+     3.7259477220974087,
+     3.827852517316151,
+     3.710904720331685
+    ],
+    "q_mean": 3.754901653248415,
+    "setting": "V6",
+    "signal": "music_stereo"
+   },
+   {
+    "bytes": 536724,
+    "bytes_vs_cbr128_pct": 1.1945971628317453,
+    "dq_each": [
+     0.23012860754219489,
+     0.2786227334043536,
+     0.10718987885495368
+    ],
+    "dq_mean": 0.20531373993383406,
+    "dq_min": 0.10718987885495368,
+    "edges_hz": [
+     17249,
+     17782
+    ],
+    "eval_s_mean": 0.5589854443339087,
+    "lag_each": [
+     1105,
+     1105,
+     1105
+    ],
+    "lowpass_khz": 17.071,
+    "pin_kind": "A: upper edge",
+    "q_arg": 0,
+    "q_each": [
+     3.629678264597805,
+     3.7379083701377827,
+     3.590615598767546
+    ],
+    "q_mean": 3.6527340778343778,
+    "setting": "V7",
+    "signal": "music_stereo"
+   },
+   {
+    "bytes": 515727,
+    "bytes_vs_cbr128_pct": -2.7642028100183236,
+    "dq_each": [
+     0.184155931998772,
+     0.22320746419211712,
+     0.07652430850385405
+    ],
+    "dq_mean": 0.16129590156491438,
+    "dq_min": 0.07652430850385405,
+    "edges_hz": [
+     17249,
+     17782
+    ],
+    "eval_s_mean": 0.5479492640006356,
+    "lag_each": [
+     1105,
+     1105,
+     1105
+    ],
+    "lowpass_khz": 17.071,
+    "pin_kind": "A: upper edge",
+    "q_arg": 0,
+    "q_each": [
+     3.5837055890543823,
+     3.682493100925546,
+     3.5599500284164463
+    ],
+    "q_mean": 3.6087162394654584,
+    "setting": "V8",
+    "signal": "music_stereo"
+   },
+   {
+    "bytes": 1105458,
+    "bytes_vs_cbr128_pct": 108.424398742053,
+    "dq_each": [
+     0.44314951938872227,
+     0.3878811468524672,
+     0.3929413739433745
+    ],
+    "dq_mean": 0.40799068006152134,
+    "dq_min": 0.3878811468524672,
+    "edges_hz": [
+     16538,
+     17071
+    ],
+    "eval_s_mean": 0.5823933469995003,
+    "lag_each": [
+     1105,
+     1105,
+     1105
+    ],
+    "lowpass_khz": 17.0,
+    "pin_kind": "B: tag value",
+    "q_arg": 0,
+    "q_each": [
+     3.8426991764443326,
+     3.8471667835858963,
+     3.8763670938559667
+    ],
+    "q_mean": 3.8554110179620653,
+    "setting": "V0",
+    "signal": "music_stereo"
+   },
+   {
+    "bytes": 996930,
+    "bytes_vs_cbr128_pct": 87.9623973393063,
+    "dq_each": [
+     0.44123610650125755,
+     0.388286165278779,
+     0.38894416210886984
+    ],
+    "dq_mean": 0.4061554779629688,
+    "dq_min": 0.388286165278779,
+    "edges_hz": [
+     16538,
+     17071
+    ],
+    "eval_s_mean": 0.5816318886669857,
+    "lag_each": [
+     1105,
+     1105,
+     1105
+    ],
+    "lowpass_khz": 17.0,
+    "pin_kind": "B: tag value",
+    "q_arg": 0,
+    "q_each": [
+     3.840785763556868,
+     3.847571802012208,
+     3.872369882021462
+    ],
+    "q_mean": 3.8535758158635125,
+    "setting": "V1",
+    "signal": "music_stereo"
+   },
+   {
+    "bytes": 881024,
+    "bytes_vs_cbr128_pct": 66.10933882365362,
+    "dq_each": [
+     0.41906778077817464,
+     0.3800431623181124,
+     0.36472441818945933
+    ],
+    "dq_mean": 0.38794512042858215,
+    "dq_min": 0.36472441818945933,
+    "edges_hz": [
+     16538,
+     17071
+    ],
+    "eval_s_mean": 0.5748988193348245,
+    "lag_each": [
+     1105,
+     1105,
+     1105
+    ],
+    "lowpass_khz": 17.0,
+    "pin_kind": "B: tag value",
+    "q_arg": 0,
+    "q_each": [
+     3.818617437833785,
+     3.8393287990515415,
+     3.8481501381020515
+    ],
+    "q_mean": 3.8353654583291257,
+    "setting": "V2",
+    "signal": "music_stereo"
+   },
+   {
+    "bytes": 828987,
+    "bytes_vs_cbr128_pct": 56.29821941672888,
+    "dq_each": [
+     0.3958382917489942,
+     0.36313592954448826,
+     0.33807575557632585
+    ],
+    "dq_mean": 0.36568332562326944,
+    "dq_min": 0.33807575557632585,
+    "edges_hz": [
+     16538,
+     17071
+    ],
+    "eval_s_mean": 0.5720643613337112,
+    "lag_each": [
+     1105,
+     1105,
+     1105
+    ],
+    "lowpass_khz": 17.0,
+    "pin_kind": "B: tag value",
+    "q_arg": 0,
+    "q_each": [
+     3.7953879488046045,
+     3.8224215662779173,
+     3.821501475488918
+    ],
+    "q_mean": 3.813103663523813,
+    "setting": "V3",
+    "signal": "music_stereo"
+   },
+   {
+    "bytes": 749163,
+    "bytes_vs_cbr128_pct": 41.248105160750235,
+    "dq_each": [
+     0.3498706657586119,
+     0.3205025779389108,
+     0.2699162632294354
+    ],
+    "dq_mean": 0.31342983564231935,
+    "dq_min": 0.2699162632294354,
+    "edges_hz": [
+     16538,
+     17071
+    ],
+    "eval_s_mean": 0.5746924719993937,
+    "lag_each": [
+     1105,
+     1105,
+     1105
+    ],
+    "lowpass_khz": 17.0,
+    "pin_kind": "B: tag value",
+    "q_arg": 0,
+    "q_each": [
+     3.749420322814222,
+     3.77978821467234,
+     3.7533419831420276
+    ],
+    "q_mean": 3.760850173542863,
+    "setting": "V4",
+    "signal": "music_stereo"
+   },
+   {
+    "bytes": 661098,
+    "bytes_vs_cbr128_pct": 24.644222719971044,
+    "dq_each": [
+     0.2602423793239943,
+     0.25305714118306977,
+     0.2014013724657806
+    ],
+    "dq_mean": 0.23823363099094821,
+    "dq_min": 0.2014013724657806,
+    "edges_hz": [
+     16538,
+     17071
+    ],
+    "eval_s_mean": 0.5620399719991838,
+    "lag_each": [
+     1105,
+     1105,
+     1105
+    ],
+    "lowpass_khz": 17.0,
+    "pin_kind": "B: tag value",
+    "q_arg": 0,
+    "q_each": [
+     3.6597920363796046,
+     3.712342777916499,
+     3.684827092378373
+    ],
+    "q_mean": 3.685653968891492,
+    "setting": "V5",
+    "signal": "music_stereo"
+   },
+   {
+    "bytes": 591733,
+    "bytes_vs_cbr128_pct": 11.566061072271626,
+    "dq_each": [
+     0.20714323171965887,
+     0.21558002549527533,
+     0.11460792682349208
+    ],
+    "dq_mean": 0.17911039467947543,
+    "dq_min": 0.11460792682349208,
+    "edges_hz": [
+     16538,
+     17071
+    ],
+    "eval_s_mean": 0.5547500276673721,
+    "lag_each": [
+     1105,
+     1105,
+     1105
+    ],
+    "lowpass_khz": 17.0,
+    "pin_kind": "B: tag value",
+    "q_arg": 0,
+    "q_each": [
+     3.606692888775269,
+     3.6748656622287044,
+     3.5980336467360843
+    ],
+    "q_mean": 3.626530732580019,
+    "setting": "V6",
+    "signal": "music_stereo"
+   },
+   {
+    "bytes": 531608,
+    "bytes_vs_cbr128_pct": 0.23002028703515975,
+    "dq_each": [
+     0.11833310970476063,
+     0.13260035438410345,
+     0.011909719202552793
+    ],
+    "dq_mean": 0.0876143944304723,
+    "dq_min": 0.011909719202552793,
+    "edges_hz": [
+     16538,
+     17071
+    ],
+    "eval_s_mean": 0.558772305665722,
+    "lag_each": [
+     1105,
+     1105,
+     1105
+    ],
+    "lowpass_khz": 17.0,
+    "pin_kind": "B: tag value",
+    "q_arg": 0,
+    "q_each": [
+     3.517882766760371,
+     3.5918859911175325,
+     3.495335439115145
+    ],
+    "q_mean": 3.5350347323310163,
+    "setting": "V7",
+    "signal": "music_stereo"
+   },
+   {
+    "bytes": 511342,
+    "bytes_vs_cbr128_pct": -3.5909560548126995,
+    "dq_each": [
+     0.07759650245973759,
+     0.08858503010714358,
+     -0.017708537059023755
+    ],
+    "dq_mean": 0.04949099850261914,
+    "dq_min": -0.017708537059023755,
+    "edges_hz": [
+     16538,
+     17071
+    ],
+    "eval_s_mean": 0.5576032913328769,
+    "lag_each": [
+     1105,
+     1105,
+     1105
+    ],
+    "lowpass_khz": 17.0,
+    "pin_kind": "B: tag value",
+    "q_arg": 0,
+    "q_each": [
+     3.477146159515348,
+     3.5478706668405726,
+     3.4657171828535684
+    ],
+    "q_mean": 3.4969113364031634,
+    "setting": "V8",
+    "signal": "music_stereo"
+   },
+   {
+    "bytes": 661098,
+    "bytes_vs_cbr128_pct": 24.644222719971044,
+    "dq_each": [
+     0.260242379323973,
+     0.2530571411830551,
+     0.20140137246579393
+    ],
+    "dq_mean": 0.23823363099094066,
+    "dq_min": 0.20140137246579393,
+    "edges_hz": [
+     16538,
+     17071
+    ],
+    "eval_s_mean": 0.5573532640009944,
+    "lag_each": [
+     1105,
+     1105,
+     1105
+    ],
+    "lowpass_khz": 17.0,
+    "pin_kind": "B: tag value",
+    "q_arg": 2,
+    "q_each": [
+     3.6597920363795833,
+     3.712342777916484,
+     3.684827092378386
+    ],
+    "q_mean": 3.6856539688914847,
+    "setting": "V5",
+    "signal": "music_stereo"
+   },
+   {
+    "bytes": 665965,
+    "bytes_vs_cbr128_pct": 25.561852832266197,
+    "dq_each": [
+     0.260242379323973,
+     0.2530571411830618,
+     0.20140137246575573
+    ],
+    "dq_mean": 0.23823363099093017,
+    "dq_min": 0.20140137246575573,
+    "edges_hz": [
+     16538,
+     17071
+    ],
+    "eval_s_mean": 0.5297774166683666,
+    "lag_each": [
+     1105,
+     1105,
+     1105
+    ],
+    "lowpass_khz": 17.0,
+    "pin_kind": "B: tag value",
+    "q_arg": 5,
+    "q_each": [
+     3.6597920363795833,
+     3.712342777916491,
+     3.684827092378348
+    ],
+    "q_mean": 3.685653968891474,
+    "setting": "V5",
+    "signal": "music_stereo"
+   },
+   {
+    "bytes": 530388,
+    "bytes_vs_cbr128_pct": 0.0,
+    "dq_each": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "dq_mean": 0.0,
+    "dq_min": 0.0,
+    "edges_hz": [
+     16538,
+     17071
+    ],
+    "eval_s_mean": 0.5464705276669216,
+    "lag_each": [
+     1105,
+     1105,
+     1105
+    ],
+    "lowpass_khz": null,
+    "pin_kind": "",
+    "q_arg": null,
+    "q_each": [
+     3.828354745541045,
+     3.8395167174757456,
+     3.8601071335111
+    ],
+    "q_mean": 3.8426595321759636,
+    "setting": "CBR 128 (reference)",
+    "signal": "music_dualmono"
+   },
+   {
+    "bytes": 422396,
+    "bytes_vs_cbr128_pct": -20.360943309426304,
+    "dq_each": [
+     0.11496494734800144,
+     0.1478894721888797,
+     0.10715155615941363
+    ],
+    "dq_mean": 0.12333532523209827,
+    "dq_min": 0.10715155615941363,
+    "edges_hz": [
+     17249,
+     17782
+    ],
+    "eval_s_mean": 0.526214763999936,
+    "lag_each": [
+     1105,
+     1105,
+     1105
+    ],
+    "lowpass_khz": 17.071,
+    "pin_kind": "A: upper edge",
+    "q_arg": 0,
+    "q_each": [
+     3.9433196928890464,
+     3.9874061896646253,
+     3.9672586896705138
+    ],
+    "q_mean": 3.9659948574080617,
+    "setting": "V4",
+    "signal": "music_dualmono"
+   },
+   {
+    "bytes": 365108,
+    "bytes_vs_cbr128_pct": -31.162092656696604,
+    "dq_each": [
+     -0.004321520152204883,
+     0.05616512478418345,
+     -0.021116027531521198
+    ],
+    "dq_mean": 0.010242525700152457,
+    "dq_min": -0.021116027531521198,
+    "edges_hz": [
+     17249,
+     17782
+    ],
+    "eval_s_mean": 0.5293874446664025,
+    "lag_each": [
+     1105,
+     1105,
+     1105
+    ],
+    "lowpass_khz": 17.071,
+    "pin_kind": "A: upper edge",
+    "q_arg": 0,
+    "q_each": [
+     3.82403322538884,
+     3.895681842259929,
+     3.838991105979579
+    ],
+    "q_mean": 3.852902057876116,
+    "setting": "V5",
+    "signal": "music_dualmono"
+   },
+   {
+    "bytes": 328652,
+    "bytes_vs_cbr128_pct": -38.03555133223225,
+    "dq_each": [
+     -0.07862420304915219,
+     -0.02420783428070772,
+     -0.1274929228131816
+    ],
+    "dq_mean": -0.07677498671434717,
+    "dq_min": -0.1274929228131816,
+    "edges_hz": [
+     17249,
+     17782
+    ],
+    "eval_s_mean": 0.5278282360013691,
+    "lag_each": [
+     1105,
+     1105,
+     1105
+    ],
+    "lowpass_khz": 17.071,
+    "pin_kind": "A: upper edge",
+    "q_arg": 0,
+    "q_each": [
+     3.7497305424918927,
+     3.815308883195038,
+     3.7326142106979185
+    ],
+    "q_mean": 3.7658845454616166,
+    "setting": "V6",
+    "signal": "music_dualmono"
+   },
+   {
+    "bytes": 300639,
+    "bytes_vs_cbr128_pct": -43.31715649675332,
+    "dq_each": [
+     -0.19909426670851893,
+     -0.09686879852332231,
+     -0.2514374690620844
+    ],
+    "dq_mean": -0.1824668447646419,
+    "dq_min": -0.2514374690620844,
+    "edges_hz": [
+     17249,
+     17782
+    ],
+    "eval_s_mean": 0.5183425556667013,
+    "lag_each": [
+     1105,
+     1105,
+     1105
+    ],
+    "lowpass_khz": 17.071,
+    "pin_kind": "A: upper edge",
+    "q_arg": 0,
+    "q_each": [
+     3.629260478832526,
+     3.7426479189524233,
+     3.6086696644490157
+    ],
+    "q_mean": 3.6601926874113215,
+    "setting": "V7",
+    "signal": "music_dualmono"
+   },
+   {
+    "bytes": 291926,
+    "bytes_vs_cbr128_pct": -44.95991613686584,
+    "dq_each": [
+     -0.21964438524213215,
+     -0.1146839231090011,
+     -0.2773073927031309
+    ],
+    "dq_mean": -0.20387856701808804,
+    "dq_min": -0.2773073927031309,
+    "edges_hz": [
+     17249,
+     17782
+    ],
+    "eval_s_mean": 0.5138555553336724,
+    "lag_each": [
+     1105,
+     1105,
+     1105
+    ],
+    "lowpass_khz": 17.071,
+    "pin_kind": "A: upper edge",
+    "q_arg": 0,
+    "q_each": [
+     3.608710360298913,
+     3.7248327943667445,
+     3.5827997408079693
+    ],
+    "q_mean": 3.6387809651578755,
+    "setting": "V8",
+    "signal": "music_dualmono"
+   },
+   {
+    "bytes": 666529,
+    "bytes_vs_cbr128_pct": 25.668190079715238,
+    "dq_each": [
+     0.013547303323252713,
+     0.010709147308658462,
+     0.0178354962111289
+    ],
+    "dq_mean": 0.014030648947680024,
+    "dq_min": 0.010709147308658462,
+    "edges_hz": [
+     16538,
+     17071
+    ],
+    "eval_s_mean": 0.5156992086655615,
+    "lag_each": [
+     1105,
+     1105,
+     1105
+    ],
+    "lowpass_khz": 17.0,
+    "pin_kind": "B: tag value",
+    "q_arg": 0,
+    "q_each": [
+     3.8419020488642976,
+     3.850225864784404,
+     3.877942629722229
+    ],
+    "q_mean": 3.856690181123644,
+    "setting": "V0",
+    "signal": "music_dualmono"
+   },
+   {
+    "bytes": 593703,
+    "bytes_vs_cbr128_pct": 11.937487273467728,
+    "dq_each": [
+     0.016746365386291373,
+     0.010769673555599102,
+     0.006715436024123722
+    ],
+    "dq_mean": 0.011410491655338065,
+    "dq_min": 0.006715436024123722,
+    "edges_hz": [
+     16538,
+     17071
+    ],
+    "eval_s_mean": 0.5290619720011213,
+    "lag_each": [
+     1105,
+     1105,
+     1105
+    ],
+    "lowpass_khz": 17.0,
+    "pin_kind": "B: tag value",
+    "q_arg": 0,
+    "q_each": [
+     3.8451011109273363,
+     3.8502863910313447,
+     3.866822569535224
+    ],
+    "q_mean": 3.8540700238313015,
+    "setting": "V1",
+    "signal": "music_dualmono"
+   },
+   {
+    "bytes": 515515,
+    "bytes_vs_cbr128_pct": -2.8041735484211516,
+    "dq_each": [
+     0.00578709838469571,
+     -0.0025819278027934267,
+     -0.0022888230235071916
+    ],
+    "dq_mean": 0.0003054491861316973,
+    "dq_min": -0.0025819278027934267,
+    "edges_hz": [
+     16538,
+     17071
+    ],
+    "eval_s_mean": 0.5320659446673138,
+    "lag_each": [
+     1105,
+     1105,
+     1105
+    ],
+    "lowpass_khz": 17.0,
+    "pin_kind": "B: tag value",
+    "q_arg": 0,
+    "q_each": [
+     3.8341418439257406,
+     3.836934789672952,
+     3.857818310487593
+    ],
+    "q_mean": 3.8429649813620954,
+    "setting": "V2",
+    "signal": "music_dualmono"
+   },
+   {
+    "bytes": 470962,
+    "bytes_vs_cbr128_pct": -11.204250473238464,
+    "dq_each": [
+     -0.022701427954438635,
+     -0.0077456949192344915,
+     -0.023555433976143014
+    ],
+    "dq_mean": -0.018000852283272046,
+    "dq_min": -0.023555433976143014,
+    "edges_hz": [
+     16538,
+     17071
+    ],
+    "eval_s_mean": 0.5225190276663246,
+    "lag_each": [
+     1105,
+     1105,
+     1105
+    ],
+    "lowpass_khz": 17.0,
+    "pin_kind": "B: tag value",
+    "q_arg": 0,
+    "q_each": [
+     3.8056533175866063,
+     3.831771022556511,
+     3.836551699534957
+    ],
+    "q_mean": 3.8246586798926914,
+    "setting": "V3",
+    "signal": "music_dualmono"
+   },
+   {
+    "bytes": 415464,
+    "bytes_vs_cbr128_pct": -21.667911038711285,
+    "dq_each": [
+     -0.07039533415217214,
+     -0.031543108235867034,
+     -0.05941615087179919
+    ],
+    "dq_mean": -0.05378486441994612,
+    "dq_min": -0.07039533415217214,
+    "edges_hz": [
+     16538,
+     17071
+    ],
+    "eval_s_mean": 0.5283471393340733,
+    "lag_each": [
+     1105,
+     1105,
+     1105
+    ],
+    "lowpass_khz": 17.0,
+    "pin_kind": "B: tag value",
+    "q_arg": 0,
+    "q_each": [
+     3.757959411388873,
+     3.8079736092398786,
+     3.800690982639301
+    ],
+    "q_mean": 3.7888746677560174,
+    "setting": "V4",
+    "signal": "music_dualmono"
+   },
+   {
+    "bytes": 360596,
+    "bytes_vs_cbr128_pct": -32.0127906362889,
+    "dq_each": [
+     -0.1593439264177423,
+     -0.11088263376145857,
+     -0.16019958292752268
+    ],
+    "dq_mean": -0.14347538103557453,
+    "dq_min": -0.16019958292752268,
+    "edges_hz": [
+     16538,
+     17071
+    ],
+    "eval_s_mean": 0.5322217083315385,
+    "lag_each": [
+     1105,
+     1105,
+     1105
+    ],
+    "lowpass_khz": 17.0,
+    "pin_kind": "B: tag value",
+    "q_arg": 0,
+    "q_each": [
+     3.6690108191233026,
+     3.728634083714287,
+     3.6999075505835775
+    ],
+    "q_mean": 3.6991841511403893,
+    "setting": "V5",
+    "signal": "music_dualmono"
+   },
+   {
+    "bytes": 325214,
+    "bytes_vs_cbr128_pct": -38.68375604274606,
+    "dq_each": [
+     -0.2127807820715235,
+     -0.17708628430558582,
+     -0.23983574913446137
+    ],
+    "dq_mean": -0.2099009385038569,
+    "dq_min": -0.23983574913446137,
+    "edges_hz": [
+     16538,
+     17071
+    ],
+    "eval_s_mean": 0.5216669170016152,
+    "lag_each": [
+     1105,
+     1105,
+     1105
+    ],
+    "lowpass_khz": 17.0,
+    "pin_kind": "B: tag value",
+    "q_arg": 0,
+    "q_each": [
+     3.6155739634695214,
+     3.66243043317016,
+     3.6202713843766388
+    ],
+    "q_mean": 3.6327585936721065,
+    "setting": "V6",
+    "signal": "music_dualmono"
+   },
+   {
+    "bytes": 298018,
+    "bytes_vs_cbr128_pct": -43.81132303144113,
+    "dq_each": [
+     -0.3171059583893072,
+     -0.2367966934858443,
+     -0.35253066272469447
+    ],
+    "dq_mean": -0.3021444381999487,
+    "dq_min": -0.35253066272469447,
+    "edges_hz": [
+     16538,
+     17071
+    ],
+    "eval_s_mean": 0.5169406946661184,
+    "lag_each": [
+     1105,
+     1105,
+     1105
+    ],
+    "lowpass_khz": 17.0,
+    "pin_kind": "B: tag value",
+    "q_arg": 0,
+    "q_each": [
+     3.5112487871517377,
+     3.6027200239899013,
+     3.5075764707864057
+    ],
+    "q_mean": 3.540515093976015,
+    "setting": "V7",
+    "signal": "music_dualmono"
+   },
+   {
+    "bytes": 289562,
+    "bytes_vs_cbr128_pct": -45.405627578301164,
+    "dq_each": [
+     -0.3371007716610501,
+     -0.2532533388350333,
+     -0.37588857364108996
+    ],
+    "dq_mean": -0.32208089471239115,
+    "dq_min": -0.37588857364108996,
+    "edges_hz": [
+     16538,
+     17071
+    ],
+    "eval_s_mean": 0.4976396803334258,
+    "lag_each": [
+     1105,
+     1105,
+     1105
+    ],
+    "lowpass_khz": 17.0,
+    "pin_kind": "B: tag value",
+    "q_arg": 0,
+    "q_each": [
+     3.491253973879995,
+     3.5862633786407123,
+     3.48421855987001
+    ],
+    "q_mean": 3.520578637463572,
+    "setting": "V8",
+    "signal": "music_dualmono"
+   },
+   {
+    "bytes": 360596,
+    "bytes_vs_cbr128_pct": -32.0127906362889,
+    "dq_each": [
+     -0.1593439264177352,
+     -0.11088263376147145,
+     -0.16019958292751202
+    ],
+    "dq_mean": -0.1434753810355729,
+    "dq_min": -0.16019958292751202,
+    "edges_hz": [
+     16538,
+     17071
+    ],
+    "eval_s_mean": 0.5176322223330013,
+    "lag_each": [
+     1105,
+     1105,
+     1105
+    ],
+    "lowpass_khz": 17.0,
+    "pin_kind": "B: tag value",
+    "q_arg": 2,
+    "q_each": [
+     3.6690108191233097,
+     3.728634083714274,
+     3.699907550583588
+    ],
+    "q_mean": 3.699184151140391,
+    "setting": "V5",
+    "signal": "music_dualmono"
+   },
+   {
+    "bytes": 363442,
+    "bytes_vs_cbr128_pct": -31.47620232735281,
+    "dq_each": [
+     -0.1593439264177272,
+     -0.11088263376149277,
+     -0.16019958292752534
+    ],
+    "dq_mean": -0.14347538103558177,
+    "dq_min": -0.16019958292752534,
+    "edges_hz": [
+     16538,
+     17071
+    ],
+    "eval_s_mean": 0.5095943470005295,
+    "lag_each": [
+     1105,
+     1105,
+     1105
+    ],
+    "lowpass_khz": 17.0,
+    "pin_kind": "B: tag value",
+    "q_arg": 5,
+    "q_each": [
+     3.6690108191233177,
+     3.728634083714253,
+     3.699907550583575
+    ],
+    "q_mean": 3.6991841511403813,
+    "setting": "V5",
+    "signal": "music_dualmono"
+   },
+   {
+    "bytes": 560212,
+    "bytes_vs_cbr128_pct": 5.6230533119150605,
+    "dq_each": [
+     0.017959633478141335,
+     0.008887967806836539,
+     0.010768076173052421
+    ],
+    "dq_mean": 0.012538559152676765,
+    "dq_min": 0.008887967806836539,
+    "edges_hz": [
+     16538,
+     17071
+    ],
+    "eval_s_mean": 0.4838670000002215,
+    "lag_each": [
+     1105,
+     1105,
+     1105
+    ],
+    "lowpass_khz": 17.0,
+    "pin_kind": "B: tag value",
+    "q_arg": 0,
+    "q_each": [
+     3.8463143790191863,
+     3.848404685282582,
+     3.8708752096841526
+    ],
+    "q_mean": 3.8551980913286403,
+    "setting": "V0 mono cand",
+    "signal": "music_dualmono"
+   },
+   {
+    "bytes": 504168,
+    "bytes_vs_cbr128_pct": -4.94355075906695,
+    "dq_each": [
+     0.0036779769116241923,
+     -0.002476803832092145,
+     0.0013212754499871693
+    ],
+    "dq_mean": 0.0008408161765064056,
+    "dq_min": -0.002476803832092145,
+    "edges_hz": [
+     16538,
+     17071
+    ],
+    "eval_s_mean": 0.4921613056649221,
+    "lag_each": [
+     1105,
+     1105,
+     1105
+    ],
+    "lowpass_khz": 17.0,
+    "pin_kind": "B: tag value",
+    "q_arg": 0,
+    "q_each": [
+     3.832032722452669,
+     3.8370399136436535,
+     3.8614284089610873
+    ],
+    "q_mean": 3.8435003483524697,
+    "setting": "V1 mono cand",
+    "signal": "music_dualmono"
+   },
+   {
+    "bytes": 444010,
+    "bytes_vs_cbr128_pct": -16.285813404526493,
+    "dq_each": [
+     -0.02606944124983368,
+     -0.010268849826429172,
+     -0.027024759201680126
+    ],
+    "dq_mean": -0.021121016759314326,
+    "dq_min": -0.027024759201680126,
+    "edges_hz": [
+     16538,
+     17071
+    ],
+    "eval_s_mean": 0.48979722233343637,
+    "lag_each": [
+     1105,
+     1105,
+     1105
+    ],
+    "lowpass_khz": 17.0,
+    "pin_kind": "B: tag value",
+    "q_arg": 0,
+    "q_each": [
+     3.8022853042912113,
+     3.8292478676493165,
+     3.83308237430942
+    ],
+    "q_mean": 3.8215385154166497,
+    "setting": "V2 mono cand",
+    "signal": "music_dualmono"
+   },
+   {
+    "bytes": 418122,
+    "bytes_vs_cbr128_pct": -21.16676847892486,
+    "dq_each": [
+     -0.04108815746978722,
+     -0.02500158714245293,
+     -0.04766088855379369
+    ],
+    "dq_mean": -0.03791687772201128,
+    "dq_min": -0.04766088855379369,
+    "edges_hz": [
+     16538,
+     17071
+    ],
+    "eval_s_mean": 0.48417226366655086,
+    "lag_each": [
+     1105,
+     1105,
+     1105
+    ],
+    "lowpass_khz": 17.0,
+    "pin_kind": "B: tag value",
+    "q_arg": 0,
+    "q_each": [
+     3.7872665880712577,
+     3.8145151303332927,
+     3.8124462449573064
+    ],
+    "q_mean": 3.804742654453952,
+    "setting": "V3 mono cand",
+    "signal": "music_dualmono"
+   },
+   {
+    "bytes": 380019,
+    "bytes_vs_cbr128_pct": -28.35075454195797,
+    "dq_each": [
+     -0.08689640972062218,
+     -0.047496702035834115,
+     -0.08876811437020926
+    ],
+    "dq_mean": -0.07438707537555518,
+    "dq_min": -0.08876811437020926,
+    "edges_hz": [
+     16538,
+     17071
+    ],
+    "eval_s_mean": 0.48327495833412587,
+    "lag_each": [
+     1105,
+     1105,
+     1105
+    ],
+    "lowpass_khz": 17.0,
+    "pin_kind": "B: tag value",
+    "q_arg": 0,
+    "q_each": [
+     3.7414583358204228,
+     3.7920200154399115,
+     3.771339019140891
+    ],
+    "q_mean": 3.7682724568004082,
+    "setting": "V4 mono cand",
+    "signal": "music_dualmono"
+   },
+   {
+    "bytes": 337104,
+    "bytes_vs_cbr128_pct": -36.442000950247746,
+    "dq_each": [
+     -0.15918112978966725,
+     -0.11109110594964866,
+     -0.17574011455583172
+    ],
+    "dq_mean": -0.14867078343171589,
+    "dq_min": -0.17574011455583172,
+    "edges_hz": [
+     16538,
+     17071
+    ],
+    "eval_s_mean": 0.4762616803345736,
+    "lag_each": [
+     1105,
+     1105,
+     1105
+    ],
+    "lowpass_khz": 17.0,
+    "pin_kind": "B: tag value",
+    "q_arg": 0,
+    "q_each": [
+     3.6691736157513777,
+     3.728425611526097,
+     3.6843670189552684
+    ],
+    "q_mean": 3.6939887487442475,
+    "setting": "V5 mono cand",
+    "signal": "music_dualmono"
+   },
+   {
+    "bytes": 302315,
+    "bytes_vs_cbr128_pct": -43.00116141390831,
+    "dq_each": [
+     -0.21169004322830087,
+     -0.1771453486472434,
+     -0.24063511709997343
+    ],
+    "dq_mean": -0.20982350299183924,
+    "dq_min": -0.24063511709997343,
+    "edges_hz": [
+     16538,
+     17071
+    ],
+    "eval_s_mean": 0.4736733753331161,
+    "lag_each": [
+     1105,
+     1105,
+     1105
+    ],
+    "lowpass_khz": 17.0,
+    "pin_kind": "B: tag value",
+    "q_arg": 0,
+    "q_each": [
+     3.616664702312744,
+     3.6623713688285022,
+     3.6194720164111267
+    ],
+    "q_mean": 3.632836029184124,
+    "setting": "V6 mono cand",
+    "signal": "music_dualmono"
+   },
+   {
+    "bytes": 274606,
+    "bytes_vs_cbr128_pct": -48.225450047889474,
+    "dq_each": [
+     -0.32021037168891375,
+     -0.24780531781282056,
+     -0.35752500288612943
+    ],
+    "dq_mean": -0.30851356412928793,
+    "dq_min": -0.35752500288612943,
+    "edges_hz": [
+     16538,
+     17071
+    ],
+    "eval_s_mean": 0.46708055533357157,
+    "lag_each": [
+     1105,
+     1105,
+     1105
+    ],
+    "lowpass_khz": 17.0,
+    "pin_kind": "B: tag value",
+    "q_arg": 0,
+    "q_each": [
+     3.508144373852131,
+     3.591711399662925,
+     3.5025821306249707
+    ],
+    "q_mean": 3.534145968046676,
+    "setting": "V7 mono cand",
+    "signal": "music_dualmono"
+   },
+   {
+    "bytes": 260449,
+    "bytes_vs_cbr128_pct": -50.89462808359164,
+    "dq_each": [
+     -0.3756055299372294,
+     -0.3013225595533231,
+     -0.3840347276292899
+    ],
+    "dq_mean": -0.3536542723732808,
+    "dq_min": -0.3840347276292899,
+    "edges_hz": [
+     16538,
+     17071
+    ],
+    "eval_s_mean": 0.47607079200073105,
+    "lag_each": [
+     1105,
+     1105,
+     1105
+    ],
+    "lowpass_khz": 17.0,
+    "pin_kind": "B: tag value",
+    "q_arg": 0,
+    "q_each": [
+     3.4527492156038155,
+     3.5381941579224225,
+     3.47607240588181
+    ],
+    "q_mean": 3.4890052598026826,
+    "setting": "V8 mono cand",
+    "signal": "music_dualmono"
+   },
+   {
+    "bytes": 530388,
+    "bytes_vs_cbr128_pct": 0.0,
+    "dq_each": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "dq_mean": 0.0,
+    "dq_min": 0.0,
+    "edges_hz": [
+     20094,
+     20627
+    ],
+    "eval_s_mean": 0.5207225003335528,
+    "lag_each": [
+     1105,
+     1105,
+     1105
+    ],
+    "lowpass_khz": null,
+    "pin_kind": "",
+    "q_arg": null,
+    "q_each": [
+     4.636280329963376,
+     4.647200215346397,
+     4.649594929406041
+    ],
+    "q_mean": 4.644358491571938,
+    "setting": "CBR 128 (reference)",
+    "signal": "music_mono"
+   },
+   {
+    "bytes": 409953,
+    "bytes_vs_cbr128_pct": -22.706961695965976,
+    "dq_each": [
+     -0.19364745044866805,
+     -0.12281784296097431,
+     -0.2207137935290664
+    ],
+    "dq_mean": -0.17905969564623625,
+    "dq_min": -0.2207137935290664,
+    "edges_hz": [
+     20094,
+     20627
+    ],
+    "eval_s_mean": 0.46385120833292603,
+    "lag_each": [
+     1105,
+     1105,
+     1105
+    ],
+    "lowpass_khz": 20.627,
+    "pin_kind": "A: upper edge",
+    "q_arg": 0,
+    "q_each": [
+     4.442632879514708,
+     4.524382372385423,
+     4.428881135876974
+    ],
+    "q_mean": 4.465298795925702,
+    "setting": "V4",
+    "signal": "music_mono"
+   },
+   {
+    "bytes": 358656,
+    "bytes_vs_cbr128_pct": -32.37856060091857,
+    "dq_each": [
+     -0.41396693091352876,
+     -0.28318607717415567,
+     -0.4285239174329476
+    ],
+    "dq_mean": -0.3752256418402107,
+    "dq_min": -0.4285239174329476,
+    "edges_hz": [
+     20094,
+     20627
+    ],
+    "eval_s_mean": 0.46828026399938,
+    "lag_each": [
+     1105,
+     1105,
+     1105
+    ],
+    "lowpass_khz": 20.627,
+    "pin_kind": "A: upper edge",
+    "q_arg": 0,
+    "q_each": [
+     4.222313399049847,
+     4.364014138172242,
+     4.221071011973093
+    ],
+    "q_mean": 4.269132849731727,
+    "setting": "V5",
+    "signal": "music_mono"
+   },
+   {
+    "bytes": 318726,
+    "bytes_vs_cbr128_pct": -39.907011470847756,
+    "dq_each": [
+     -0.5512333400854805,
+     -0.426542301145143,
+     -0.5787388465132173
+    ],
+    "dq_mean": -0.5188381625812802,
+    "dq_min": -0.5787388465132173,
+    "edges_hz": [
+     20094,
+     20627
+    ],
+    "eval_s_mean": 0.47697218066605274,
+    "lag_each": [
+     1105,
+     1105,
+     1105
+    ],
+    "lowpass_khz": 20.627,
+    "pin_kind": "A: upper edge",
+    "q_arg": 0,
+    "q_each": [
+     4.085046989877895,
+     4.220657914201254,
+     4.070856082892823
+    ],
+    "q_mean": 4.125520328990658,
+    "setting": "V6",
+    "signal": "music_mono"
+   },
+   {
+    "bytes": 287081,
+    "bytes_vs_cbr128_pct": -45.87339834234561,
+    "dq_each": [
+     -0.702893961918909,
+     -0.5381510448557938,
+     -0.7532189695797458
+    ],
+    "dq_mean": -0.6647546587848162,
+    "dq_min": -0.7532189695797458,
+    "edges_hz": [
+     20094,
+     20627
+    ],
+    "eval_s_mean": 0.47082823599945794,
+    "lag_each": [
+     1105,
+     1105,
+     1105
+    ],
+    "lowpass_khz": 20.627,
+    "pin_kind": "A: upper edge",
+    "q_arg": 0,
+    "q_each": [
+     3.933386368044467,
+     4.109049170490604,
+     3.896375959826295
+    ],
+    "q_mean": 3.979603832787122,
+    "setting": "V7",
+    "signal": "music_mono"
+   },
+   {
+    "bytes": 270346,
+    "bytes_vs_cbr128_pct": -49.02863564032369,
+    "dq_each": [
+     -0.8010311126681025,
+     -0.6641367271669525,
+     -0.8221841428109293
+    ],
+    "dq_mean": -0.7624506608819948,
+    "dq_min": -0.8221841428109293,
+    "edges_hz": [
+     20094,
+     20627
+    ],
+    "eval_s_mean": 0.468949249998938,
+    "lag_each": [
+     1105,
+     1105,
+     1105
+    ],
+    "lowpass_khz": 20.627,
+    "pin_kind": "A: upper edge",
+    "q_arg": 0,
+    "q_each": [
+     3.8352492172952735,
+     3.983063488179445,
+     3.8274107865951112
+    ],
+    "q_mean": 3.8819078306899435,
+    "setting": "V8",
+    "signal": "music_mono"
+   },
+   {
+    "bytes": 624889,
+    "bytes_vs_cbr128_pct": 17.817333725499076,
+    "dq_each": [
+     0.021703502926706975,
+     0.013930404294199228,
+     0.012668677977028864
+    ],
+    "dq_mean": 0.016100861732645022,
+    "dq_min": 0.012668677977028864,
+    "edges_hz": [
+     20094,
+     20627
+    ],
+    "eval_s_mean": 0.48698813900045934,
+    "lag_each": [
+     1105,
+     1105,
+     1105
+    ],
+    "lowpass_khz": 20.5,
+    "pin_kind": "B: tag value",
+    "q_arg": 0,
+    "q_each": [
+     4.657983832890083,
+     4.661130619640597,
+     4.662263607383069
+    ],
+    "q_mean": 4.660459353304582,
+    "setting": "V0",
+    "signal": "music_mono"
+   },
+   {
+    "bytes": 558478,
+    "bytes_vs_cbr128_pct": 5.296122838374928,
+    "dq_each": [
+     0.0054971180546434795,
+     0.0014650278216965518,
+     -0.0021411604673780005
+    ],
+    "dq_mean": 0.001606995136320677,
+    "dq_min": -0.0021411604673780005,
+    "edges_hz": [
+     20094,
+     20627
+    ],
+    "eval_s_mean": 0.4847245279997878,
+    "lag_each": [
+     1105,
+     1105,
+     1105
+    ],
+    "lowpass_khz": 20.5,
+    "pin_kind": "B: tag value",
+    "q_arg": 0,
+    "q_each": [
+     4.641777448018019,
+     4.648665243168094,
+     4.647453768938663
+    ],
+    "q_mean": 4.645965486708259,
+    "setting": "V1",
+    "signal": "music_mono"
+   },
+   {
+    "bytes": 486818,
+    "bytes_vs_cbr128_pct": -8.214740906657013,
+    "dq_each": [
+     -0.04038680058627886,
+     -0.03298404961984591,
+     -0.055041465055484906
+    ],
+    "dq_mean": -0.042804105087203226,
+    "dq_min": -0.055041465055484906,
+    "edges_hz": [
+     20094,
+     20627
+    ],
+    "eval_s_mean": 0.4812406946669701,
+    "lag_each": [
+     1105,
+     1105,
+     1105
+    ],
+    "lowpass_khz": 20.5,
+    "pin_kind": "B: tag value",
+    "q_arg": 0,
+    "q_each": [
+     4.595893529377097,
+     4.6142161657265515,
+     4.594553464350556
+    ],
+    "q_mean": 4.601554386484735,
+    "setting": "V2",
+    "signal": "music_mono"
+   },
+   {
+    "bytes": 455940,
+    "bytes_vs_cbr128_pct": -14.036516663272923,
+    "dq_each": [
+     -0.0917066910155846,
+     -0.04577990228561557,
+     -0.09622421824501615
+    ],
+    "dq_mean": -0.07790360384873878,
+    "dq_min": -0.09622421824501615,
+    "edges_hz": [
+     20094,
+     20627
+    ],
+    "eval_s_mean": 0.48613197199908126,
+    "lag_each": [
+     1105,
+     1105,
+     1105
+    ],
+    "lowpass_khz": 20.5,
+    "pin_kind": "B: tag value",
+    "q_arg": 0,
+    "q_each": [
+     4.544573638947791,
+     4.601420313060782,
+     4.553370711161024
+    ],
+    "q_mean": 4.566454887723199,
+    "setting": "V3",
+    "signal": "music_mono"
+   },
+   {
+    "bytes": 409953,
+    "bytes_vs_cbr128_pct": -22.706961695965976,
+    "dq_each": [
+     -0.19364745044867693,
+     -0.12281784296098142,
+     -0.22071379352905396
+    ],
+    "dq_mean": -0.17905969564623744,
+    "dq_min": -0.22071379352905396,
+    "edges_hz": [
+     20094,
+     20627
+    ],
+    "eval_s_mean": 0.4808028749988201,
+    "lag_each": [
+     1105,
+     1105,
+     1105
+    ],
+    "lowpass_khz": 20.5,
+    "pin_kind": "B: tag value",
+    "q_arg": 0,
+    "q_each": [
+     4.442632879514699,
+     4.524382372385416,
+     4.428881135876987
+    ],
+    "q_mean": 4.4652987959257,
+    "setting": "V4",
+    "signal": "music_mono"
+   },
+   {
+    "bytes": 358656,
+    "bytes_vs_cbr128_pct": -32.37856060091857,
+    "dq_each": [
+     -0.4139669309135643,
+     -0.28318607717419386,
+     -0.42852391743294405
+    ],
+    "dq_mean": -0.37522564184023405,
+    "dq_min": -0.42852391743294405,
+    "edges_hz": [
+     20094,
+     20627
+    ],
+    "eval_s_mean": 0.4754296526662074,
+    "lag_each": [
+     1105,
+     1105,
+     1105
+    ],
+    "lowpass_khz": 20.5,
+    "pin_kind": "B: tag value",
+    "q_arg": 0,
+    "q_each": [
+     4.222313399049812,
+     4.3640141381722035,
+     4.2210710119730965
+    ],
+    "q_mean": 4.269132849731704,
+    "setting": "V5",
+    "signal": "music_mono"
+   },
+   {
+    "bytes": 318726,
+    "bytes_vs_cbr128_pct": -39.907011470847756,
+    "dq_each": [
+     -0.5512333400854965,
+     -0.42654230114515546,
+     -0.5787388465132084
+    ],
+    "dq_mean": -0.5188381625812868,
+    "dq_min": -0.5787388465132084,
+    "edges_hz": [
+     20094,
+     20627
+    ],
+    "eval_s_mean": 0.47461995833267184,
+    "lag_each": [
+     1105,
+     1105,
+     1105
+    ],
+    "lowpass_khz": 20.5,
+    "pin_kind": "B: tag value",
+    "q_arg": 0,
+    "q_each": [
+     4.085046989877879,
+     4.220657914201242,
+     4.070856082892832
+    ],
+    "q_mean": 4.125520328990651,
+    "setting": "V6",
+    "signal": "music_mono"
+   },
+   {
+    "bytes": 287081,
+    "bytes_vs_cbr128_pct": -45.87339834234561,
+    "dq_each": [
+     -0.7028939619189192,
+     -0.5381510448558062,
+     -0.7532189695797626
+    ],
+    "dq_mean": -0.6647546587848293,
+    "dq_min": -0.7532189695797626,
+    "edges_hz": [
+     20094,
+     20627
+    ],
+    "eval_s_mean": 0.4756617359998927,
+    "lag_each": [
+     1105,
+     1105,
+     1105
+    ],
+    "lowpass_khz": 20.5,
+    "pin_kind": "B: tag value",
+    "q_arg": 0,
+    "q_each": [
+     3.9333863680444567,
+     4.109049170490591,
+     3.896375959826278
+    ],
+    "q_mean": 3.979603832787108,
+    "setting": "V7",
+    "signal": "music_mono"
+   },
+   {
+    "bytes": 270346,
+    "bytes_vs_cbr128_pct": -49.02863564032369,
+    "dq_each": [
+     -0.8010311126680891,
+     -0.6641367271669454,
+     -0.8221841428109293
+    ],
+    "dq_mean": -0.762450660881988,
+    "dq_min": -0.8221841428109293,
+    "edges_hz": [
+     20094,
+     20627
+    ],
+    "eval_s_mean": 0.4723095139997895,
+    "lag_each": [
+     1105,
+     1105,
+     1105
+    ],
+    "lowpass_khz": 20.5,
+    "pin_kind": "B: tag value",
+    "q_arg": 0,
+    "q_each": [
+     3.835249217295287,
+     3.983063488179452,
+     3.8274107865951112
+    ],
+    "q_mean": 3.88190783068995,
+    "setting": "V8",
+    "signal": "music_mono"
+   },
+   {
+    "bytes": 358656,
+    "bytes_vs_cbr128_pct": -32.37856060091857,
+    "dq_each": [
+     -0.4139669309135252,
+     -0.28318607717415833,
+     -0.4285239174329236
+    ],
+    "dq_mean": -0.3752256418402024,
+    "dq_min": -0.4285239174329236,
+    "edges_hz": [
+     20094,
+     20627
+    ],
+    "eval_s_mean": 0.4719509306657225,
+    "lag_each": [
+     1105,
+     1105,
+     1105
+    ],
+    "lowpass_khz": 20.5,
+    "pin_kind": "B: tag value",
+    "q_arg": 2,
+    "q_each": [
+     4.222313399049851,
+     4.364014138172239,
+     4.221071011973117
+    ],
+    "q_mean": 4.269132849731736,
+    "setting": "V5",
+    "signal": "music_mono"
+   },
+   {
+    "bytes": 361469,
+    "bytes_vs_cbr128_pct": -31.848194152205554,
+    "dq_each": [
+     -0.4139669309135394,
+     -0.28319081655454514,
+     -0.4285239174329245
+    ],
+    "dq_mean": -0.37522722163366967,
+    "dq_min": -0.4285239174329245,
+    "edges_hz": [
+     20094,
+     20627
+    ],
+    "eval_s_mean": 0.46807265266519,
+    "lag_each": [
+     1105,
+     1105,
+     1105
+    ],
+    "lowpass_khz": 20.5,
+    "pin_kind": "B: tag value",
+    "q_arg": 5,
+    "q_each": [
+     4.2223133990498365,
+     4.364009398791852,
+     4.221071011973116
+    ],
+    "q_mean": 4.269131269938268,
+    "setting": "V5",
+    "signal": "music_mono"
+   },
+   {
+    "bytes": 530388,
+    "bytes_vs_cbr128_pct": 0.0,
+    "dq_each": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "dq_mean": 0.0,
+    "dq_min": 0.0,
+    "edges_hz": [
+     16538,
+     17071
+    ],
+    "eval_s_mean": 0.5852150976679695,
+    "lag_each": [
+     1105,
+     1105,
+     1105
+    ],
+    "lowpass_khz": null,
+    "pin_kind": "",
+    "q_arg": null,
+    "q_each": [
+     4.486156498304409,
+     4.48644891954755,
+     4.515668813106933
+    ],
+    "q_mean": 4.4960914103196306,
+    "setting": "CBR 128 (reference)",
+    "signal": "transient_stereo"
+   },
+   {
+    "bytes": 477245,
+    "bytes_vs_cbr128_pct": -10.019645995007432,
+    "dq_each": [
+     0.0877777272690956,
+     0.1185493204994863,
+     0.10633655938991993
+    ],
+    "dq_mean": 0.10422120238616728,
+    "dq_min": 0.0877777272690956,
+    "edges_hz": [
+     17249,
+     17782
+    ],
+    "eval_s_mean": 0.5311089170002864,
+    "lag_each": [
+     1105,
+     1105,
+     1105
+    ],
+    "lowpass_khz": 17.071,
+    "pin_kind": "A: upper edge",
+    "q_arg": 0,
+    "q_each": [
+     4.573934225573504,
+     4.604998240047037,
+     4.622005372496853
+    ],
+    "q_mean": 4.600312612705798,
+    "setting": "V4",
+    "signal": "transient_stereo"
+   },
+   {
+    "bytes": 411344,
+    "bytes_vs_cbr128_pct": -22.44470086050212,
+    "dq_each": [
+     0.04999625024490406,
+     0.0877944417681924,
+     0.07885656107140893
+    ],
+    "dq_mean": 0.07221575102816846,
+    "dq_min": 0.04999625024490406,
+    "edges_hz": [
+     17249,
+     17782
+    ],
+    "eval_s_mean": 0.5248474033336,
+    "lag_each": [
+     1105,
+     1105,
+     1105
+    ],
+    "lowpass_khz": 17.071,
+    "pin_kind": "A: upper edge",
+    "q_arg": 0,
+    "q_each": [
+     4.536152748549313,
+     4.574243361315743,
+     4.594525374178342
+    ],
+    "q_mean": 4.568307161347799,
+    "setting": "V5",
+    "signal": "transient_stereo"
+   },
+   {
+    "bytes": 360159,
+    "bytes_vs_cbr128_pct": -32.09518314894002,
+    "dq_each": [
+     0.022978795675308916,
+     0.08158704886468193,
+     0.06425768955449485
+    ],
+    "dq_mean": 0.05627451136482856,
+    "dq_min": 0.022978795675308916,
+    "edges_hz": [
+     17249,
+     17782
+    ],
+    "eval_s_mean": 0.5260931113322537,
+    "lag_each": [
+     1105,
+     1105,
+     1105
+    ],
+    "lowpass_khz": 17.071,
+    "pin_kind": "A: upper edge",
+    "q_arg": 0,
+    "q_each": [
+     4.509135293979718,
+     4.568035968412232,
+     4.5799265026614275
+    ],
+    "q_mean": 4.552365921684459,
+    "setting": "V6",
+    "signal": "transient_stereo"
+   },
+   {
+    "bytes": 317954,
+    "bytes_vs_cbr128_pct": -40.052565291824095,
+    "dq_each": [
+     -0.0013410723375084643,
+     0.028246944721709966,
+     0.02824669017156367
+    ],
+    "dq_mean": 0.01838418751858839,
+    "dq_min": -0.0013410723375084643,
+    "edges_hz": [
+     17249,
+     17782
+    ],
+    "eval_s_mean": 0.5227505833342244,
+    "lag_each": [
+     1105,
+     1105,
+     1105
+    ],
+    "lowpass_khz": 17.071,
+    "pin_kind": "A: upper edge",
+    "q_arg": 0,
+    "q_each": [
+     4.4848154259669,
+     4.51469586426926,
+     4.543915503278496
+    ],
+    "q_mean": 4.514475597838219,
+    "setting": "V7",
+    "signal": "transient_stereo"
+   },
+   {
+    "bytes": 300255,
+    "bytes_vs_cbr128_pct": -43.38955632480372,
+    "dq_each": [
+     -0.03502732471040737,
+     0.01676232000053357,
+     -0.009885920491942812
+    ],
+    "dq_mean": -0.009383641733938871,
+    "dq_min": -0.03502732471040737,
+    "edges_hz": [
+     17249,
+     17782
+    ],
+    "eval_s_mean": 0.5145000416669063,
+    "lag_each": [
+     1105,
+     1105,
+     1105
+    ],
+    "lowpass_khz": 17.071,
+    "pin_kind": "A: upper edge",
+    "q_arg": 0,
+    "q_each": [
+     4.451129173594001,
+     4.503211239548084,
+     4.50578289261499
+    ],
+    "q_mean": 4.486707768585692,
+    "setting": "V8",
+    "signal": "transient_stereo"
+   },
+   {
+    "bytes": 766469,
+    "bytes_vs_cbr128_pct": 44.51099949470954,
+    "dq_each": [
+     0.08389081903942408,
+     0.10415760852554534,
+     0.07832722145917437
+    ],
+    "dq_mean": 0.08879188300804793,
+    "dq_min": 0.07832722145917437,
+    "edges_hz": [
+     16538,
+     17071
+    ],
+    "eval_s_mean": 0.5397916666673458,
+    "lag_each": [
+     1105,
+     1105,
+     1105
+    ],
+    "lowpass_khz": 17.0,
+    "pin_kind": "B: tag value",
+    "q_arg": 0,
+    "q_each": [
+     4.570047317343833,
+     4.590606528073096,
+     4.593996034566107
+    ],
+    "q_mean": 4.584883293327678,
+    "setting": "V0",
+    "signal": "transient_stereo"
+   },
+   {
+    "bytes": 646418,
+    "bytes_vs_cbr128_pct": 21.876437626793965,
+    "dq_each": [
+     0.08485958904231428,
+     0.09711834848413048,
+     0.07233750518932425
+    ],
+    "dq_mean": 0.08477181423858966,
+    "dq_min": 0.07233750518932425,
+    "edges_hz": [
+     16538,
+     17071
+    ],
+    "eval_s_mean": 0.5310605693327185,
+    "lag_each": [
+     1105,
+     1105,
+     1105
+    ],
+    "lowpass_khz": 17.0,
+    "pin_kind": "B: tag value",
+    "q_arg": 0,
+    "q_each": [
+     4.571016087346723,
+     4.583567268031681,
+     4.588006318296257
+    ],
+    "q_mean": 4.580863224558221,
+    "setting": "V1",
+    "signal": "transient_stereo"
+   },
+   {
+    "bytes": 570459,
+    "bytes_vs_cbr128_pct": 7.555035181791436,
+    "dq_each": [
+     0.07441982935705482,
+     0.08257191832532396,
+     0.06566461602088935
+    ],
+    "dq_mean": 0.07421878790108938,
+    "dq_min": 0.06566461602088935,
+    "edges_hz": [
+     16538,
+     17071
+    ],
+    "eval_s_mean": 0.5287892083336677,
+    "lag_each": [
+     1105,
+     1105,
+     1105
+    ],
+    "lowpass_khz": 17.0,
+    "pin_kind": "B: tag value",
+    "q_arg": 0,
+    "q_each": [
+     4.5605763276614635,
+     4.569020837872874,
+     4.581333429127822
+    ],
+    "q_mean": 4.57031019822072,
+    "setting": "V2",
+    "signal": "transient_stereo"
+   },
+   {
+    "bytes": 525568,
+    "bytes_vs_cbr128_pct": -0.9087686750077317,
+    "dq_each": [
+     0.06733356052163941,
+     0.08359393057032705,
+     0.0633213836681179
+    ],
+    "dq_mean": 0.07141629158669478,
+    "dq_min": 0.0633213836681179,
+    "edges_hz": [
+     16538,
+     17071
+    ],
+    "eval_s_mean": 0.5399279446658815,
+    "lag_each": [
+     1105,
+     1105,
+     1105
+    ],
+    "lowpass_khz": 17.0,
+    "pin_kind": "B: tag value",
+    "q_arg": 0,
+    "q_each": [
+     4.553490058826048,
+     4.570042850117877,
+     4.578990196775051
+    ],
+    "q_mean": 4.567507701906325,
+    "setting": "V3",
+    "signal": "transient_stereo"
+   },
+   {
+    "bytes": 475881,
+    "bytes_vs_cbr128_pct": -10.27681621756148,
+    "dq_each": [
+     0.04596310929555436,
+     0.07219202265208757,
+     0.0572234391089701
+    ],
+    "dq_mean": 0.05845952368553734,
+    "dq_min": 0.04596310929555436,
+    "edges_hz": [
+     16538,
+     17071
+    ],
+    "eval_s_mean": 0.5324899166674489,
+    "lag_each": [
+     1105,
+     1105,
+     1105
+    ],
+    "lowpass_khz": 17.0,
+    "pin_kind": "B: tag value",
+    "q_arg": 0,
+    "q_each": [
+     4.532119607599963,
+     4.558640942199638,
+     4.572892252215903
+    ],
+    "q_mean": 4.554550934005168,
+    "setting": "V4",
+    "signal": "transient_stereo"
+   },
+   {
+    "bytes": 409775,
+    "bytes_vs_cbr128_pct": -22.740522032926837,
+    "dq_each": [
+     0.0096082347203712,
+     0.04556674358863777,
+     0.02940033171018719
+    ],
+    "dq_mean": 0.02819177000639872,
+    "dq_min": 0.0096082347203712,
+    "edges_hz": [
+     16538,
+     17071
+    ],
+    "eval_s_mean": 0.5214486109980498,
+    "lag_each": [
+     1105,
+     1105,
+     1105
+    ],
+    "lowpass_khz": 17.0,
+    "pin_kind": "B: tag value",
+    "q_arg": 0,
+    "q_each": [
+     4.49576473302478,
+     4.532015663136188,
+     4.54506914481712
+    ],
+    "q_mean": 4.524283180326029,
+    "setting": "V5",
+    "signal": "transient_stereo"
+   },
+   {
+    "bytes": 358934,
+    "bytes_vs_cbr128_pct": -32.326146142069575,
+    "dq_each": [
+     -0.01237738384469722,
+     0.03881656443831538,
+     0.018854088376913936
+    ],
+    "dq_mean": 0.0150977563235107,
+    "dq_min": -0.01237738384469722,
+    "edges_hz": [
+     16538,
+     17071
+    ],
+    "eval_s_mean": 0.5173535973335674,
+    "lag_each": [
+     1105,
+     1105,
+     1105
+    ],
+    "lowpass_khz": 17.0,
+    "pin_kind": "B: tag value",
+    "q_arg": 0,
+    "q_each": [
+     4.473779114459711,
+     4.525265483985866,
+     4.534522901483847
+    ],
+    "q_mean": 4.511189166643141,
+    "setting": "V6",
+    "signal": "transient_stereo"
+   },
+   {
+    "bytes": 316753,
+    "bytes_vs_cbr128_pct": -40.27900329570051,
+    "dq_each": [
+     -0.04026664959737758,
+     -0.0070380788008170825,
+     -0.017012754395427265
+    ],
+    "dq_mean": -0.021439160931207308,
+    "dq_min": -0.04026664959737758,
+    "edges_hz": [
+     16538,
+     17071
+    ],
+    "eval_s_mean": 0.5250134446687298,
+    "lag_each": [
+     1105,
+     1105,
+     1105
+    ],
+    "lowpass_khz": 17.0,
+    "pin_kind": "B: tag value",
+    "q_arg": 0,
+    "q_each": [
+     4.445889848707031,
+     4.479410840746733,
+     4.498656058711505
+    ],
+    "q_mean": 4.4746522493884235,
+    "setting": "V7",
+    "signal": "transient_stereo"
+   },
+   {
+    "bytes": 299130,
+    "bytes_vs_cbr128_pct": -43.60166519604516,
+    "dq_each": [
+     -0.06903637840558563,
+     -0.019459921358109256,
+     -0.05218894120534756
+    ],
+    "dq_mean": -0.04689508032301415,
+    "dq_min": -0.06903637840558563,
+    "edges_hz": [
+     16538,
+     17071
+    ],
+    "eval_s_mean": 0.5317906390021866,
+    "lag_each": [
+     1105,
+     1105,
+     1105
+    ],
+    "lowpass_khz": 17.0,
+    "pin_kind": "B: tag value",
+    "q_arg": 0,
+    "q_each": [
+     4.417120119898823,
+     4.466988998189441,
+     4.463479871901585
+    ],
+    "q_mean": 4.449196329996616,
+    "setting": "V8",
+    "signal": "transient_stereo"
+   },
+   {
+    "bytes": 409775,
+    "bytes_vs_cbr128_pct": -22.740522032926837,
+    "dq_each": [
+     0.009608234720402287,
+     0.04556674358863155,
+     0.029400331710178307
+    ],
+    "dq_mean": 0.02819177000640405,
+    "dq_min": 0.009608234720402287,
+    "edges_hz": [
+     16538,
+     17071
+    ],
+    "eval_s_mean": 0.5300098470009592,
+    "lag_each": [
+     1105,
+     1105,
+     1105
+    ],
+    "lowpass_khz": 17.0,
+    "pin_kind": "B: tag value",
+    "q_arg": 2,
+    "q_each": [
+     4.495764733024811,
+     4.532015663136182,
+     4.545069144817111
+    ],
+    "q_mean": 4.524283180326035,
+    "setting": "V5",
+    "signal": "transient_stereo"
+   },
+   {
+    "bytes": 412570,
+    "bytes_vs_cbr128_pct": -22.213549326153682,
+    "dq_each": [
+     0.009608234720399622,
+     0.045566743754624994,
+     0.0294003317101712
+    ],
+    "dq_mean": 0.02819177006173194,
+    "dq_min": 0.009608234720399622,
+    "edges_hz": [
+     16538,
+     17071
+    ],
+    "eval_s_mean": 0.5143899169997894,
+    "lag_each": [
+     1105,
+     1105,
+     1105
+    ],
+    "lowpass_khz": 17.0,
+    "pin_kind": "B: tag value",
+    "q_arg": 5,
+    "q_each": [
+     4.495764733024808,
+     4.532015663302175,
+     4.545069144817104
+    ],
+    "q_mean": 4.524283180381363,
+    "setting": "V5",
+    "signal": "transient_stereo"
+   }
+  ],
+  "starts_s": [
+   1.0,
+   10.5,
+   20.0
+  ]
+ },
+ "sanity": {
+  "duration_mismatch_8s_vs_10s": 4.577790445223327,
+  "identical_pair": 4.7321012530423285,
+  "max_abs_spread": 4.263256414560601e-14,
+  "same_pair_5_calls": [
+   3.4203472183289367,
+   3.420347218328926,
+   3.4203472183289687,
+   3.420347218328956,
+   3.420347218328944
+  ],
+  "white_noise_added": {
+   "-20": 4.003522937165705,
+   "-30": 4.537039770854698,
+   "-40": 4.705425060614962
+  }
+ },
+ "signals": [
+  "music_stereo",
+  "music_dualmono",
+  "music_mono",
+  "transient_stereo"
+ ],
+ "timing": {
+  "excerpt": "10 s, 48 kHz mono float64, CBR128-vs-source pair",
+  "rows": [
+   {
+    "call_s": [
+     0.8976502910009003,
+     0.32523637499980396,
+     0.3825518750018091,
+     0.3693485419971694,
+     0.3962586249981541,
+     0.38055474999782746
+    ],
+    "config": "accel, warm numba cache, all threads",
+    "create_s": 0.021774042001197813,
+    "has_numba": true,
+    "moslqo": [
+     3.4898269572036416,
+     3.4898269572036416,
+     3.4898269572036273,
+     3.489826957203631,
+     3.48982695720364,
+     3.489826957203624
+    ],
+    "moslqo_repr": [
+     "3.4898269572036416",
+     "3.4898269572036416",
+     "3.4898269572036273",
+     "3.489826957203631",
+     "3.48982695720364",
+     "3.489826957203624"
+    ],
+    "wall_process_s": 6.129440583001269
+   },
+   {
+    "call_s": [
+     6.065709709000657,
+     0.35995441699924413,
+     0.3574764579971088
+    ],
+    "config": "accel, cold numba cache (fresh NUMBA_CACHE_DIR)",
+    "create_s": 0.016583459000685252,
+    "has_numba": true,
+    "moslqo": [
+     3.4898269572036327,
+     3.489826957203622,
+     3.489826957203641
+    ],
+    "moslqo_repr": [
+     "3.4898269572036327",
+     "3.489826957203622",
+     "3.489826957203641"
+    ],
+    "wall_process_s": 10.231532709000021
+   },
+   {
+    "call_s": [
+     2.104532833000121,
+     1.6263651669978572,
+     1.6133214170004067,
+     1.6156864580007095
+    ],
+    "config": "accel, NUMBA_NUM_THREADS=1 (worker setting)",
+    "create_s": 0.017336041000817204,
+    "has_numba": true,
+    "moslqo": [
+     3.489826957203629,
+     3.4898269572036433,
+     3.4898269572036327,
+     3.489826957203637
+    ],
+    "moslqo_repr": [
+     "3.489826957203629",
+     "3.4898269572036433",
+     "3.4898269572036327",
+     "3.489826957203637"
+    ],
+    "wall_process_s": 10.169257125002332
+   },
+   {
+    "call_s": [
+     12.214362291000725,
+     12.232316375000664
+    ],
+    "config": "no accel (numba import blocked = extra not installed)",
+    "create_s": 0.01572025000132271,
+    "has_numba": false,
+    "moslqo": [
+     3.4898269572036273,
+     3.4898269572036362
+    ],
+    "moslqo_repr": [
+     "3.4898269572036273",
+     "3.4898269572036362"
+    ],
+    "wall_process_s": 26.94936675000281
+   }
+  ]
+ }
+}
