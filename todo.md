@@ -31,10 +31,12 @@ Escalation rules: `agents.md` §2.1. Notes format: `agents.md` §6.
 | P8 | Learned V predictor | SONNET, HAIKU | **Design review + gate** | — |
 | P9 | Hardening, docs, release | HAIKU, SONNET | **Release gate** | — |
 | P10 | Stretch (optional) | OPUS / SONNET | Varies | — |
+| P11 | Version 0.2: picker, size filter, standalone app | **OPUS (design)**, SONNET | **Design + release gate** | — (needs T6.4) |
 
 ```
 P0 ─► P1 ─┬─► P2 ───────────────┐
           └─► P3 ─► P4 ─┬───────┼─► P6 ─► P7 ─► P8 ─► P9 ─► (P10)
+                        │       │   └─► P11 (v0.2, after T6.4)
                         └─► P5 ─┘
 ```
 
@@ -147,6 +149,7 @@ Goal: a runnable empty project, plus measured answers to spec §20 (F1–F13) so
   - Depends: T0.7
   - Accept: every class and field exactly as in spec §6. Tests: frozen dataclasses are immutable; `REFERENCE_PARAMS` values; enum string values.
   - Notes: done 2026-10-19 (sonnet, run by the P1 session). `models.py` has every §6 name in spec order plus `LAME_Q = 4` and `REFERENCE_PARAMS`; `ToolCheck` kept at the end. `errors.py` has the §17 hierarchy. Two small choices, both inside the spec's wording: `ToolError(args, returncode, stderr_tail)` allows `returncode=None` (timeout or failed start, with the reason in `stderr_tail`) and keeps the command in `.argv`, because `BaseException.args` must stay the constructor arguments for pickling; `ProbeError(reason, detail="")` carries the §7.2 reason code (`probe_failed`, `no_audio_stream`, `no_duration`, `undecodable`) for T1.5. Tests (`tests/unit/test_models.py`) pin field names and order, frozen/slots, enum values, `REFERENCE_PARAMS` and pickling of both errors.
+  - Follow-up (2026-10-19, sonnet, asked by the user): synced to spec v1.2 (D-011, D-012). `EncodeParams.mode` gains `"abr"` and a trailing `abr_kbps: int | None = None`; new constant `ABR_KBPS = 128`; `Excerpt.reason` gains `"quiet"`; `OptimizeResult` gains a last field `vbr_v: float | None`. The `vbr_v` comment is shortened from the spec's to fit the 100-column limit. Tests pin the new field order, the `abr`/`quiet` literals and `ABR_KBPS`.
 
 - [x] **T1.2** [HAIKU] Settings, effort profiles, settings hash
   - Files: `config.py`, `tests/unit/test_config.py`
@@ -158,6 +161,7 @@ Goal: a runnable empty project, plus measured answers to spec §20 (F1–F13) so
     - `settings_hash(settings) -> str`: sha256 of the sorted JSON of the listed fields.
   - Accept: the hash is stable across runs; it changes when `eps_min` changes and doesn't change when `jobs` changes.
   - Notes: done 2026-10-19 (sonnet, run by the P1 session). `Settings` is §16 verbatim (`ced_revision` pinned, no `algo_quality` anywhere). The spec names only some `EffortProfile` fields; I used `n_excerpts, excerpt_s, step, tol, max_evals, per_channel_visqol, holdout` (the names §8.3/§8.7 already use) and added two that encode the table's prose: `downward_only` (fast) and `predictor_margin_v` (−0.5 for fast, 0.0 otherwise); `tol` is `None` for fast ("n/a", it never bisects). **For the P4 Opus owner:** P4 code must handle `tol is None`. **For the P1 gate:** §16 says `settings_hash` covers a listed set "plus the gate thresholds"; I read that as every field that decides a gate verdict (`include_video, classifier, ced_model, ced_revision, min_duration_s, tau_*, music_ratio_*, speech_ratio_max, uncertain_policy, force_music`), because §12 reuses classifications under the same hash and a changed `uncertain_policy` must not leave a stale `SKIPPED_UNCERTAIN` row. `prior_v, v_min, v_max, use_repack` and run-control fields are not hashed (not in the §16 list). The set is `config.HASHED_FIELDS`; a test forces every `Settings` field to be classified as hashed or unhashed.
+  - Follow-up (2026-10-19, sonnet, asked by the user): synced to spec v1.2. `hf_lsd_tol_db` is now 2.0 (D-010); nothing else in §16 changed and the hashed set is the same. §8.8's numeric rows are unchanged, and its two new rows need no `EffortProfile` field: the excerpt picks follow from `n_excerpts` (§8.3) and the ABR candidate is one extra evaluation outside `max_evals` in every profile (D-011), with the holdout requirement following from `holdout`. D-013 changes no code here (`eps_*` and `prior_v` stay).
 
 - [x] **T1.3** [SONNET] Subprocess layer
   - Files: `proc.py`, `tests/unit/test_proc.py`
@@ -571,6 +575,48 @@ Goal: a runnable empty project, plus measured answers to spec §20 (F1–F13) so
 - [ ] **T10.3** [SONNET] C++ ViSQOL binary backend (if on PATH) for speed; must match `visqol-python` within 1e-3 on the spike set.
 - [ ] **T10.4** [OPUS] Streaming overlap of stages A/B (start encoding while classification continues).
 - [ ] **T10.5** [OPUS] A second perceptual metric (e.g. PEAQ-style or a learned full-reference model) as an ensemble with ViSQOL, if P7 shows audible failures that ViSQOL misses.
+
+---
+
+## P11 — Version 0.2: picker, size filter, standalone app (after T6.4)
+
+What the user asked for (2026-10-19/20, in chat; recorded by the search-review session):
+- **Picker.** `run.sh` opens an interface: choose *File* or *Folder*, then pick it from the computer with a native dialog.
+- **Folders are recursive.** A folder converts every audio file in all its subfolders.
+- **Size filter.** Before converting a folder, one last choice: all files, files larger than N, or files smaller than N.
+- **Standalone app.** v0.2 also builds as a standalone application with everything inside (Python, encoder/decoder tools, model weights; no outside dependencies) for macOS, Windows and Linux, on arm64 and x86_64.
+- **Long life.** The app should keep working as long as possible with minimal updates.
+- **Freedom to restructure.** The code and architecture may change wherever that makes sense to reach these goals.
+
+Already in 0.1 (2026-10-20, repo root):
+- `build.sh` installs what is missing and repairs a broken environment. `--check` only reports; `--update` upgrades and rolls back the Python packages if the fast tests fail.
+- `run.sh FILE_OR_FOLDER [options]`, or plain `./run.sh` with terminal prompts. Folders are always recursive, and it asks where the output goes.
+- Both are thin wrappers around `audioconvert convert`, so nothing converts until T6.4 wires that command.
+
+- [ ] **T11.1** [OPUS] v0.2 design, spec and decisions
+  - Do: decide how v0.2 is packaged and what replaces each outside dependency. Update the spec (§1's platform line "macOS first … Windows best-effort", §4.2 size-filter flags, §5, §19) and log decisions. Settle:
+    - **Packaging.** PyInstaller, Nuitka or Briefcase; app folder vs single file. Builds per platform in CI: a GitHub Actions matrix for macOS arm64/x86_64, Windows x86_64 (arm64?) and Linux x86_64/arm64.
+    - **External tools** (ffmpeg/ffprobe, LAME, mpg123, mp3val): bundle pinned binaries per platform, or replace them with in-process libraries (for example PyAV for probe/decode). LAME must stay 4.0.x (D-001). F1–F15 were measured with Homebrew LAME 4.0 and FFmpeg 9, so any replacement must pass the F1 (lowpass), F5 (gapless lag), F13 (Xing counts) and F14 (`-q 4`) checks again.
+    - **Classifier.** torch is too heavy to bundle well, so T10.2 (ONNX Runtime CED backend, within 1e-3 of torch) becomes required. Ship the pinned weights inside the app: no download at runtime.
+    - **ViSQOL.** `visqol-python` wheels must exist for every target (check Windows and Linux arm64), or fall back to T10.3.
+    - **Minimal updates.** Pin every version and bundle it. No network access and no auto-update at runtime. Prefer few, stable dependencies. Updating stays opt-in (`build.sh --update` for the dev setup).
+    - **Licences.** LAME and mpg123 are LGPL, FFmpeg is LGPL or GPL depending on build flags, mp3val is GPL. Decide what the bundle must ship (notices, source offer).
+    - **Cross-platform.** Windows paths (long paths, reserved names), subprocess behaviour, and invariants 2 and 10 on every OS.
+    - **Release plan.** How v0.2 fits P9 (T9.5 tags v1.0.0).
+  - Accept: decisions logged; spec updated; T11.2–T11.5 refined with exact flags and files.
+- [ ] **T11.2** [SONNET] Size filter in discovery and CLI (`--min-size` / `--max-size` or whatever T11.1 specifies). Files outside the range are counted like extension-ignored files and are never converted. Unit tests on `tmp_path` trees.
+- [ ] **T11.3** [SONNET] `run.sh` picker on macOS
+  - With no argument: a dialog asks File or Folder (`osascript` `display dialog`), then `choose file` / `choose folder`.
+  - A folder converts recursively, then a size-filter dialog (All / Larger than… / Smaller than…, size in MB) maps to T11.2's flags.
+  - Falls back to the current terminal prompts when there is no GUI (SSH, or `osascript` fails).
+  - Tests: the argv run.sh builds, with stub `uv` and `osascript` on PATH.
+- [ ] **T11.4** [SONNET] Standalone builds per T11.1 for every target.
+  - The app shows the same picker and size filter natively on each OS (for example with tkinter, which ships with Python).
+  - It runs offline, and `doctor` plus the E2E test pass on each platform.
+- [ ] **T11.5** [OPUS] **Gate v0.2**
+  - E2E on each platform: sources unchanged (SHA-256), every output passes §11, no network access at runtime.
+  - Cold start and size of each bundle recorded.
+  - Version bumped to 0.2.0.
 
 ---
 
