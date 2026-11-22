@@ -160,3 +160,39 @@ Evidence (F15 Q1 and Q2):
 - **Shipped files already sit near the bound.** With 0.02 they land at a median whole-track dq of −0.016, so there is no hidden margin to spend.
 - **A4's 10 % target is out of reach for dense masters.** At parity they allow about 4 %: excerpt path −4.1 % median, tile replay −4.1 %. The hand run's solo-piano track (−33.6 %) shows where VBR pays.
 Spec sections changed: §18.5 A4.
+
+## D-014 · 2026-11-22 · OPUS (user-approved) · PROVISIONAL numbers, FINAL architecture
+Context: the user asked to add image compression as a pipeline separate from audio, to move the old v0.2 picker/size-filter/standalone plan to v0.3, and to let the user choose audio, images or both (auto-detect), with images processed before audio. They then supplied a local JPEG corpus (`/Users/ycechung/Pictures/MID img/compress img`, ~50 files, 2–7 MB, 12–16 MP) and specified a 1 MB target with no quality loss. A quick measurement (F16) showed a hard 1 MB cap at original dimensions needs q ≈ 29–66 and SSIM ≈ 0.915–0.965, so the initially proposed 0.98 floor could not hold without downscaling. In a yes/no review the user decided every point below.
+Decision:
+1. **Packaging/versions.** Old v0.2 plan (picker, size filter, standalone app) becomes **v0.3** (todo P12, version 0.3.0); new v0.2 is images + media modes (todo P11, version 0.2.0). `spec.md` is v1.3.
+2. **Objective.** For **every** image, write the highest perceptual quality file as close to **1,000,000 bytes** (decimal MB, hard cap) as possible, never above it. **No blanket passthrough for already-small images** (the user explicitly rejected it); passthrough is only the safety fallback when the cap and the quality floor cannot both be met above the minimum side.
+3. **Formats/options.** JPEG for photos without alpha; PNG/WebP with alpha or palette keep their format via lossless Pillow `optimize=True`. Add `--image-format jpeg|png|webp`, `--image-width`, `--image-height`, `--image-min-side`; expose the same run options as audio (`--effort`, `-j`, `-o`, `-r`, `--dry-run`, `--force`, `--overwrite`, `--report`) and an `ImageParams` dataclass analogous to `EncodeParams`.
+4. **Quality.** Hard SSIM floor ≈ 0.98 against the (possibly downscaled) reference, plus PSNR floor. Pillow + numpy only: no external image tool, no subprocess, no new runtime dependency. Preserve alpha and ICC; drop EXIF/XMP/IPTC/thumbnails.
+5. **Downscaling.** Oversized images are shrunk in aspect-ratio-preserving LANCZOS steps until the highest-quality encode fits 1 MB; floor of 1024 px longest side (provisional), shortfall reported. This **supersedes** the user's earlier "never resize" answer and resolves the F16 conflict.
+6. **Modes/order.** `--media audio|images|auto` (CLI default `audio` for compatibility; interactive wrapper asks). `auto` discovers both and runs **all images before any audio** (stages B1 → B2), with image rows first in the report.
+7. **Thresholds.** All image quality numbers are PROVISIONAL until T11.1 measures them (F17–F19) and T11.2 [OPUS] fixes them in D-015. T11.3–T11.6 must not hard-code them.
+Evidence: user chat 2026-11-22 (seven yes/no decisions plus follow-ups); F16 quick spike (`docs/facts.md`); `spec.md` §22.
+Spec sections changed: status line, §1, §1.1, §1.2, §2, §4.1–4.3, §5.1–5.2, §6, §7.1, §13, §15–17, §18.2, §20, §21, new §22; `agents.md` §1, §3, §7; `todo.md` P11/P12; README.
+
+## D-015 · 2026-11-22 · OPUS (user-approved via yes/no review) · FINAL
+Context: §16 and §22 marked the image thresholds PROVISIONAL. T11.1 (`scripts/spike_image.py`, F16–F19) measured six real photos from `/Users/ycechung/Pictures/MID img/compress img` with canonical 8-bit SSIM constants and found: the 0.98 floor is reachable on all six with downscaling (scales 0.3–1.0, longest sides 1,474–4,912 px); Gaussian-window SSIM reads 0.01–0.05 lower than tile SSIM on the same encode; minimum tile SSIM falls to 0.50–0.97 while p10 stays at 0.88–1.00; chosen PSNR goes as low as 35.7 dB; and JPEG `optimize=True` fails on high-entropy synthetic images but works on all real photos.
+Decision:
+1. **Metric:** uniform non-overlapping **8×8/16×16 tile SSIM** on RGB float32 in [0,255] with `C1=(0.01·255)²=6.5025`, `C2=(0.03·255)²=58.5225`, compared against the decoded q95/sub0/`optimize=False` reference at the *same output dimensions*. The Gaussian-window variant stays a spike cross-check only, not a production guard.
+2. **Guards:** mean tile SSIM ≥ **0.98**, **p10 tile SSIM ≥ 0.95** (new setting `image_ssim_p10_floor`), PSNR ≥ **35 dB** (was provisionally 40). The minimum-tile statistic is explicitly **not** a guard. These pass all six measured picks (mean 0.983–1.000, p10 0.961–1.000, PSNR 35.7–48.4 dB).
+3. **`optimize=True` fallback:** catch `OSError: broken data stream` (and the equivalent for other formats), retry once with `optimize=False`, and record `optimize_fallback=True` in the evaluation/report. Real photos keep `optimize=True`.
+4. **Downscale:** keep the 1024 px longest-side floor and the scale sequence `(1.0, 0.9, …, 0.15)` unchanged; the floor was never hit on the corpus and scales 0.3–0.4 are accepted for the densest photos.
+5. **Search grid:** `normal` tries quality 95→45 step 10 (one `optimize` pass, subsampling 4:4:4 before 4:2:0); `fast` step 20 and scales (1.0, 0.8); `max` step 5 plus the 16 px tile size. `image_quality_min = 45`, `image_quality_step = 10`.
+Evidence: F16–F19 in `docs/facts.md`; full tables in `docs/spikes/image_report.md`; user yes/no decisions 2026-11-22.
+Spec sections changed: status line, §6 (`REFERENCE_IMAGE_PARAMS`), §16 (final values, new `image_ssim_p10_floor`, settings_hash), §20 (F16–F19), §22.1, §22.4, §22.8; `todo.md` T11.2; `agents.md` §8.
+
+## D-016 · 2026-11-22 · OPUS (T11.3 smoke test) · FINAL
+Context: F20. Real camera JPEGs in the local corpus are multi-picture objects (Pillow `format="MPO"`, `n_frames=2`). Spec §22.2's blanket "animated images (`n_frames > 1`) are `SKIPPED_ANIMATED_IMAGE`" skipped every one of them on the first end-to-end run, so the tool did nothing on the user's actual photos.
+Decision: normalise MPO to a still JPEG (encode the first frame) and apply the animated skip only to GIF and TIFF with `n_frames > 1`. This is a factual clarification of "animated", not a threshold change; the quality/1 MB rules are untouched.
+Evidence: `probe_image` on DSC08364.JPG → `MPO, RGB, n_frames=2`; after the fix a full run produced a valid 980,114-byte JPEG from a 6,356,992-byte source.
+Spec sections changed: §22.2; `docs/facts.md` F20.
+
+## D-017 · 2026-11-22 · OPUS (user decision) · FINAL
+Context: at release time the user chose "Bump to 0.3.0 and push" when asked what "version 0.3" meant. The written plan (D-014) called image compression v0.2 and the picker/size-filter/standalone phase v0.3.
+Decision: ship this image-compression build as **0.3.0**. `pyproject.toml`, `audioconvert.__version__`, the JSON report's `tool_version` and the image manifest's `tool_version` are set to `0.3.0`. README and the spec status line note that earlier plan documents used different labels; todo P12 (picker/size filter/standalone apps) remains unbuilt and is now simply "planned". Historical entries D-014–D-016 are not rewritten.
+Evidence: user choice 2026-11-22; F21 full-corpus gate (image half).
+Spec sections changed: status line; README status/roadmap; `todo.md` T11.7; version strings in `pyproject.toml`, `__init__.py`, `report.py`, `manifest.py`.

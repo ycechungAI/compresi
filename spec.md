@@ -1,8 +1,9 @@
 # audioconvert — Specification
 
-> **Status:** Draft v1.2 · 2026-10-19 (Phase 0 gate T0.7: facts F1–F14 reconciled, decisions D-001–D-009; search review: fact F15, decisions D-010–D-013)
+> **Status:** Draft v1.3 · 2026-11-22 (Phase 0 gate T0.7: facts F1–F14 reconciled, decisions D-001–D-009; search review: fact F15, decisions D-010–D-013; image pipeline and media modes: D-014; image thresholds: facts F16–F19 reconciled by D-015)
 > **This file is the source of truth.** Implementation agents follow it to the letter. Any change to behaviour, defaults, thresholds or public interfaces needs an **[OPUS]** review and an entry in `docs/decisions.md` (see `agents.md`).
 > Companion files: `agents.md` (how agents work on this repo, which model does what), `todo.md` (phased task list).
+> **Roadmap:** image compression + audio/image/auto selection (§22, todo P11) is shipped as **v0.3.0** (D-017); earlier plan documents call it v0.2. The picker/size-filter/standalone-app phase (todo P12) was labelled v0.3 in those documents and is not built. The audio-only pipeline described in §1–§21 is not present in this checkout.
 
 ---
 
@@ -12,6 +13,10 @@ A command-line tool that takes **one audio file or a folder** (optionally recurs
 
 Non-music audio (podcasts, audiobooks, lectures, voice memos, phone recordings, sound effects, field recordings, silence) is **never converted**. When in doubt, the tool does not convert.
 
+From v0.2 the tool runs **two independent media pipelines** over one input: **audio** (§1–§21) and **images** (§22). A run is one of `--media audio`, `--media images` or `--media auto`. The two pipelines never touch each other's outputs; they share only discovery, the runner, the manifest, the report and the atomic-write rules. In `auto` mode **every image is processed first, then every audio file** (§22.2).
+
+The image objective is deliberately different from the audio one: bring **every** image **as close to 1 MB as possible, never above it, without losing picture quality** (§22.1). For every image — including one already below 1 MB — the tool searches for the **highest-quality encode that fits the 1 MB budget** and passes the perceptual floor (user decision 2026-11-22; there is *no* automatic passthrough for small images). Copying the source unchanged is only the safety fallback when no encode can meet both the cap and the quality floor; in that case the shortfall is reported.
+
 ### 1.1 Normative definitions
 
 | Term | Definition |
@@ -20,7 +25,10 @@ Non-music audio (podcasts, audiobooks, lectures, voice memos, phone recordings, 
 | **128 kbps quality** | A candidate MP3 meets the bar when, on the evaluated excerpts, its perceptual score is no worse than the reference encode's score by more than the tolerances in §8.5, **and** it passes every guard metric in §8.6. |
 | **Fully compatible MP3** | MPEG-1 Audio Layer III; 44.1 kHz; mono or joint stereo; standard bitrate indices only (no free-format); no CRC; a Xing/Info + LAME header frame (duration, seeking, gapless); ID3v2.3 tags only (no ID3v2.4, no APEv2, no ID3v1); cover art as baseline JPEG. Must decode with zero errors in two independent decoders (FFmpeg and mpg123). Full checklist in §11. |
 | **Music file** | A decodable audio file whose verdict from the music gate (§7) is `MUSIC`. |
-| **Smallest** | Minimum total bytes on disk (audio frames + Xing frame + tags + art), subject to the two constraints above. |
+| **Image compression** | The v0.2 pipeline (§22) that re-encodes **every** image to the highest perceptual quality achievable within a hard 1,000,000-byte budget, downscaling only as much as necessary. It is separate from the audio optimiser. |
+| **Image budget** | 1,000,000 bytes (decimal MB), user-specified 2026-11-22 and configurable as `image_target_bytes`; an output image must never exceed it. |
+| **Media mode** | `audio`, `images` or `auto` (§4.2, §22.2). `auto` discovers both kinds, processes images before audio, and reports both. |
+| **Smallest** | For audio: minimum total bytes on disk (audio frames + Xing frame + tags + art), subject to the two constraints above. For images the objective is **best quality under the budget**, not minimum bytes (§22.1). |
 
 ### 1.2 What "use current research and AI" means here
 
@@ -30,22 +38,29 @@ Three AI/ML components, each with a fallback:
 2. **Closed-loop perceptual optimisation.** This is the "per-title encoding" idea from video streaming, applied to audio. Encode candidates, score each one with **ViSQOL v3** (Google's full-reference perceptual model, which maps similarity to MOS through a trained SVR), then keep the cheapest candidate that matches the 128 kbps reference (§8).
 3. **Learned shortcut.** A gradient-boosted quantile regressor learns to predict the best LAME `-V` level from acoustic features plus CED tag probabilities. It trains on the user's own past runs and makes the search faster (§14).
 
+Images deliberately use **no learned model**: §22 scores candidates with classical full-reference SSIM/PSNR computed in numpy. The image pipeline adds no new runtime dependency (agents.md invariant 11).
+
 ---
 
 ## 2. Scope
 
-### 2.1 In scope (v1)
+### 2.1 In scope (v1; v0.2 adds the image items)
 - macOS (Apple Silicon) first; Linux should work; Windows best-effort only.
 - Input: one file, or a folder with optional recursion.
 - Output: MP3 files in a mirrored folder tree; a JSON report; a resumable manifest.
 - Subcommands: `convert`, `classify`, `doctor`, `train-predictor`, `bench` (dev).
+- **v0.2:** image files in the same input tree, compressed by a separate Python-only pipeline (§22); `--media audio|images|auto` with images processed before audio; `--image-format`, `--image-width`, `--image-height`.
+- **v0.2:** image and audio results share one report and manifest, but no code path is shared between the two encoders.
 
 ### 2.2 Non-goals (do not build)
 - Deleting, moving or modifying source files. **Ever.** There is no `--in-place` in v1.
 - Changing audio content: no denoising, loudness normalisation, EQ, silence trimming or "enhancement".
-- Any output format other than MP3. No video output.
+- Any output format other than MP3 (audio). No video output. Images write JPEG/PNG/WebP only (§22.3).
 - GUI, web service, daemon or watch mode.
 - Network access at runtime, except the one-time download of the pinned model (weights, remote code and its label CSV, §7.5).
+- Applying the music gate or ViSQOL to images, or the image pipeline to audio (§22).
+- New runtime dependencies for image work: Pillow and numpy are already in §19 (agents.md invariant 11).
+- Cropping, rotating, sharpening or colour grading images. Downscaling is allowed only by §22.4.
 
 ---
 
@@ -92,12 +107,18 @@ audioconvert train-predictor OUT_DIR...     # trains §14 model from one or more
 audioconvert bench CORPUS_DIR [--csv PATH]  # dev: benchmark harness (§18.4)
 ```
 
+`convert` serves both media pipelines: `--media` selects audio, images or both (§4.2, §22.2). `classify` remains audio-only; `doctor` also checks the Python image libraries.
+
 ### 4.2 `convert` options
 
 | Option | Default | Meaning |
 |---|---|---|
 | `INPUT` | required | A file or a folder. |
-| `-o, --output PATH` | file input: the file's own folder; folder input: sibling folder `<INPUT>_mp3` | Where outputs go. For a file input, `PATH` may be a folder or a path ending in `.mp3`. |
+| `--media audio\|images\|auto` | `audio` | Which pipeline(s) run. `auto` discovers both, runs **all images first, then audio**, and reports both (§22.2). The interactive wrapper asks this question. |
+| `-o, --output PATH` | file input: the file's own folder; folder input: sibling folder `<INPUT>_mp3` | Where outputs go. For a file input, `PATH` may be a folder or a path ending in `.mp3`. Shared by both pipelines. |
+| `--image-format jpeg\|png\|webp` | `jpeg` | Output format for image re-encodes (§22.3, §22.4). PNG/WebP are kept when alpha/palette requires them, regardless of this flag. |
+| `--image-width PX`, `--image-height PX` | auto | Explicit output dimensions (§22.4). Give one to preserve aspect ratio, or both for an exact size. Auto-downscaling overrides only when the 1 MB budget requires it; dimensions never fall below `--image-min-side`. |
+| `--image-min-side PX` | `1024` | Longest-side floor when downscaling (§22.4, F19, D-015). If 1 MB cannot be met above it, the source is kept and a shortfall is reported. |
 | `-r, --recursive` | off | Descend into subfolders (folder input only). |
 | `--effort fast\|normal\|max` | `normal` | Search effort (§8.8). |
 | `-j, --jobs N` | `max(1, os.cpu_count() - 1)` | Parallel encode workers. |
@@ -124,8 +145,9 @@ audioconvert bench CORPUS_DIR [--csv PATH]  # dev: benchmark harness (§18.4)
 ### 4.3 Output naming
 - Folder input: `OUT / rel_path.with_suffix(".mp3")`. The suffix is always lowercase `.mp3`.
 - File input with no `-o`: `<dir>/<stem>.mp3`. If that equals the input path (an MP3 source), use `<dir>/<stem>.min.mp3`.
+- **Images (v0.2):** same mirrored-tree rule. A JPEG/WebP re-encode uses the lowercase suffix of `--image-format`; the lossless fallback keeps the source suffix. If that equals the source path, append `.min.<ext>` (matching the MP3 rule).
 - If `OUT` lies inside `INPUT`, discovery excludes the `OUT` subtree (§7.1).
-- **Target collisions:** two sources mapping to one target (`song.flac` and `song.wav`). Keep the higher-priority source (lossless > lossy; then larger file) and mark the others `SKIPPED_DUPLICATE_TARGET`.
+- **Target collisions:** two sources mapping to one target (`song.flac` and `song.wav`). Keep the higher-priority source (lossless > lossy; then larger file) and mark the others `SKIPPED_DUPLICATE_TARGET`. The rule spans both media (an image conversion of `photo.png` and a source `photo.jpg` can collide).
 - An existing target that isn't recorded in the manifest is an error for that file (`ERROR target_exists`) unless `--overwrite` is set.
 
 ### 4.4 Exit codes
@@ -160,6 +182,8 @@ INPUT ─► discover ─► probe ─► pre-gate ─► classify (CED, batched
 ```
 
 v1 runs in two stages: (A) discover + probe + classify everything, then (B) encode in a process pool. Stage B begins after stage A finishes. Streaming overlap is a stretch goal.
+
+From v0.2, stage A also routes each discovered file into an **image queue** or an **audio queue** (extension allowlist, verified with Pillow or ffprobe) and stage B is split: **B1 = images, B2 = audio**. B2 is not submitted until B1 has finished; the report lists image results first. `--media images` skips B2, `--media audio` skips B1. Both passes use the same `spawn` pool convention, tmp folder and single manifest writer; image workers never import torch or visqol. The image worker runs `image.pipeline.process_image`, which encodes, scores, validates and atomically renames (§22).
 
 ### 5.2 Repository layout
 
@@ -206,6 +230,13 @@ audioconvert/
 │   │   ├── tags.py           # read source tags, write ID3v2.3
 │   │   ├── art.py            # extract + shrink cover art
 │   │   └── repack.py         # optional mp3packer integration
+│   ├── image/                # v0.2: Python-only image pipeline (§22)
+│   │   ├── __init__.py
+│   │   ├── probe.py          # Pillow probe (format, mode, size, ICC, frames)
+│   │   ├── quality.py        # numpy SSIM/PSNR + guards
+│   │   ├── optimizer.py      # quality/dimension search against the 1 MB budget
+│   │   ├── validate.py       # §22.6 checks
+│   │   └── pipeline.py       # process_image(): one image end-to-end (worker)
 │   ├── validate/
 │   │   ├── frames.py         # pure-Python MP3 frame scanner
 │   │   └── decoders.py       # ffmpeg/mpg123 strict decode, PCM sanity
@@ -215,11 +246,12 @@ audioconvert/
 │   └── report.py             # JSON report + Rich tables
 ├── scripts/
 │   ├── spike_*.py            # Phase 0 fact-finding scripts
+│   ├── spike_image.py        # v0.2: F16–F19 image spikes
 │   ├── calibrate_classifier.py
 │   └── fetch_fixtures.py
 └── tests/
     ├── conftest.py           # fixtures + synthetic signal generators + markers
-    ├── unit/   tools/   ml/   e2e/
+    ├── unit/   tools/   ml/   image/   e2e/
     └── fixtures/             # small committed synthetic files only; real clips are gitignored
 ```
 
@@ -253,6 +285,14 @@ class Status(StrEnum):
     SKIPPED_DUPLICATE_TARGET = "skipped_duplicate_target"
     PLANNED = "planned"  # --dry-run only
     ERROR = "error"
+    # v0.2 image pipeline (§22)
+    IMAGE_COMPRESSED = (
+        "image_compressed"  # re-encoded to the highest quality within the 1 MB budget
+    )
+    IMAGE_OPTIMIZED = "image_optimized"  # lossless Pillow re-write kept (alpha/palette path)
+    IMAGE_PASSTHROUGH = "image_passthrough"  # source copied: quality floor or cap could not be met
+    SKIPPED_NOT_IMAGE = "skipped_not_image"
+    SKIPPED_ANIMATED_IMAGE = "skipped_animated_image"
 
 
 @dataclass(frozen=True, slots=True)
@@ -394,6 +434,90 @@ class FileResult:
     validation: ValidationReport | None
     error: str | None  # one line, no traceback
     elapsed_s: float
+
+
+# ---- v0.2 image pipeline (§22) ----
+class MediaKind(StrEnum):
+    AUDIO = "audio"
+    IMAGE = "image"
+
+
+@dataclass(frozen=True, slots=True)
+class ImageProbeInfo:
+    format: str  # Pillow format, e.g. "JPEG", "PNG", "WEBP"
+    mode: str  # Pillow mode, e.g. "RGB", "RGBA", "P"
+    width: int
+    height: int
+    n_frames: int
+    has_alpha: bool
+    has_icc: bool
+    has_exif: bool
+
+
+@dataclass(frozen=True, slots=True)
+class ImageParams:
+    format: Literal["jpeg", "png", "webp"]  # output format (§22.3)
+    width: int | None  # output width in px; None = source width (before any auto-downscale)
+    height: int | None  # output height in px; None = source height
+    quality: int  # Pillow quality for jpeg/webp; ignored for png
+    subsampling: Literal[0, 1, 2]  # Pillow: 0=4:4:4, 1=4:2:2, 2=4:2:0
+    optimize: bool  # Pillow optimize=True
+    keep_alpha: bool  # True if the source has alpha (forces a format that can store it)
+    scale: float = 1.0  # auto-downscale factor applied to width/height; 1.0 = none
+
+
+REFERENCE_IMAGE_PARAMS = ImageParams(
+    format="jpeg",
+    width=None,
+    height=None,
+    quality=95,
+    subsampling=0,
+    optimize=False,
+    keep_alpha=False,
+)  # reference params fixed by D-015 from F16–F19 (§22.1)
+
+
+@dataclass(frozen=True, slots=True)
+class ImageCandidateEval:
+    params: ImageParams
+    bytes: int  # encoded file size in bytes
+    ssim: float  # mean tile SSIM vs the (possibly downscaled) reference
+    ssim_min: float  # worst tile
+    psnr_db: float
+    passed: bool
+    fail_reasons: tuple[str, ...]  # e.g. ("budget", "ssim_floor", "min_side")
+
+
+@dataclass(frozen=True, slots=True)
+class ImageOptimizeResult:
+    chosen: ImageParams | None  # None = passthrough
+    reference: ImageCandidateEval
+    evaluations: tuple[ImageCandidateEval, ...]
+    fallback: Literal["none", "quality_floor", "budget_unmet", "min_side", "validation_retry"]
+    target_bytes: int  # 1_000_000 by default (§22.1)
+
+
+@dataclass(frozen=True, slots=True)
+class ImageValidationReport:
+    ok: bool
+    problems: tuple[str, ...]
+    format: str
+    width: int
+    height: int
+    mode: str
+
+
+@dataclass(frozen=True, slots=True)
+class ImageFileResult:
+    source: SourceFile
+    status: Status
+    image_probe: ImageProbeInfo | None
+    optimize: ImageOptimizeResult | None
+    validation: ImageValidationReport | None
+    out_path: Path | None
+    out_bytes: int | None
+    error: str | None
+    elapsed_s: float
 ```
 
 ---
@@ -401,15 +525,16 @@ class FileResult:
 ## 7. Discovery, probing and the music gate
 
 ### 7.1 Discovery (`discovery.py`)
-- `discover(input_path, *, recursive, follow_symlinks, probe_all, exclude) -> Iterator[SourceFile]`.
-- File input: yield that one file, whatever its extension (the user named it explicitly).
+- `discover(input_path, *, recursive, follow_symlinks, probe_all, exclude, media="audio") -> Iterator[SourceFile]`; the `media` parameter is new in v0.2 (`audio|images|auto`) and selects which allowlists are used.
+- File input: yield that one file, whatever its extension (the user named it explicitly). In v0.2 an explicitly named file is routed by its extension when it is on an allowlist, otherwise by whichever decoder opens it (Pillow first for `images`, ffprobe first for `audio`).
 - Folder input: `os.scandir` walk, sorted by name for deterministic order; descend only if `recursive`.
 - Always skip: names starting with `.` (covers `.DS_Store` and macOS `._*` AppleDouble files), any directory named `.audioconvert`, every path under an `exclude` root (the output folder), sockets, FIFOs, devices, and zero-byte files.
 - Symlinks: skipped unless `follow_symlinks`. When following, track `(st_dev, st_ino)` of visited directories to break loops.
 - Extension filter (case-insensitive), unless `probe_all`:
   - `AUDIO_EXTS = {mp3, flac, wav, wave, aif, aiff, aifc, m4a, m4b, mp4, aac, alac, caf, ogg, oga, opus, wma, wv, ape, tta, mka, dsf, dff, mpc, ac3, amr, au, snd, w64, rf64}`
   - `VIDEO_EXTS = {mkv, mov, webm, avi, m4v, wmv, flv, ts, mts}`. Not yielded unless `--include-video` (`mp4` is in `AUDIO_EXTS`, and probing decides whether it's video).
-  - Anything else is ignored silently. It is counted in the report as `ignored_by_extension` but gets no per-file record.
+  - `IMAGE_EXTS = {jpg, jpeg, png, webp, tif, tiff, bmp, gif}` (v0.2, §22.2). HEIC/AVIF are ignored: no new dependency (invariant 11).
+- Anything else is ignored silently. It is counted in the report as `ignored_by_extension` but gets no per-file record. In `--media images`, audio/video files are counted as ignored; in `--media audio`, image files are.
 
 ### 7.2 Probe (`probe.py`)
 - Command: `ffprobe -v error -print_format json -show_format -show_streams <path>`; timeout 30 s.
@@ -845,7 +970,8 @@ CREATE TABLE IF NOT EXISTS files (
   - classification: one model instance; windows from all files are queued and scored in batches of 16 (window decoding runs in a thread pool of 4).
 - **Stage B:** `ProcessPoolExecutor(max_workers=jobs, mp_context=spawn)`, one file per task (`pipeline.process_file`). The worker initialiser sets `OMP_NUM_THREADS=1`, `NUMBA_NUM_THREADS=1` and `OPENBLAS_NUM_THREADS=1`, and imports nothing from torch.
 - Results stream back with `as_completed`. The main process upserts the manifest and updates a Rich progress bar.
-- **Subprocess timeouts:** probe 30 s; window decode 30 s; excerpt encode/decode 60 s; full decode/encode `max(120, 3 × duration_s)` s.
+- **v0.2 image pass:** stage A also probes images with Pillow (in the same thread pool) and fills a second queue. Stage **B1** (image workers, `image.pipeline.process_image`) drains completely before stage **B2** (audio) is submitted. Image work is pure Python (Pillow + numpy), spawns no subprocess and imports neither torch nor visqol. Effort profiles (§8.8) control the image search grid: `fast` = one quality/scale pass, `normal` = full grid, `max` = full grid plus a second SSIM window. `-j` sizes both passes. Image timeout: 60 s per image (`max(60, 4 × megapixels)` for very large sources).
+- **Subprocess timeouts:** probe 30 s; window decode 30 s; excerpt encode/decode 60 s; full decode/encode `max(120, 3 × duration_s)` s. Images spawn no subprocess.
 - **Ctrl-C:** stop submitting; cancel pending futures; give running workers 10 s, then terminate the pool; delete `tmp/`; write a partial report; exit 130.
 - **Memory:** workers hold only excerpt arrays (≤ 6 × 14 s × 2 ch × 44.1 kHz float32 ≈ 30 MB). The analysis pass streams.
 - **Targets** (normal effort, Apple Silicon, 4-minute track; measured in Phase 7, escalate if missed by > 2×): classification ≤ 2 s per file; optimise + encode + validate ≤ 60 s per file per worker. Phase 0 check (F6, F7, F10; D-008): ViSQOL alone is ≈ 48 s at normal effort with one thread per worker (worst case, including the ABR candidate, D-011), and a CED batch of 16 windows takes 0.11 s on MPS, so both targets are plausible. The first ViSQOL call in a fresh worker process costs about 2 s extra (numba loads its cached kernels).
@@ -872,23 +998,32 @@ CREATE TABLE IF NOT EXISTS files (
 - a final table of counts by `Status`;
 - totals: input bytes (music files), output bytes, **savings vs the CBR 128 estimate** and **vs source**;
 - the 10 largest savings;
-- every `ERROR` with its one-line message.
+- every `ERROR` with its one-line message;
+- **v0.2:** the image pass is printed before the audio pass; totals split into audio and image bytes, and images report how many landed near the 1 MB cap versus hit the quality floor or minimum-size shortfall.
 
 **JSON report** (`report-<ts>.json`):
 ```json
 {
   "tool_version": "...", "lame_version": "4.0", "started_at": "...", "finished_at": "...",
-  "input": "...", "output": "...", "settings": { ... },
+  "input": "...", "output": "...", "settings": { ... }, "media": "audio",
   "totals": { "found": 0, "ignored_by_extension": 0, "by_status": {"converted": 0, ...},
+              "by_media": {"audio": {}, "image": {}},
               "music_bytes_in": 0, "bytes_out": 0, "cbr128_bytes_est": 0,
-              "savings_vs_cbr128_pct": 0.0, "median_chosen_v": 0.0, "mean_dq": 0.0 },
-  "files": [ { "source": "...", "status": "...", "decision": "...", "music_ratio": 0.0,
+              "savings_vs_cbr128_pct": 0.0, "median_chosen_v": 0.0, "mean_dq": 0.0,
+              "image_bytes_in": 0, "image_bytes_out": 0, "image_at_cap": 0,
+              "image_shortfalls": 0 },
+  "files": [ { "media": "audio", "source": "...", "status": "...", "decision": "...", "music_ratio": 0.0,
                "reasons": [], "out": "...", "out_bytes": 0, "cbr128_bytes_est": 0,
                "params": {...}, "q_ref_mean": 0.0, "q_out_mean": 0.0, "evals": 0,
-               "fallback": "none", "validation_problems": [], "error": null, "elapsed_s": 0.0 } ]
+               "fallback": "none", "validation_problems": [], "error": null, "elapsed_s": 0.0 },
+             { "media": "image", "source": "...", "status": "...", "out": "...", "out_bytes": 0,
+               "params": {"format": "jpeg", "width": 0, "height": 0, "quality": 0,
+                          "subsampling": 2, "scale": 1.0},
+               "ssim": 0.0, "ssim_min": 0.0, "psnr_db": 0.0, "fallback": "none",
+               "validation_problems": [], "error": null, "elapsed_s": 0.0 } ]
 }
 ```
-`classify --json` writes the same `files[]` shape, with only gate fields filled in.
+`classify --json` writes the same `files[]` shape, with only gate fields filled in. Image rows always precede audio rows in `files[]`, matching execution order (§5.1).
 
 ---
 
@@ -934,13 +1069,25 @@ class Settings:
     art_max_bytes: int = 48_000
     tags: Literal["essential", "all", "none"] = "essential"
     use_repack: bool = True  # only if mp3packer exists
+    # v0.2 image pipeline (§22; values fixed by F16–F19 and D-015)
+    media: Literal["audio", "images", "auto"] = "audio"
+    image_target_bytes: int = 1_000_000  # user-specified 2026-11-22; hard cap
+    image_format: Literal["jpeg", "png", "webp"] = "jpeg"
+    image_width: int | None = None  # explicit output width; None = auto
+    image_height: int | None = None  # explicit output height; None = auto
+    image_min_side: int = 1024  # longest-side floor for auto-downscaling
+    image_quality_min: int = 45  # lowest Pillow quality tried (D-015)
+    image_quality_step: int = 10  # grid step in normal effort (fast 20, max 5)
+    image_ssim_floor: float = 0.98  # mean 8x8 tile SSIM vs the downscaled reference
+    image_ssim_p10_floor: float = 0.95  # 10th-percentile tile SSIM (D-015)
+    image_psnr_min_db: float = 35.0  # guard (D-015; was provisionally 40)
     # run
     jobs: int = max(1, (os.cpu_count() or 2) - 1)
     force: bool = False
     overwrite: bool = False
     dry_run: bool = False
 ```
-`settings_hash` covers: `effort, eps_mean, eps_min, hf_lsd_tol_db, stereo_tol_db, lowpass_hz, compat, art, art_max_px, art_max_bytes, tags, mp3_reencode_above_kbps, dual_mono_side_db`, plus the gate thresholds.
+`settings_hash` covers: `effort, eps_mean, eps_min, hf_lsd_tol_db, stereo_tol_db, lowpass_hz, compat, art, art_max_px, art_max_bytes, tags, mp3_reencode_above_kbps, dual_mono_side_db`, plus the gate thresholds and (from v0.2) `media, image_target_bytes, image_format, image_width, image_height, image_min_side, image_quality_min, image_quality_step, image_ssim_floor, image_ssim_p10_floor, image_psnr_min_db`. A changed image setting must invalidate image manifest rows just as an audio setting invalidates audio rows (§12, §22.5).
 
 ---
 
@@ -961,8 +1108,12 @@ class Settings:
 | Validation fails twice | No output, temp deleted | `ERROR` |
 | Disk full / permission error on OUT | `ERROR` for the file; if 3 in a row, abort the run (exit 1) | `ERROR` |
 | Unexpected exception in a worker | Caught in `process_file`; message logged, traceback at DEBUG | `ERROR` |
+| Image cannot be opened/decoded by Pillow (v0.2) | Skip the file with a one-line reason | `SKIPPED_NOT_IMAGE` |
+| Animated image (v0.2) | Skip: only the first frame would be converted | `SKIPPED_ANIMATED_IMAGE` |
+| No encode fits the 1 MB cap at the quality floor above `image_min_side` (v0.2) | Keep the source, report the shortfall (`fallback = "min_side"` or `"quality_floor"`) | `IMAGE_PASSTHROUGH` |
+| Image validation fails (v0.2) | Re-encode once at a safer quality; if it still fails, write nothing and delete temp | `ERROR` |
 
-Exceptions (`errors.py`): `AudioconvertError` ← `MissingToolError`, `ToolError(args, returncode, stderr_tail)`, `ProbeError`, `AlignmentError`, `ValidationError`, `ClassifierError`.
+Exceptions (`errors.py`): `AudioconvertError` ← `MissingToolError`, `ToolError(args, returncode, stderr_tail)`, `ProbeError`, `AlignmentError`, `ValidationError`, `ClassifierError`. Image failures that are per-file skips use the `Status` values above; a genuinely unexpected image error follows the same worker rule as audio.
 
 ---
 
@@ -998,6 +1149,10 @@ The fast loop is `pytest -m "not ml and not slow"`.
 - **Tools:** canonical chain output length; dual-mono detection on generated WAVs; `encode_pcm` → `decode_mp3_bytes` → `align` round trip (lag 1105, output length equals input); reference lowpass parse (16538 stereo, 20094 mono) and a `-V 5 --lowpass 16.538` candidate printing the same band; `cbr128_bytes_est` ≥ the real reference file size and within 1 byte of it on a few lengths; full `validate` on a real LAME output, VBR, CBR and ABR (ABR carries a `Xing` frame, F15).
 - **ML:** CED loads at the pinned revision; the loaded `id2label` equals `AUDIOSET_LABELS`; outputs lie in [0, 1]; label anchors exist in `AUDIOSET_LABELS`; macOS `say -v Daniel -o speech.aiff` speech → speech > 0.5, music < 0.3 and NOT_MUSIC (the default voice scores `Speech` 0.47, F7, D-007); real fixture clips (gitignored, from `scripts/fetch_fixtures.py`) → expected verdicts. Skip if absent.
 - **E2E:** a temp tree with music, speech, a `.txt`, a `.jpg`, a corrupt `.flac`, a 5 s clip, a nested folder, a duplicate target and an OUT folder inside INPUT. Assert statuses, that outputs exist and validate, that **source files are byte-identical before and after** (SHA-256), and that a second run gives only `SKIPPED_UP_TO_DATE`.
+- **Image unit (v0.2):** `ImageParams` round trip; the optimizer with an injected fake scorer (highest quality under budget wins; SSIM floor and min-side shortfall → passthrough; never writes above `image_target_bytes`; explicit width/height and aspect-ratio preservation; deterministic); media routing and image-before-audio ordering; manifest/report rows.
+- **Image tools (v0.2):** Pillow encode → decode round trip; SSIM of identical images = 1 and of a degraded image < 1; PSNR sanity; validation rejects a truncated JPEG and a wrong-format file; downscaling preserves aspect ratio; ICC/alpha survive the chosen path.
+- **Image E2E (v0.2):** a temp tree with a large JPEG, a PNG with alpha, a tiny icon, an animated GIF, an audio file and a `.txt`; with `--media auto`, image rows precede audio rows, sources keep their SHA-256, every output is ≤ 1,000,000 bytes unless the shortfall rule applies, and a second run is all `SKIPPED_UP_TO_DATE`.
+- **Image corpus (v0.2, local, never committed):** `/Users/ycechung/Pictures/MID img/compress img` (~50 JPEGs, 2–7 MB, 12–16 MP, plus 2 `.mp4` files that must be ignored). T11.1 uses it to calibrate F16–F19 and T11.7 checks a full pass over it. Do not copy these files into the repo.
 
 ### 18.3 Classifier calibration corpus (local, never committed)
 `corpus/classify/{music,not_music,edge}/…` with `labels.csv` (path, label, note). At least 300 files. Sources:
@@ -1080,8 +1235,13 @@ Measured in Phase 0 (T0.3–T0.6) and reconciled by the T0.7 gate on 2026-10-19 
 | F13 | Xing frame and byte counts vs scanned frames | Frames field = scanned − 1; bytes field = file size without ID3; tag frame 417 bytes. Exact CBR 128 size formula (D-005). | V3, §8.9 |
 | F14 | Installed LAME version and the 3.101-line CBR/ABR regression | LAME 4.0; regression signature at `-q 0`/`-q 2` for CBR and ABR, VBR unaffected; `-q 4` ≥ default `-q 3` on all signals (D-001). | R2, §1.1, §6, §17, §19 |
 | F15 | Why VBR rarely beats CBR 128 at ViSQOL parity (real music) | An encoder property. VBR at the reference's size scores 0.023 lower. The v1.1 excerpts miss quiet passages, where high V fails. G2 at 1.0 dB rejects LAME's own `-b 128`. ABR 128 is −4.5 % at whole-track dq −0.016 (D-010–D-013). | R5, §6, §8.3–§8.9, §11, §14, §16, A4 |
+| F16 | Image 1 MB feasibility on the local photo corpus | **Measured (T11.1, canonical SSIM constants):** 2/6 photos fit ≤1,000,000 B at original size (q75); the other 4 reach the 0.98 mean tile floor at scales 0.3–0.8. Downscaling works; no image failed above the 1024 px floor. | §22.1, §22.4, §16 |
+| F17 | Image quality/bytes curve with a proper SSIM metric | **Measured (T11.1):** q95→45 step 10, SSIM8 0.985–0.999, p10 0.965–0.997, PSNR 36–48 dB; Gaussian-window SSIM reads 0.01–0.05 lower, so tile SSIM was chosen as the production metric (D-015). | §22.1, §22.4, §16 |
+| F18 | Pillow preserve/drop behaviour for alpha, palette and ICC | **Measured (T11.1):** PNG/WEBP keep RGBA alpha; JPEG rejects RGBA/P; ICC survives JPEG/WEBP, not PNG. JPEG `optimize=True` raises `OSError: broken data stream` on high-entropy images → fallback to `optimize=False` (D-015). | §22.3, §22.4, §22.6 |
+| F19 | Downscale step and minimum-side behaviour | **Measured (T11.1):** first passing scales 1.0/0.8/0.4/0.3; aspect-ratio delta ≤0.0012; smallest output 1,474×979, longest side ≥1024. The 1024 px floor was never hit. | §22.4, §16 |
+| F20 | Camera MPO photos vs the animated rule | Pillow reports `MPO`, `n_frames=2` for real camera JPEGs; treat them as still JPEGs, skip only GIF/TIFF animations (D-016). | §22.2, §22.3 |
 
-A fact that later contradicts this spec goes to `docs/facts.md` first; the **[OPUS]** owner of the affected phase updates the spec and logs a decision.
+A fact that later contradicts this spec goes to `docs/facts.md` first; the **[OPUS]** owner of the affected phase updates the spec and logs a decision. F16 (with non-canonical constants) originally suggested the 0.98 floor was unreachable; the full T11.1 spike disproved that with correct constants and produced D-015's final values.
 
 ---
 
@@ -1104,3 +1264,109 @@ A fact that later contradicts this spec goes to `docs/facts.md` first; the **[OP
 - MUSAN corpus (OpenSLR 17): https://www.openslr.org/17/
 - EBU SQAM: https://tech.ebu.ch/publications/sqamcd
 - mutagen: https://mutagen.readthedocs.io/
+- Pillow documentation (image I/O, `optimize`, `subsampling`, ICC): https://pillow.readthedocs.io/
+- Wang, Bovik & Sheikh, "Image quality assessment: from error visibility to structural similarity" (SSIM, 2004): https://www.cns.nyu.edu/~lcv/ssim/
+- JPEG (ISO/IEC 10918-1) overview and libjpeg-turbo: https://github.com/libjpeg-turbo/libjpeg-turbo
+
+---
+
+## 22. Image compression (v0.2)
+
+This section is the source of truth for the image pipeline. It is **additive**: §1–§21 still describe the audio pipeline unchanged. The image pipeline lives in `image/` (§5.2), is selected by `--media` (§4.2), and is **separate** from the audio optimiser: no ViSQOL, no CED, no LAME, no MP3, and **no external image tools**. The thresholds below were measured in T11.1 (F16–F19) and fixed by the T11.2 [OPUS] gate (D-015); they are final for v0.2.
+
+### 22.1 Goal, definitions, invariants
+
+- **Objective (user, 2026-11-22):** for **every** image, write the **highest perceptual quality** file whose size is **as close to 1,000,000 bytes as possible, and never above it**, without visible quality loss. There is **no automatic passthrough for small images**: even a 200 KB source is re-encoded toward the cap (D-014).
+- **Image budget:** `image_target_bytes = 1_000_000` — decimal MB, user-specified 2026-11-22, a hard cap. An output above it is never written.
+- **Image reference:** the source at the chosen output dimensions (after any downscale) encoded with Pillow as baseline JPEG `quality=95`, `subsampling=0`, `optimize=False` and decoded. SSIM/PSNR are measured against this reference, not the original pixels — otherwise downscaling would always look like a failure. `REFERENCE_IMAGE_PARAMS` (§6) holds it (D-015).
+- **Perceptual floor ("without losing picture quality" made testable):** against that reference, candidate **mean tile SSIM ≥ 0.98**, **10th-percentile tile SSIM ≥ 0.95** and **PSNR ≥ 35 dB** (D-015). The SSIM is the uniform non-overlapping 8×8 tile statistic on RGB float32 pixels in [0,255] with `C1=(0.01·255)²=6.5025`, `C2=(0.03·255)²=58.5225`; `max` effort also checks 16 px tiles. The **minimum** tile score is reported but is *not* a guard (it reaches 0.50 on detailed photos; F17). The Gaussian-window variant is a spike cross-check only, not a production guard. Concretely the floor is met by downscaling rather than by crushing JPEG quality (F16, user decision 2026-11-22).
+- **Fully standard image (v0.2):** JPEG output is baseline (no progressive, arithmetic or lossless mode), RGB (never CMYK), subsampling ≤ 4:2:0, aspect ratio preserved; PNG/WebP are used only where alpha/palette requires them. The output opens and `load()`s cleanly in Pillow (§22.6). No second decoder is required.
+- **Invariants:** sources never modified/moved/deleted (agents.md 1); temp files only under `OUT/.audioconvert/tmp/` (2); write-to-tmp → validate → `os.replace` (3); never write a failed image (4). New **invariant 13**: an output image never exceeds the 1 MB budget. If the cap **and** the quality floor cannot both be met above `image_min_side`, write nothing and keep the source (`IMAGE_PASSTHROUGH`, `fallback = "min_side"` or `"quality_floor"`) with a reported shortfall.
+
+### 22.2 Media modes and ordering
+
+- `--media audio|images|auto` (§4.2) defaults to `audio` so existing scripts keep working. The interactive `run.sh` prompt **asks** every time: *audio*, *images*, or *both (auto-detect)*; the answer is passed as the flag. The v0.3 native picker (todo P12) asks the same question.
+- `audio`: discovery uses `AUDIO_EXTS` only; stage B1 (images) is skipped.
+- `images`: discovery uses `IMAGE_EXTS` only; stage B2 (audio) is skipped.
+- `auto`: discovery walks both allowlists and verifies each file with the matching decoder (ffprobe, or Pillow for images). **B1 runs to completion before B2 is submitted**; the report lists image rows first (§5.1, §13). `--probe-all` applies to both decoders.
+- `IMAGE_EXTS = {jpg, jpeg, png, webp, tif, tiff, bmp, gif}`. HEIC/AVIF are ignored in v0.2: no new dependency (invariant 11). **GIF/TIFF with `n_frames > 1`** are `SKIPPED_ANIMATED_IMAGE` — converting only the first frame would change the content. Camera MPO photos are normalised to a still JPEG (first frame): Pillow reports `format="MPO"`, `n_frames=2` for them, and a blanket `n_frames > 1` rule would skip every real photo (F20, D-016).
+- Output naming follows §4.3; image and audio outputs cannot collide in practice because their suffixes differ.
+
+### 22.3 Source policy, formats and parameters
+
+`ImageParams` (§6) is the image analogue of `EncodeParams`: `format, width, height, quality, subsampling, optimize, keep_alpha, scale`.
+
+| Source | Action |
+|---|---|
+| JPEG, no alpha | Re-encode as baseline JPEG (the `--image-format` default), highest quality within the budget (§22.4). |
+| PNG/WebP/TIFF/BMP, no alpha, photographic | Re-encode to the `--image-format` target (JPEG by default); keep the lossless Pillow re-write only if it fits the budget and scores higher. |
+| PNG/WebP with alpha or palette | **Never drop transparency.** Keep a format that stores it (PNG/WebP); lossless `optimize=True` re-write, kept only if smaller. `--image-format jpeg` on such a file prints a warning and is overridden. |
+| Tiny images (longest side < `image_min_side`) | Downscaling is not applied; the search still runs at original dimensions (no blanket passthrough). |
+
+- `--image-format jpeg|png|webp` sets `ImageParams.format` (default `jpeg`). `--image-width PX` / `--image-height PX` set explicit output dimensions: give one to preserve aspect ratio, both for an exact size. They are the *starting* dimensions; auto-downscaling may reduce them further but never below `image_min_side`.
+- **Preserved:** alpha channel, ICC profile. **Dropped:** EXIF, XMP, IPTC, thumbnails, ID3 tails. **Never done:** rotation (including applying EXIF orientation), cropping, sharpening, colour changes. The only geometry change is the aspect-ratio-preserving downscale of §22.4.
+
+### 22.4 Search algorithm (`image/optimizer.py`)
+
+`optimize(image_probe, settings, profile, scorer=score)` takes the scorer as an injected callable, like §8.7's `evaluate`, so it is unit-testable without Pillow. The scorer encodes the candidate, decodes it, computes SSIM/PSNR against the reference of the *same dimensions*, and returns `ImageCandidateEval` (§6).
+
+```
+base_w, base_h = explicit width/height, else source dimensions
+reference = score(REFERENCE_IMAGE_PARAMS at (base_w, base_h))
+best = None
+for scale in (1.0, 0.9, 0.8, ...):              # effort narrows this sequence
+    w, h = round(base_w * scale), round(base_h * scale)
+    if max(w, h) < image_min_side: break          # shortfall -> passthrough
+    for quality in grid(high -> low, step = image_quality_step):
+        for subsampling in (0, 1, 2):             # 4:4:4 -> 4:2:2 -> 4:2:0
+            p = ImageParams(format, w, h, quality, subsampling,
+                            optimize=True, keep_alpha, scale)
+            e = score(p)                          # OSError -> retry optimize=False, record fallback
+            if e.bytes <= target and e.passed:
+                # "as close to 1 MB as possible" = largest passing file;
+                # ties: higher ssim, then lower subsampling number
+                if best is None or better(e, best): best = e
+    if best is not None: break                    # no further downscale needed
+if best is None: return passthrough(shortfall)
+return best
+```
+
+- **Selection order (deterministic):** passing candidates are ranked by (1) largest `bytes ≤ target` — closest to 1 MB; (2) higher mean SSIM; (3) lower `subsampling` value (more chroma detail). All ties are broken in that order; no randomness.
+- **Guard failures** are recorded in `ImageCandidateEval.fail_reasons`: `budget`, `ssim_floor`, `ssim_p10_floor`, `psnr_floor`, `min_side`, `alpha_lost`, `tool`. A failing candidate is never written.
+- **`optimize` fallback (D-015):** Pillow 13 raises `OSError: broken data stream when writing image file` for JPEG `optimize=True` on high-entropy images (F18). The scorer catches it, retries the same candidate with `optimize=False` and sets `optimize_fallback=True` in the evaluation and report. Real corpus photos keep `optimize=True`.
+- **Effort profiles (§8.8) apply to images too:** `fast` = quality step 20 and scales `(1.0, 0.8)`; `normal` = quality 95→45 step 10 and the full scale sequence; `max` = step 5 plus the 16 px tile check. Every profile enforces the *same* hard cap and guards; effort trades runtime for how close to the cap the result gets.
+- **Efficiency:** stop at the first scale that yields a passing candidate, and within a scale stop trying more subsampling modes once one passes at that quality. Image work is Pillow+numpy only (≈0.05–0.09 s per encode on a 12–16 MP photo, F17).
+- **F16 reconciliation:** with the canonical 8-bit SSIM constants, 2/6 sampled photos fit 1 MB at original size (q75); the other 4 reach the 0.98 mean tile floor at scales 0.3–0.8 with longest sides 1,474–4,912 px. Downscaling is the intended lever, applied only as far as needed, with the floor measured against the downscaled reference; `image_min_side = 1024` was never hit (F19).
+
+### 22.5 Atomic write, manifest and report
+
+1. Write the candidate to `OUT/.audioconvert/tmp/<uuid>.<ext>` (same filesystem as the target).
+2. Validate (§22.6). If validation fails, re-encode once at a quality one step lower with `subsampling=0`; if that also fails → `ERROR`, delete temp, write nothing.
+3. `os.replace(tmp, final)`; create parent directories first. Copy the source unchanged for `IMAGE_PASSTHROUGH` (still via tmp + atomic rename).
+4. `manifest.py` gains an `image_files` table with the same discipline as §12 (single writer = main process, WAL, up-to-date rule on size + mtime + tool version + settings_hash). Columns: `source_path PRIMARY KEY, source_size, source_mtime_ns, tool_version (audioconvert + Pillow), settings_hash, status, params (JSON ImageParams), out_path, out_bytes, ssim, ssim_p10, psnr_db, optimize_fallback, fallback, error, elapsed_s, updated_at`.
+5. `report.py` implements §15's `media`, `by_media` and image row fields; image rows precede audio rows.
+
+### 22.6 Validation (`image/validate.py`, analogous to §11)
+
+| # | Check | How |
+|---|---|---|
+| V-I1 | Pillow decode | `Image.open(path).verify()` then a fresh open and `load()`: no exception. |
+| V-I2 | Format | `img.format` matches `ImageParams.format` (`JPEG`, `PNG`, `WEBP`). |
+| V-I3 | Dimensions | `img.size == (params.width, params.height)`; aspect ratio matches the source (unless explicit exact size). |
+| V-I4 | Appearance payload | Alpha present iff source had it; ICC present iff source had it; mode is RGB/L for JPEG (CMYK fails). |
+| V-I5 | No junk metadata | No EXIF/XMP/IPTC/thumbnail/ID3 tail; JPEG is baseline (`progressive=False`, no arithmetic coding), `subsampling ≤ 2`. |
+| V-I6 | Budget and source safety | `out_bytes ≤ image_target_bytes`; source SHA-256 unchanged from before the run. |
+
+If V-I3–V-I5 fail only because of an unsupported save option, retry once with `optimize=False`; if that still fails, the file is an `ERROR` and nothing is written.
+
+### 22.7 Testing and corpus
+
+Covered by §18.2's image bullets. The local calibration/E2E corpus is `/Users/ycechung/Pictures/MID img/compress img` (~50 JPEGs 2–7 MB, 12–16 MP, plus 2 `.mp4` files that must be ignored by `--media images`). **Local only — never commit these files** (`.gitignore`). Small synthetic images for unit/tools tests live in `tests/fixtures/`.
+
+Full-corpus check (F21, 2026-11-22): all 57 images compressed, 241,140,513 → 53,733,453 B, max output 999,793 B, 0 errors/shortfalls/validation problems, sources byte-identical.
+
+### 22.8 Decisions and open items
+
+- D-014 (2026-11-22) records the user's choices: 1,000,000-byte hard cap; no blanket passthrough; format policy; SSIM floor; Pillow+numpy only; preserve alpha/ICC; **allow downscaling** (this supersedes the earlier "never resize" answer); 1024 px floor; mirror audio's options; `--image-format`/`--image-width`/`--image-height`; images before audio; old v0.2 plan moves to v0.3.
+- D-015 (2026-11-22, from F16–F19) fixes the thresholds: tile SSIM as the production metric; mean ≥ 0.98, p10 ≥ 0.95, PSNR ≥ 35 dB; `optimize=True` fallback on `OSError`; 1024 px floor and scale sequence unchanged; quality grid 95→45 step 10 in `normal` (fast 20, max 5).
+- Open for the v0.2 gate: whether a second decoder should be optional later; whether 1 MB decimal should become user-configurable in the picker (v0.3); whether `auto` should become the CLI default after user feedback.

@@ -17,6 +17,8 @@ Read it fully before touching code. Then read only the `spec.md` sections your t
 ## 1. Project in three lines
 A Python 3.13 CLI that takes a file or folder, uses a neural classifier (CED-mini) to skip anything that isn't music, and converts music to the smallest fully-standard MP3 that matches a 128 kbps CBR LAME encode in perceptual quality. It does that by searching LAME VBR settings per file and scoring each candidate with ViSQOL v3 plus two guard metrics. Sources are never modified.
 
+From v0.2 it also compresses images in a **separate, Python-only pipeline** (Pillow + numpy): every image is written at the highest quality that fits a hard 1 MB (1,000,000-byte) budget, downscaling only as needed. `--media audio|images|auto` selects the pipeline; `auto` runs images first, then audio. Spec §22 is the source of truth for images; §1–§21 remain the audio spec.
+
 ---
 
 ## 2. Model routing — who does what
@@ -73,6 +75,7 @@ Breaking any of these is a release blocker. Tests exist for each one; don't weak
 10. **All subprocess calls go through `audioconvert.proc`.** Never `shell=True`. Always pass `-nostdin` to ffmpeg. Always set timeouts.
 11. **No new runtime dependencies** without an [OPUS] decision in `docs/decisions.md`.
 12. **Model weights are pinned to a revision sha.** No `trust_remote_code` without `revision=`. The AudioSet label list is vendored in `labels.py` and checked against the loaded model (spec §7.5).
+13. **(v0.2) An output image never exceeds 1,000,000 bytes**, and no image output is written that failed validation. If the cap and the perceptual quality floor cannot both be met above the minimum side, keep the source and report the shortfall (spec §22.1).
 
 ---
 
@@ -164,6 +167,11 @@ cli.py ─► runner.py ─► discovery → probe → classify/gate  (main proc
                                          ├ post/{repack,tags,art}
                                          └ validate/{frames,decoders}
                      └► manifest.py (single writer) → report.py
+
+v0.2 adds a second, independent pass that runs BEFORE the audio pipeline:
+  image/probe.py (Pillow) → image/optimizer.py (numpy SSIM/PSNR, 1 MB budget,
+  optional downscale) → image/validate.py → atomic rename. No subprocess, no torch.
+  Stage B1 (images) drains before stage B2 (audio) is submitted (spec §5.1, §22).
 ```
 Spec §5 has the full layout; spec §6 has every dataclass.
 
@@ -188,6 +196,7 @@ Spec §5 has the full layout; spec §6 has every dataclass.
 | mutagen | Call `update_to_v23()` before `save(v2_version=3, v1=0, padding=lambda info: 0)`. ID3v2.3 can't store UTF-8; use Latin-1 or UTF-16. |
 | Python | System Python is 3.15.0; torch and `libsvm-official` have no wheels for it (F8). Always use `uv run` (3.13). |
 | Threads | Workers set `OMP_NUM_THREADS=1` and `NUMBA_NUM_THREADS=1`; otherwise N workers × M threads oversubscribe the CPU. |
+| Images (v0.2) | Pillow + numpy only: no external image tools, no subprocess, no new dependency. SSIM is **8×8/16×16 uniform tiles with 8-bit constants** `C1=(0.01·255)²`, `C2=(0.03·255)²`, measured against the *downscaled* q95/sub0 reference, never the original pixels (F16, D-015). Guards: mean ≥ 0.98, p10 ≥ 0.95, PSNR ≥ 35 dB; **min tile SSIM is not a guard** (F17). Alpha and ICC must survive; EXIF/XMP/IPTC are dropped. Downscaling is allowed (LANCZOS, aspect-ratio preserving, min side 1024 px) — the lever that makes the floor compatible with 1 MB. JPEG `optimize=True` can raise `OSError: broken data stream` on high-entropy images: catch it and retry with `optimize=False` (F18). Every image is re-encoded toward the cap; there is no blanket passthrough for small files. |
 
 ---
 

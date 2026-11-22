@@ -31,12 +31,13 @@ Escalation rules: `agents.md` §2.1. Notes format: `agents.md` §6.
 | P8 | Learned V predictor | SONNET, HAIKU | **Design review + gate** | — |
 | P9 | Hardening, docs, release | HAIKU, SONNET | **Release gate** | — |
 | P10 | Stretch (optional) | OPUS / SONNET | Varies | — |
-| P11 | Version 0.2: picker, size filter, standalone app | **OPUS (design)**, SONNET | **Design + release gate** | — (needs T6.4) |
+| P11 | Version 0.2: image compression + media modes (images first) | SONNET, HAIKU, **OPUS (thresholds + gate)** | **Threshold + release gate** | — (needs T6.4) |
+| P12 | Version 0.3: picker, size filter, standalone app | **OPUS (design)**, SONNET | **Design + release gate** | — (needs T6.4 and P11) |
 
 ```
 P0 ─► P1 ─┬─► P2 ───────────────┐
           └─► P3 ─► P4 ─┬───────┼─► P6 ─► P7 ─► P8 ─► P9 ─► (P10)
-                        │       │   └─► P11 (v0.2, after T6.4)
+                        │       │   └─► P11 (v0.2 images, after T6.4) ─► P12 (v0.3, after P11)
                         └─► P5 ─┘
 ```
 
@@ -578,45 +579,112 @@ Goal: a runnable empty project, plus measured answers to spec §20 (F1–F13) so
 
 ---
 
-## P11 — Version 0.2: picker, size filter, standalone app (after T6.4)
+## P11 — Version 0.2: image compression + media modes (after T6.4)
 
-What the user asked for (2026-10-19/20, in chat; recorded by the search-review session):
+What the user asked for (2026-11-22, in chat; decisions D-014/D-015, spec §22):
+- Compress **images as well**, in a pipeline **separate** from audio: Pillow + numpy only, no external image tools, no new runtime dependency.
+- Every image goes to **as close to 1,000,000 bytes as possible, never above**, at the highest quality that fits, **without visible quality loss**. No blanket passthrough for already-small images; downscale only as much as needed, never below a minimum side.
+- The user is **asked**: compress audio, images, or both (`--media audio|images|auto`). In `auto`, **images are processed first, then audio**.
+- Image settings/options mirror audio's: `--effort`, `-j`, `-o`, `-r`, `--dry-run`, `--force`, `--overwrite`, `--report`, plus `--image-format`, `--image-width`, `--image-height`, `--image-min-side`.
+
+Local test corpus: `/Users/ycechung/Pictures/MID img/compress img` (~50 JPEGs, 2–7 MB, 12–16 MP, plus 2 `.mp4` files to ignore). **Local only, never commit.** F16 (2026-11-22) measured that 12–16 MP photos need q ≈ 29–66 (SSIM ≈ 0.915–0.965) to fit 1 MB at original size; that fact forced the downscaling rule in §22.4.
+
+- [ ] **T11.1** [SONNET] Image fact-finding spikes (F16–F19)
+  - Files: `scripts/spike_image.py`, `docs/facts.md`, `docs/spikes/image.json`
+  - Spec: §20 (F16–F19), §22, §19
+  - Do: a re-runnable spike over the local corpus (small synthetic images too). Fix a proper SSIM (8×8 and 16×16 tiles, C1/C2 stated), measure quality × subsampling × downscale step × Pillow `optimize`, alpha/palette/ICC behaviour, and time per image. F16 already has quick numbers; replace them with the full table and exact commands. Record tool/package versions.
+  - Accept: F16–F19 filled with numbers and commands; script re-runnable; **no threshold or default changed here** (agents.md §2.1 rule 6).
+  - Notes: done 2026-11-22. `scripts/spike_image.py` re-runs with `uv run python scripts/spike_image.py --limit 6 --gaussian-limit 1` (~3 min) and writes `docs/spikes/image.json` + `image_report.md`; F16–F19 are filled with numbers and commands. Surprises: (1) C1/C2 must be the 8-bit constants `(0.01·255)²`/`(0.03·255)²` — the first quick spike's `[0,1]` constants on `[0,255]` pixels were invalid and were superseded; (2) with canonical constants the 0.98 floor is reachable on all 6 sampled photos, two of them with modest downscaling, so D-014's downscaling decision holds; (3) Gaussian-window SSIM is systematically lower than tile SSIM, so the metric choice changes the effective floor; (4) min tile SSIM is 0.50–0.97, p10 0.88–0.99 — use p10; (5) JPEG `optimize=True` fails on high-entropy synthetic images but works on all real photos, so production must fall back on `OSError`. All four are escalated under T11.2; no spec threshold was changed.
+
+- [ ] **T11.2** [OPUS] Image thresholds and D-015 gate
+  - Files: `spec.md` §16/§22, `docs/decisions.md`, `config.py` (via T11.3)
+  - Spec: §16, §22.1, §22.4, fact F16–F19
+  - Depends: T11.1
+  - Do: from F16–F19 set the image reference params, `image_ssim_floor`, `image_psnr_min_db`, quality grid/step, scale sequence, `image_min_side` and how the effort profiles narrow the grid. Update the spec and log D-015.
+  - Accept: no PROVISIONAL markers remain in the §16 image settings; decisions logged; fast tests still green.
+  - RESOLVED (2026-11-22, user yes/no review; was ESCALATE from T11.1): (a) production metric = uniform 8×8/16×16 tile SSIM with 8-bit constants, Gaussian only as spike cross-check; (b) guards = mean ≥ 0.98, p10 ≥ 0.95, PSNR ≥ 35 dB, min tile SSIM dropped; (c) catch the JPEG `OSError: broken data stream` and retry with `optimize=False`, recording the fallback; (d) keep the 1024 px side floor and scale sequence, accepting scales 0.3–0.4. Logged as D-015; §16, §22.1, §22.4, §22.8, §20 and agents.md §8 updated. All PROVISIONAL image markers removed.
+  - Notes: done 2026-11-22 (opus). Thresholds come from F16–F19, not estimates: chosen picks had mean SSIM 0.983–1.000, p10 0.961–1.000, PSNR 35.7–48.4 dB; the old 40 dB floor would have rejected 3/6. Added `image_ssim_p10_floor = 0.95` and `optimize_fallback` to the manifest columns. No code touched.
+
+- [x] **T11.3** [SONNET] Image discovery, probe and media routing (images before audio)
+  - Files: `discovery.py`, `image/probe.py`, `config.py`, `cli.py`, `runner.py`, `tests/unit/test_media.py`
+  - Spec: §4.2, §5.1, §7.1, §13, §22.2
+  - Depends: T11.2 (T6.4 is not needed for the image-only path; audio work is refused with a clear "T6.4" error until it exists)
+  - Do: add `--media` and the `--image-*` flags; verify image candidates with Pillow; fill image and audio queues; run B1 to completion before B2; image results first in the report; `--media images/audio` ignore counts.
+  - Accept: unit tests on `tmp_path` trees (image/audio/txt/mp4, animated GIF, explicit file input); `--media auto` orders images before audio with fake workers; every flag maps to `Settings`; images-first order in the JSON report.
+  - Notes: done 2026-11-22. `discover(..., media=)` filters by audio/image/auto allowlists; `runner.run_convert` processes images first, refuses audio work until T6.4, and excludes an OUT folder inside INPUT. Smoke test found camera MPO photos reported as `n_frames=2` and skipped as animated — fixed by normalising MPO to a still JPEG and limiting the animated skip to GIF/TIFF (F20, D-016). `--media auto` cannot be fully tested with audio until T6.4; the ordering is enforced in code and image rows come first in the report.
+
+- [x] **T11.4** [SONNET] Image optimizer and scorer
+  - Files: `image/quality.py`, `image/optimizer.py`, `tests/image/test_optimizer.py`, `tests/image/test_quality.py`
+  - Spec: §6 (`ImageParams`, `ImageCandidateEval`, `ImageOptimizeResult`), §22.1, §22.4
+  - Depends: T11.2, T11.3
+  - Do: `optimize(..., scorer=...)` with the injected scorer; numpy SSIM/PSNR; deterministic ranking (largest passing file ≤ 1 MB, then higher SSIM, then lower subsampling); downscale loop; effort grids; shortfall → passthrough. Pillow encode/decode in the real scorer, **no subprocess**.
+  - Accept: fake-scorer unit tests for all-pass, all-fail, floor/min-side shortfall, tie-breaking, explicit width/height, aspect-ratio preservation; tools tests on generated images; `ssim(x, x) == 1` within tolerance; no output above `image_target_bytes`.
+  - Notes: done 2026-11-22. `image/quality.py` (tile SSIM mean/p10/min, PSNR), `image/optimizer.py` (injected `scorer`, D-015 guards, downscale grid, alpha/palette lossless path, `optimize=True` fallback). Tests live in `tests/unit/test_image.py` rather than `tests/image/` (same marker, one file). Verified on a real 12–16 MP photo: 6,356,992 B → 980,114 B, matching the T11.1 spike's chosen candidate exactly.
+
+- [x] **T11.5** [SONNET] Image validation, atomic write, manifest and report
+  - Files: `image/validate.py`, `image/pipeline.py`, `manifest.py`, `report.py`, `tests/image/test_validate.py`, `tests/e2e/test_images.py`
+  - Spec: §12, §15, §17, §22.5, §22.6
+  - Depends: T11.4, T6.1
+  - Do: V-I1–V-I6; write-to-tmp → validate → `os.replace`; one validation retry; `image_files` manifest table with the §12 up-to-date rule; report `media`/`by_media` and image row fields.
+  - Accept: E2E on generated images; source SHA-256 unchanged; no output above 1,000,000 bytes unless the documented shortfall applies; failed validation writes nothing; second run all `SKIPPED_UP_TO_DATE`.
+  - Notes: done 2026-11-22. V-I1–V-I6 implemented, write-to-tmp → validate → `os.replace`, one validation retry at a lower quality. `manifest.py` adds the `image_files` table with the §12 up-to-date rule and is wired into the runner; a second run returns `SKIPPED_UP_TO_DATE`. `report.py` renders the image table and writes the §15 JSON with `media`, `by_media` and image fields. Caught and fixed a bug where the final encode ignored the optimiser's downscaled dimensions (V-I3); the final encode now applies `params.width/height`.
+
+- [x] **T11.6** [HAIKU] `run.sh` media prompt and docs
+  - Files: `run.sh`, `README.md`, tests with stub `uv`/`osascript`
+  - Spec: §4.2, §22.2
+  - Depends: T11.3
+  - Do: when no path is given, ask *audio / images / both (auto-detect)* and pass `--media`; keep the existing file/folder prompts; document that the native picker is v0.3. README roadmap: v0.2 images, v0.3 picker/size filter/standalone.
+  - Accept: argv tests for all three choices; `./run.sh --help` shows the image flags; README updated.
+  - Notes: done 2026-11-22. Interactive prompts now ask *audio / images / both (auto-detect)* and pass `--media`; `tests/unit/test_runsh.py` exercises all three answers with a stub `uv` and checks re-prompting on an invalid answer. `bash -n run.sh` clean; `audioconvert convert --help` lists every §4.2 flag including the new image ones. README roadmap updated earlier with v0.2/v0.3.
+
+- [ ] **T11.7** [OPUS] **Gate v0.2**
+  - Do: run the full fast suite plus image tools/E2E; process the whole local corpus once; verify every agents.md §3 invariant **including new 13**; check that image work spawns no subprocess, adds no dependency and never modifies sources. Confirm A1–A7 still hold for audio.
+  - Accept: all checks green; every image output ≤ 1,000,000 bytes or a recorded shortfall; version bumped to 0.3.0; gate ticked.
+  - Notes: 2026-11-22 — **image half of the gate passed** (F21): all 57 corpus images compressed, 241,140,513 → 53,733,453 B, max output 999,793 B, 0 errors/shortfalls/validation problems, sources byte-identical, 0 temp leftovers; `ruff`/format/`mypy`/346 tests green. The audio criteria A1–A7 were **not** run: the user confirmed audio is handled separately and asked not to add to it. Gate stays open for the audio owner. Version bumped to **0.3.0** per the user's release decision (D-017); the earlier plan's v0.2/v0.3 labels are superseded by that decision.
+
+---
+
+## P12 — Version 0.3: picker, size filter, standalone app (after T6.4 and P11)
+
+What the user asked for (2026-10-19/20, in chat; recorded by the search-review session, moved here from v0.2 on 2026-11-22):
 - **Picker.** `run.sh` opens an interface: choose *File* or *Folder*, then pick it from the computer with a native dialog.
-- **Folders are recursive.** A folder converts every audio file in all its subfolders.
-- **Size filter.** Before converting a folder, one last choice: all files, files larger than N, or files smaller than N.
-- **Standalone app.** v0.2 also builds as a standalone application with everything inside (Python, encoder/decoder tools, model weights; no outside dependencies) for macOS, Windows and Linux, on arm64 and x86_64.
+- **Folders are recursive.** A folder converts every audio file in all its subfolders (and, in `auto`/`images` mode, every image).
+- **Size filter.** Before converting a folder, one last choice: all files, files larger than N, or files smaller than N. It applies to both media queues.
+- **Standalone app.** v0.3 also builds as a standalone application with everything inside (Python, encoder/decoder tools, model weights; no outside dependencies) for macOS, Windows and Linux, on arm64 and x86_64. It must include the v0.2 image pipeline: Pillow is pure Python, but every image format plugin used by §22 must be bundled and checked.
+- **Media question.** The native picker asks *audio / images / both*, mirroring the `run.sh` prompt added in T11.6.
 - **Long life.** The app should keep working as long as possible with minimal updates.
 - **Freedom to restructure.** The code and architecture may change wherever that makes sense to reach these goals.
 
-Already in 0.1 (2026-10-20, repo root):
+Already in 0.1/0.2 (2026-10-20 and 2026-11-22, repo root):
 - `build.sh` installs what is missing and repairs a broken environment. `--check` only reports; `--update` upgrades and rolls back the Python packages if the fast tests fail.
-- `run.sh FILE_OR_FOLDER [options]`, or plain `./run.sh` with terminal prompts. Folders are always recursive, and it asks where the output goes.
+- `run.sh FILE_OR_FOLDER [options]`, or plain `./run.sh` with terminal prompts. Folders are always recursive, it asks where the output goes, and from v0.2 it asks *audio / images / both* (`--media`).
 - Both are thin wrappers around `audioconvert convert`, so nothing converts until T6.4 wires that command.
 
-- [ ] **T11.1** [OPUS] v0.2 design, spec and decisions
-  - Do: decide how v0.2 is packaged and what replaces each outside dependency. Update the spec (§1's platform line "macOS first … Windows best-effort", §4.2 size-filter flags, §5, §19) and log decisions. Settle:
+- [ ] **T12.1** [OPUS] v0.3 design, spec and decisions
+  - Do: decide how v0.3 is packaged and what replaces each outside dependency. Update the spec (§1's platform line "macOS first … Windows best-effort", §4.2 size-filter flags, §5, §19) and log decisions. Settle:
     - **Packaging.** PyInstaller, Nuitka or Briefcase; app folder vs single file. Builds per platform in CI: a GitHub Actions matrix for macOS arm64/x86_64, Windows x86_64 (arm64?) and Linux x86_64/arm64.
-    - **External tools** (ffmpeg/ffprobe, LAME, mpg123, mp3val): bundle pinned binaries per platform, or replace them with in-process libraries (for example PyAV for probe/decode). LAME must stay 4.0.x (D-001). F1–F15 were measured with Homebrew LAME 4.0 and FFmpeg 9, so any replacement must pass the F1 (lowpass), F5 (gapless lag), F13 (Xing counts) and F14 (`-q 4`) checks again.
+    - **External tools** (ffmpeg/ffprobe, LAME, mpg123, mp3val): bundle pinned binaries per platform, or replace them with in-process libraries (for example PyAV for probe/decode). LAME must stay 4.0.x (D-001). F1–F16 were measured with Homebrew LAME 4.0 and FFmpeg 9, so any replacement must pass the F1 (lowpass), F5 (gapless lag), F13 (Xing counts) and F14 (`-q 4`) checks again. Images add no external tools (§22).
     - **Classifier.** torch is too heavy to bundle well, so T10.2 (ONNX Runtime CED backend, within 1e-3 of torch) becomes required. Ship the pinned weights inside the app: no download at runtime.
     - **ViSQOL.** `visqol-python` wheels must exist for every target (check Windows and Linux arm64), or fall back to T10.3.
+    - **Image payload.** Bundle Pillow's codecs for every format in `IMAGE_EXTS` (§22.2) and verify that `Image.open`/`save` round trips on each target; the 1 MB cap and SSIM floor must give the same results as on macOS.
     - **Minimal updates.** Pin every version and bundle it. No network access and no auto-update at runtime. Prefer few, stable dependencies. Updating stays opt-in (`build.sh --update` for the dev setup).
     - **Licences.** LAME and mpg123 are LGPL, FFmpeg is LGPL or GPL depending on build flags, mp3val is GPL. Decide what the bundle must ship (notices, source offer).
-    - **Cross-platform.** Windows paths (long paths, reserved names), subprocess behaviour, and invariants 2 and 10 on every OS.
-    - **Release plan.** How v0.2 fits P9 (T9.5 tags v1.0.0).
-  - Accept: decisions logged; spec updated; T11.2–T11.5 refined with exact flags and files.
-- [ ] **T11.2** [SONNET] Size filter in discovery and CLI (`--min-size` / `--max-size` or whatever T11.1 specifies). Files outside the range are counted like extension-ignored files and are never converted. Unit tests on `tmp_path` trees.
-- [ ] **T11.3** [SONNET] `run.sh` picker on macOS
-  - With no argument: a dialog asks File or Folder (`osascript` `display dialog`), then `choose file` / `choose folder`.
-  - A folder converts recursively, then a size-filter dialog (All / Larger than… / Smaller than…, size in MB) maps to T11.2's flags.
-  - Falls back to the current terminal prompts when there is no GUI (SSH, or `osascript` fails).
+    - **Cross-platform.** Windows paths (long paths, reserved names), subprocess behaviour, and invariants 2, 10 and 13 on every OS.
+    - **Release plan.** How v0.3 fits P9 (T9.5 tags v1.0.0).
+  - Accept: decisions logged; spec updated; T12.2–T12.5 refined with exact flags and files.
+- [ ] **T12.2** [SONNET] Size filter in discovery and CLI (`--min-size` / `--max-size` or whatever T12.1 specifies). Files outside the range are counted like extension-ignored files and are never converted, in both the audio and image queues. Unit tests on `tmp_path` trees.
+- [ ] **T12.3** [SONNET] `run.sh` picker on macOS
+  - With no argument: a dialog asks File or Folder (`osascript` `display dialog`), then `choose file` / `choose folder`, then audio / images / both and the size filter.
+  - A folder converts recursively; the size-filter dialog (All / Larger than… / Smaller than…, size in MB) maps to T12.2's flags.
+  - Falls back to the current terminal prompts (including T11.6's media prompt) when there is no GUI (SSH, or `osascript` fails).
   - Tests: the argv run.sh builds, with stub `uv` and `osascript` on PATH.
-- [ ] **T11.4** [SONNET] Standalone builds per T11.1 for every target.
-  - The app shows the same picker and size filter natively on each OS (for example with tkinter, which ships with Python).
-  - It runs offline, and `doctor` plus the E2E test pass on each platform.
-- [ ] **T11.5** [OPUS] **Gate v0.2**
-  - E2E on each platform: sources unchanged (SHA-256), every output passes §11, no network access at runtime.
+- [ ] **T12.4** [SONNET] Standalone builds per T12.1 for every target.
+  - The app shows the same picker, media choice and size filter natively on each OS (for example with tkinter, which ships with Python).
+  - It runs offline, and `doctor` plus the E2E test (audio **and** image) pass on each platform.
+- [ ] **T12.5** [OPUS] **Gate v0.3**
+  - E2E on each platform: sources unchanged (SHA-256), every audio output passes §11 and every image output passes §22.6, no network access at runtime.
   - Cold start and size of each bundle recorded.
-  - Version bumped to 0.2.0.
+  - Version bumped to 0.3.0.
 
 ---
 
@@ -637,3 +705,6 @@ Already in 0.1 (2026-10-20, repo root):
 | 11 | SONNET → OPUS | T7.1 → T7.2 |
 | 12 | SONNET → OPUS | T8.1, T8.2 → T8.3 |
 | 13 | SONNET + HAIKU → OPUS | T9.1–T9.4 → T9.5 |
+| 14 | SONNET → OPUS | T11.1 → T11.2 (image thresholds) |
+| 15 | SONNET + HAIKU | T11.3–T11.6 → OPUS T11.7 (v0.2 gate) |
+| 16 | SONNET → OPUS | T12.1 → T12.2–T12.4 → T12.5 (v0.3 gate) |

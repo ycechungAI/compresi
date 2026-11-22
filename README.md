@@ -5,7 +5,9 @@ compresi converts music to the smallest fully standard MP3 that sounds as good a
 - For each track it tries LAME VBR settings and one ABR 128 setting, scores every candidate with ViSQOL v3 plus two guard metrics, and keeps the smallest one that passes.
 - Source files are never modified.
 
-**Status: in development (v0.1).** Setup and the environment check work. The `convert` command is not wired up yet (todo.md T6.4), so `run.sh` stops with "not implemented yet" for now. The Python package and CLI are still named `audioconvert`.
+From v0.2 it also compresses images, in a separate Python-only pipeline (Pillow + numpy): every image is written at the highest quality that fits within **1 MB (1,000,000 bytes)**, downscaling only when needed, without dropping transparency or visible quality. You choose audio, images, or both (`--media auto`, which does images first). The plan is in spec.md §22 and todo.md P11.
+
+**Status: v0.3.0 — image compression.** Setup, the environment check and **image compression** work (`audioconvert convert PATH --media images`). Audio conversion is still not wired up (todo.md T6.4): `--media audio` and `--media auto` refuse audio files with a "T6.4" message until then. The Python package and CLI are still named `audioconvert`.
 
 ## Setup (macOS)
 
@@ -34,12 +36,17 @@ By default, output goes next to a file, or into `<FOLDER>_mp3` for a folder. Any
 
 ## Roadmap
 
-v0.2 adds:
+Image compression (shipped as **v0.3.0**, originally planned as v0.2; todo.md P11):
+- image compression to a hard 1 MB budget at the highest quality that fits, with downscaling as needed;
+- `--media audio|images|auto`: ask for audio, images or both; `auto` processes images before audio;
+- `--image-format`, `--image-width`, `--image-height` and the same run options as audio.
+
+Still planned — picker, size filter and standalone apps (todo.md P12, originally labelled v0.3):
 - a native file/folder picker;
 - a file-size filter (all files, larger than, smaller than);
 - standalone apps for macOS, Windows and Linux (arm64 and x86_64) with everything built in, meant to keep working with minimal updates.
 
-The plan is in [todo.md](todo.md), phase P11.
+The plan is in [todo.md](todo.md), phases P11 and P12.
 
 ## Documents
 
