@@ -22,3 +22,4 @@ First release with both media pipelines wired into one CLI. Earlier plans called
 - CED weights could not be downloaded in the build sandbox (no Hugging Face access); the heuristic path was verified end to end. The loader now gives a clear install/network hint when the model is unavailable.
 - Fast test suite: 356 tests pass; `ruff`, `ruff format --check` and `mypy src` clean.
 - The transitive `setuptools` dependency was upgraded from 84.0.0 to 84.2.1, which patches the low-severity `namespace_packages.txt` advisory that Dependabot flagged on the default branch.
+- Added `test.sh`: after a dependency bump it runs lint, format, types, fast tests, `doctor`, CLI help and (with `--smoke`) real image/audio conversions on generated fixtures, checking the 1 MB cap and source integrity.

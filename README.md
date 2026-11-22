@@ -24,6 +24,16 @@ Options:
 - `./build.sh --check` only reports problems.
 - `./build.sh --update` upgrades the tools and packages, and rolls the package upgrade back if the fast tests fail.
 
+After a dependency upgrade (for example a Dependabot bump), verify everything with:
+
+```bash
+./test.sh            # lint, format, types, fast tests, doctor, CLI help
+./test.sh --smoke    # ... plus real image + audio conversions on generated fixtures
+./test.sh --all-tests
+```
+
+`--smoke` generates a temporary photo and WAV, compresses them, checks the image output is ≤ 1 MB and actually compressed, checks an MP3 was written, and confirms the sources were not modified. It uses the heuristic audio gate, so no model download is needed.
+
 ## Use
 
 ```bash
