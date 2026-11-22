@@ -21,4 +21,4 @@ First release with both media pipelines wired into one CLI. Earlier plans called
 - The picker, file-size filter and standalone apps (todo P12) are not built.
 - CED weights could not be downloaded in the build sandbox (no Hugging Face access); the heuristic path was verified end to end. The loader now gives a clear install/network hint when the model is unavailable.
 - Fast test suite: 356 tests pass; `ruff`, `ruff format --check` and `mypy src` clean.
-- A low-severity upstream `setuptools` Dependabot alert is still open in the GitHub repository.
+- The transitive `setuptools` dependency was upgraded from 84.0.0 to 84.2.1, which patches the low-severity `namespace_packages.txt` advisory that Dependabot flagged on the default branch.
