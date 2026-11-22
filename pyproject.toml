@@ -1,6 +1,6 @@
 [project]
 name = "audioconvert"
-version = "0.1.0"
+version = "0.3.0"
 description = "Convert music to the smallest fully-standard MP3 that matches LAME CBR 128 quality."
 requires-python = "==3.13.*"
 dependencies = [
@@ -50,6 +50,10 @@ target-version = "py313"
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B", "SIM", "NPY"]
+
+# Typer declares options in argument defaults by design (B008 is a false positive here).
+[tool.ruff.lint.per-file-ignores]
+"src/audioconvert/cli.py" = ["B008"]
 
 [tool.mypy]
 python_version = "3.13"

@@ -49,6 +49,18 @@ class Settings:
     art_max_bytes: int = 48_000
     tags: Literal["essential", "all", "none"] = "essential"
     use_repack: bool = True  # only if mp3packer exists
+    # v0.2 image pipeline (spec §16, D-014/D-015)
+    media: Literal["audio", "images", "auto"] = "audio"
+    image_target_bytes: int = 1_000_000
+    image_format: Literal["jpeg", "png", "webp"] = "jpeg"
+    image_width: int | None = None
+    image_height: int | None = None
+    image_min_side: int = 1024
+    image_quality_min: int = 45
+    image_quality_step: int = 10
+    image_ssim_floor: float = 0.98
+    image_ssim_p10_floor: float = 0.95
+    image_psnr_min_db: float = 35.0
     # run
     jobs: int = max(1, (os.cpu_count() or 2) - 1)
     force: bool = False
@@ -129,6 +141,18 @@ _OUTPUT_FIELDS = (
     "tags",
     "mp3_reencode_above_kbps",
     "dual_mono_side_db",
+    # v0.2 image fields (§16, D-015): a changed image setting invalidates image manifest rows.
+    "media",
+    "image_target_bytes",
+    "image_format",
+    "image_width",
+    "image_height",
+    "image_min_side",
+    "image_quality_min",
+    "image_quality_step",
+    "image_ssim_floor",
+    "image_ssim_p10_floor",
+    "image_psnr_min_db",
 )
 _GATE_FIELDS = (
     "include_video",

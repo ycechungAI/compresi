@@ -192,6 +192,11 @@ def test_status_values() -> None:
         "SKIPPED_DUPLICATE_TARGET": "skipped_duplicate_target",
         "PLANNED": "planned",
         "ERROR": "error",
+        "IMAGE_COMPRESSED": "image_compressed",
+        "IMAGE_OPTIMIZED": "image_optimized",
+        "IMAGE_PASSTHROUGH": "image_passthrough",
+        "SKIPPED_NOT_IMAGE": "skipped_not_image",
+        "SKIPPED_ANIMATED_IMAGE": "skipped_animated_image",
     }
 
 

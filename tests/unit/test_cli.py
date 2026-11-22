@@ -10,7 +10,7 @@ from audioconvert.models import ToolCheck
 pytestmark = pytest.mark.unit
 
 COMMANDS = ("convert", "classify", "doctor", "train-predictor", "bench")
-STUBS = ("convert", "classify", "train-predictor", "bench")
+STUBS = ("classify", "train-predictor", "bench")  # convert is wired for images (T11.3–T11.6)
 
 runner = CliRunner()
 

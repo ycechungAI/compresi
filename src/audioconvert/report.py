@@ -1,12 +1,17 @@
-"""Rich rendering for `audioconvert doctor` (spec §5.2, §15). Formatting only, no checks."""
+"""Rich rendering and JSON reports (spec §5.2, §15). Formatting only, no checks."""
 
+import json
 from collections.abc import Sequence
+from datetime import UTC, datetime
+from pathlib import Path
 
 from rich.console import Console
 from rich.markup import escape
 from rich.table import Table
 
+from audioconvert.config import Settings
 from audioconvert.models import ToolCheck
+from audioconvert.runner import RunSummary
 
 
 def _found_cell(check: ToolCheck) -> str:
@@ -40,3 +45,97 @@ def render_doctor(
         console.print(
             f"[red]Required dependencies missing:[/] {escape(names)}. See the notes above."
         )
+
+
+def render_convert(summary: RunSummary, console: Console) -> None:
+    """Print the v0.2 image results (spec §15)."""
+    table = Table(title="audioconvert convert (images)")
+    table.add_column("File", overflow="fold")
+    table.add_column("Status")
+    table.add_column("Bytes", justify="right")
+    table.add_column("SSIM", justify="right")
+    table.add_column("Fallback")
+    for row in summary.images:
+        opt = row.optimize
+        table.add_row(
+            escape(row.source.rel_path.as_posix()),
+            row.status.value,
+            str(row.out_bytes or "-"),
+            f"{opt.reference.ssim:.4f}" if opt else "-",
+            opt.fallback if opt else "-",
+        )
+    console.print(table)
+    total_in = sum(r.source.size_bytes for r in summary.images)
+    total_out = sum(r.out_bytes or 0 for r in summary.images)
+    console.print(
+        f"images: {len(summary.images)} · "
+        f"in {total_in:,} B → out {total_out:,} B · "
+        f"ignored by extension: {summary.ignored_by_extension}"
+    )
+
+
+def write_report(
+    summary: RunSummary,
+    settings: Settings,
+    input_path: Path,
+    output_path: Path,
+    path: Path,
+) -> None:
+    """Write the §15 JSON report. Image rows come first (§5.1)."""
+    files = []
+    for r in summary.images:
+        opt = r.optimize
+        params = None
+        if opt is not None and opt.chosen is not None:
+            params = {
+                "format": opt.chosen.format,
+                "width": opt.chosen.width,
+                "height": opt.chosen.height,
+                "quality": opt.chosen.quality,
+                "subsampling": opt.chosen.subsampling,
+                "scale": opt.chosen.scale,
+            }
+        files.append(
+            {
+                "media": "image",
+                "source": str(r.source.path),
+                "status": r.status.value,
+                "out": str(r.out_path) if r.out_path else None,
+                "out_bytes": r.out_bytes,
+                "params": params,
+                "ssim": opt.reference.ssim if opt else None,
+                "psnr_db": opt.reference.psnr_db if opt else None,
+                "fallback": opt.fallback if opt else None,
+                "validation_problems": list(r.validation.problems) if r.validation else [],
+                "error": r.error,
+                "elapsed_s": round(r.elapsed_s, 3),
+            }
+        )
+    total_in = sum(r.source.size_bytes for r in summary.images)
+    total_out = sum(r.out_bytes or 0 for r in summary.images)
+    data = {
+        "tool_version": "0.3.0",
+        "started_at": datetime.now(UTC).isoformat(),
+        "input": str(input_path),
+        "output": str(output_path),
+        "settings": {
+            "media": settings.media,
+            "effort": settings.effort,
+            "image_target_bytes": settings.image_target_bytes,
+            "image_format": settings.image_format,
+        },
+        "media": settings.media,
+        "totals": {
+            "found": len(summary.images),
+            "ignored_by_extension": summary.ignored_by_extension,
+            "image_bytes_in": total_in,
+            "image_bytes_out": total_out,
+            "by_status": {
+                status.value: sum(1 for r in summary.images if r.status is status)
+                for status in {r.status for r in summary.images}
+            },
+        },
+        "files": files,
+    }
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(data, indent=2, sort_keys=True) + "\n")

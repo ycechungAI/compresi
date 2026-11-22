@@ -2,7 +2,7 @@
 # Convert music to the smallest standard MP3 that sounds as good as a 128 kbps CBR encode.
 #
 #   ./run.sh FILE_OR_FOLDER [convert options]   e.g. ./run.sh ~/Music/Album  or  ./run.sh song.flac -o ~/Desktop
-#   ./run.sh                                     asks whether to convert a file or a folder, then for its location
+#   ./run.sh                                     asks file or folder, its location, and audio/images/both
 #
 # A folder is converted recursively (every audio file in every subfolder). Sources are never modified.
 # Outputs go next to a file, or into <FOLDER>_mp3 for a folder, unless you choose another place (spec §4.3).
@@ -68,7 +68,7 @@ if [ "$#" -gt 0 ]; then
     exit 2
   fi
 else
-  # Interactive mode. v0.2 replaces these prompts with Finder dialogs and adds a file-size filter (todo.md P11).
+  # Interactive mode. v0.2 adds the media question; v0.3 replaces these prompts with native dialogs and adds a size filter (todo.md P12).
   while :; do
     read -r -p "Convert a file or a folder? [f/d]: " answer || exit 130
     case "$(printf '%s' "$answer" | tr '[:upper:]' '[:lower:]')" in
@@ -84,8 +84,18 @@ else
     if [ "$KIND" = folder ] && [ -d "$INPUT" ]; then break; fi
     echo "No $KIND at: ${INPUT:-<empty>}"
   done
+  while :; do
+    read -r -p "Compress audio, images, or both (auto-detect)? [a/i/b]: " answer || exit 130
+    case "$(printf '%s' "$answer" | tr '[:upper:]' '[:lower:]')" in
+      a | audio) MEDIA=audio; break ;;
+      i | image | images) MEDIA=images; break ;;
+      b | both | auto) MEDIA=auto; break ;;
+    esac
+    echo "Please type a for audio, i for images, or b for both."
+  done
+  EXTRA+=(--media "$MEDIA")
   out="$(default_output "$INPUT" "$KIND")"
-  read -r -e -p "Save the MP3s to [$out] (Enter keeps it): " answer || exit 130
+  read -r -e -p "Save the output to [$out] (Enter keeps it): " answer || exit 130
   answer="$(clean_path "$answer")"
   if [ -n "$answer" ]; then EXTRA+=(-o "$answer"); fi
 fi

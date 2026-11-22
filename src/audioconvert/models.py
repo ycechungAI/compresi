@@ -28,6 +28,12 @@ class Status(StrEnum):
     SKIPPED_DUPLICATE_TARGET = "skipped_duplicate_target"
     PLANNED = "planned"  # --dry-run only
     ERROR = "error"
+    # v0.2 image pipeline (spec §22)
+    IMAGE_COMPRESSED = "image_compressed"  # highest quality within the 1 MB budget
+    IMAGE_OPTIMIZED = "image_optimized"  # lossless Pillow re-write kept
+    IMAGE_PASSTHROUGH = "image_passthrough"  # source kept: cap and quality floor incompatible
+    SKIPPED_NOT_IMAGE = "skipped_not_image"
+    SKIPPED_ANIMATED_IMAGE = "skipped_animated_image"
 
 
 @dataclass(frozen=True, slots=True)
@@ -166,6 +172,98 @@ class FileResult:
     optimize: OptimizeResult | None
     validation: ValidationReport | None
     error: str | None  # one line, no traceback
+    elapsed_s: float
+
+
+class MediaKind(StrEnum):
+    AUDIO = "audio"
+    IMAGE = "image"
+
+
+@dataclass(frozen=True, slots=True)
+class ImageProbeInfo:
+    format: str  # Pillow format, e.g. "JPEG", "PNG", "WEBP"
+    mode: str  # Pillow mode, e.g. "RGB", "RGBA", "P"
+    width: int
+    height: int
+    n_frames: int
+    has_alpha: bool
+    has_icc: bool
+    has_exif: bool
+
+
+@dataclass(frozen=True, slots=True)
+class ImageParams:
+    format: Literal["jpeg", "png", "webp"]
+    width: int | None  # output width in px; None = source width before auto-downscale
+    height: int | None  # output height in px; None = source height
+    quality: int  # Pillow quality for jpeg/webp; ignored for png
+    subsampling: Literal[0, 1, 2]  # Pillow: 0=4:4:4, 1=4:2:2, 2=4:2:0
+    optimize: bool
+    keep_alpha: bool
+    scale: float = 1.0  # auto-downscale factor; 1.0 = none
+
+
+REFERENCE_IMAGE_PARAMS = ImageParams(
+    format="jpeg",
+    width=None,
+    height=None,
+    quality=95,
+    subsampling=0,
+    optimize=False,
+    keep_alpha=False,
+)  # D-015 (spec §22.1)
+
+
+@dataclass(frozen=True, slots=True)
+class ImageCandidateEval:
+    params: ImageParams
+    bytes: int  # encoded file size
+    ssim: float  # mean 8x8 tile SSIM vs the reference at the same dimensions
+    ssim_p10: float  # 10th-percentile tile SSIM (D-015)
+    ssim_min: float  # reported, not a guard
+    psnr_db: float
+    passed: bool
+    fail_reasons: tuple[str, ...]
+    optimize_fallback: bool = False
+
+
+@dataclass(frozen=True, slots=True)
+class ImageOptimizeResult:
+    chosen: ImageParams | None  # None = passthrough
+    reference: ImageCandidateEval
+    evaluations: tuple[ImageCandidateEval, ...]
+    fallback: Literal[
+        "none",
+        "passthrough_not_smaller",
+        "quality_floor",
+        "budget_unmet",
+        "min_side",
+        "validation_retry",
+    ]
+    target_bytes: int  # 1_000_000 by default (D-014)
+
+
+@dataclass(frozen=True, slots=True)
+class ImageValidationReport:
+    ok: bool
+    problems: tuple[str, ...]
+    format: str
+    width: int
+    height: int
+    mode: str
+
+
+@dataclass(frozen=True, slots=True)
+class ImageFileResult:
+    source: SourceFile
+    status: Status
+    image_probe: ImageProbeInfo | None
+    optimize: ImageOptimizeResult | None
+    validation: ImageValidationReport | None
+    out_path: Path | None
+    out_bytes: int | None
+    error: str | None
     elapsed_s: float
 
 

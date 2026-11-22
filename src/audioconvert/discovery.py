@@ -24,6 +24,8 @@ AUDIO_EXTS = frozenset(
 # Video containers are probed only with --include-video. `mp4` is in AUDIO_EXTS because it is a
 # common audio container; probing decides whether a given mp4 is video.
 VIDEO_EXTS = frozenset({"mkv", "mov", "webm", "avi", "m4v", "wmv", "flv", "ts", "mts"})
+# v0.2 image allowlist (spec §22.2). HEIC/AVIF are absent: no new dependency (invariant 11).
+IMAGE_EXTS = frozenset({"jpg", "jpeg", "png", "webp", "tif", "tiff", "bmp", "gif"})
 
 # Always skipped by name (spec §7.1). The leading-dot rule already covers it; kept for clarity.
 _WORK_DIR_NAME = ".audioconvert"
@@ -57,6 +59,7 @@ def discover(
     exclude: Iterable[Path] = (),
     include_video: bool = False,
     stats: DiscoveryStats | None = None,
+    media: str = "audio",
 ) -> Iterator[SourceFile]:
     """Yield every file to probe, in a deterministic order.
 
@@ -91,6 +94,7 @@ def discover(
         excluded=excluded,
         visited=visited,
         counters=counters,
+        media=media,
     )
 
 
@@ -105,6 +109,7 @@ def _walk(
     excluded: tuple[Path, ...],
     visited: set[tuple[int, int]],
     counters: DiscoveryStats,
+    media: str,
 ) -> Iterator[SourceFile]:
     """`directory` is already resolved; `rel_dir` is its path relative to the input root."""
     if _is_under(directory, excluded):
@@ -142,6 +147,7 @@ def _walk(
                     excluded=excluded,
                     visited=visited,
                     counters=counters,
+                    media=media,
                 )
             continue
         if not entry.is_file(follow_symlinks=follow_symlinks):
@@ -149,7 +155,13 @@ def _walk(
 
         if not probe_all:
             ext = _extension(name)
-            if ext not in AUDIO_EXTS and not (include_video and ext in VIDEO_EXTS):
+            if media == "images":
+                allowed = IMAGE_EXTS
+            elif media == "auto":
+                allowed = AUDIO_EXTS | IMAGE_EXTS | (VIDEO_EXTS if include_video else frozenset())
+            else:
+                allowed = AUDIO_EXTS | (VIDEO_EXTS if include_video else frozenset())
+            if ext not in allowed:
                 counters.ignored_by_extension += 1
                 continue
 
