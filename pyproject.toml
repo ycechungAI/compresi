@@ -63,8 +63,15 @@ files = ["src"]
 # Third-party packages without type stubs (spec §19). Doctor imports them dynamically,
 # so these overrides only matter for code that imports them statically.
 [[tool.mypy.overrides]]
-module = ["visqol.*", "soxr.*", "mutagen.*", "sklearn.*", "joblib.*"]
+module = ["visqol.*", "soxr.*", "mutagen.*", "sklearn.*", "joblib.*",
+          "scipy.*", "torch.*", "transformers.*"]
 ignore_missing_imports = true
+
+# Mutagen/Pillow expose partially untyped APIs; the calls are checked at runtime by tests.
+[[tool.mypy.overrides]]
+module = ["audioconvert.post.tags", "audioconvert.post.art", "audioconvert.post.repack",
+          "audioconvert.pipeline", "audioconvert.validate.decoders"]
+disable_error_code = ["no-untyped-call", "no-any-return"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

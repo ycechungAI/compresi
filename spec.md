@@ -3,7 +3,7 @@
 > **Status:** Draft v1.3 · 2026-11-22 (Phase 0 gate T0.7: facts F1–F14 reconciled, decisions D-001–D-009; search review: fact F15, decisions D-010–D-013; image pipeline and media modes: D-014; image thresholds: facts F16–F19 reconciled by D-015)
 > **This file is the source of truth.** Implementation agents follow it to the letter. Any change to behaviour, defaults, thresholds or public interfaces needs an **[OPUS]** review and an entry in `docs/decisions.md` (see `agents.md`).
 > Companion files: `agents.md` (how agents work on this repo, which model does what), `todo.md` (phased task list).
-> **Roadmap:** image compression + audio/image/auto selection (§22, todo P11) is shipped as **v0.3.0** (D-017); earlier plan documents call it v0.2. The picker/size-filter/standalone-app phase (todo P12) was labelled v0.3 in those documents and is not built. The audio-only pipeline described in §1–§21 is not present in this checkout.
+> **Roadmap:** image compression + audio/image/auto selection (§22, todo P11) is shipped as **v0.3.0** (D-017); earlier plan documents call it v0.2. The picker/size-filter/standalone-app phase (todo P12) was labelled v0.3 in those documents and is not built. Audio conversion (§1–§21) is wired into the runner and CLI; the CED gate needs the `ml` extra, and the `--classifier heuristic` fallback works without torch.
 
 ---
 

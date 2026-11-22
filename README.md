@@ -7,7 +7,7 @@ compresi converts music to the smallest fully standard MP3 that sounds as good a
 
 From v0.2 it also compresses images, in a separate Python-only pipeline (Pillow + numpy): every image is written at the highest quality that fits within **1 MB (1,000,000 bytes)**, downscaling only when needed, without dropping transparency or visible quality. You choose audio, images, or both (`--media auto`, which does images first). The plan is in spec.md §22 and todo.md P11.
 
-**Status: v0.3.0 — image compression.** Setup, the environment check and **image compression** work (`audioconvert convert PATH --media images`). Audio conversion is still not wired up (todo.md T6.4): `--media audio` and `--media auto` refuse audio files with a "T6.4" message until then. The Python package and CLI are still named `audioconvert`.
+**Status: v0.3.0 — image and audio compression.** Both pipelines are wired: `audioconvert convert PATH --media images`, `--media audio` or `--media auto` (images first, then audio). Audio conversion with the default CED music gate needs the ML extra (`uv sync --all-extras`); `--classifier heuristic` works without torch. The Python package and CLI are still named `audioconvert`.
 
 ## Setup (macOS)
 
