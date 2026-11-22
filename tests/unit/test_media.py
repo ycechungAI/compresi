@@ -99,12 +99,17 @@ def test_runner_images_mode_processes_only_images(
     assert {r.status for r in again.images} == {Status.SKIPPED_UP_TO_DATE}
 
 
-def test_runner_refuses_audio_work_until_t64(tmp_path: Path) -> None:
+def test_runner_audio_mode_probes_and_skips_undecodable(tmp_path: Path) -> None:
     folder = tmp_path / "audio_only"
     folder.mkdir()
     (folder / "song.flac").write_bytes(b"x" * 10)
-    with pytest.raises(NotImplementedError, match="T6.4"):
-        runner.run_convert(folder, tmp_path / "out", Settings(media="auto", jobs=1))
+    summary = runner.run_convert(
+        folder,
+        tmp_path / "out",
+        Settings(media="auto", jobs=1, classifier="heuristic"),
+    )
+    assert len(summary.audio) == 1
+    assert summary.audio[0].status is Status.SKIPPED_NOT_AUDIO
 
 
 def test_runner_excludes_output_folder_inside_input(tmp_path: Path) -> None:

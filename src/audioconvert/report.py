@@ -65,6 +65,20 @@ def render_convert(summary: RunSummary, console: Console) -> None:
             opt.fallback if opt else "-",
         )
     console.print(table)
+    if summary.audio:
+        atable = Table(title="audioconvert convert (audio)")
+        atable.add_column("File", overflow="fold")
+        atable.add_column("Status")
+        atable.add_column("Bytes", justify="right")
+        atable.add_column("Error")
+        for audio_row in summary.audio:
+            atable.add_row(
+                escape(audio_row.source.rel_path.as_posix()),
+                audio_row.status.value,
+                str(audio_row.out_bytes or "-"),
+                escape(audio_row.error or ""),
+            )
+        console.print(atable)
     total_in = sum(r.source.size_bytes for r in summary.images)
     total_out = sum(r.out_bytes or 0 for r in summary.images)
     console.print(
@@ -109,6 +123,21 @@ def write_report(
                 "validation_problems": list(r.validation.problems) if r.validation else [],
                 "error": r.error,
                 "elapsed_s": round(r.elapsed_s, 3),
+            }
+        )
+    for audio_row in summary.audio:
+        files.append(
+            {
+                "media": "audio",
+                "source": str(audio_row.source.path),
+                "status": audio_row.status.value,
+                "decision": (
+                    audio_row.classification.decision.value if audio_row.classification else None
+                ),
+                "out": str(audio_row.out_path) if audio_row.out_path else None,
+                "out_bytes": audio_row.out_bytes,
+                "error": audio_row.error,
+                "elapsed_s": round(audio_row.elapsed_s, 3),
             }
         )
     total_in = sum(r.source.size_bytes for r in summary.images)

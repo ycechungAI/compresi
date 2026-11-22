@@ -8,6 +8,7 @@ from rich.console import Console
 
 from audioconvert import report, runner, tools
 from audioconvert.config import Settings
+from audioconvert.errors import MissingToolError
 from audioconvert.models import Status
 
 app = typer.Typer(
@@ -105,10 +106,15 @@ def convert(
     except NotImplementedError as exc:
         typer.echo(f"audioconvert convert: {exc}", err=True)
         raise typer.Exit(code=2) from exc
+    except MissingToolError as exc:
+        typer.echo(f"audioconvert convert: {exc}", err=True)
+        raise typer.Exit(code=3) from exc
     report.render_convert(summary, Console())
     if report_path is not None:
         report.write_report(summary, settings, source, out, report_path)
-    if any(r.status is Status.ERROR for r in summary.images):
+    if any(r.status is Status.ERROR for r in summary.images) or any(
+        r.status is Status.ERROR for r in summary.audio
+    ):
         raise typer.Exit(code=1)
 
 
