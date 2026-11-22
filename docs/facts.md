@@ -36,6 +36,12 @@ in `.spike_work/search_review/`; its setup paragraph says what it does and does 
 | F13 | Xing frame and byte counts vs scanned frames | For LAME **file** output: tag frames field = scanned frames − 1 (the tag frame is not counted); tag bytes field = file size (tag frame included). 16/16 cases. Stdout output has no tag. Details: F13 | T0.3 | 2026-10-19 | done |
 | F14 | Installed LAME version | **4.0** (Homebrew; July 2026), not 3.100.x. **Regression signature present for `-q 0`/`-q 2` in CBR 128 and ABR 128** on 3 of 4 synthetic signals (Δ MOS −0.14 to −0.55 vs `-q 4`, same bytes in CBR); VBR unaffected. The reference's default `-q 3` is bit-identical to explicit `-q 3` and equals `-q 4` within 0.003 on 3 of 4 signals but is 0.084 lower on `music_stereo`. No LAME 3.100 to compare, so the reference itself: **inconclusive/borderline**. Details: F14, F14b (step 6: LAME 3.100 and 4.0 give bit-identical decoded PCM for `-b 128`; the `-q 0`/`-q 2` dips are in 3.100 too) | T0.3 | 2026-10-19 | done; decided in D-001 (reference `-b 128 -q 4`) |
 | F15 | Why VBR rarely beats CBR 128 at ViSQOL parity (search-space review after the P1 hand run; **real music**, 17 tracks) | **An encoder property, not a measurement artefact.** At the reference's whole-file size, LAME 4.0 `-V` at the pinned lowpass scores 0.023 below the reference (median; below it on 14/17 tracks), and every 10 % of bytes saved costs another 0.022. Noise is far smaller (re-run 0; frame phase ≤ 0.005 per excerpt). The excerpts are **lenient**, not strict: high-V VBR fails in quiet intros and outros that hardest/loudest/spread never pick, so v1.1's three VBR picks are all below parity over the whole track (mean dq −0.022, ≤ −0.039, −0.075). G2's 1.0 dB rejects LAME's own default `-b 128` on 2/15 tracks, and ViSQOL already penalises what G2 flags (corr 0.95 with the 12 kHz+ band). **ABR 128** (`--abr 128 -q 4`, pinned lowpass) is −4.4 % in size at whole-track dq −0.016 (medians over the 15 tracks with whole-track data; −4.5 % over all 17). Details: F15 | search-review session (opus) | 2026-10-19 | done; decided in D-010–D-013 |
+| F16 | Image 1 MB feasibility on the local photo corpus | **Measured (T11.1, 6 photos, canonical SSIM constants).** At original size, 2/6 images fit ≤1,000,000 B at q75 (959,058–788,586 B, SSIM8 0.989–0.996); the other 4 need downscaling to scale 0.3–0.8. The provisional 0.98 SSIM floor **is reachable** on all 6 with the ASAP-preserving scale loop and longest sides 1,474–4,912 px (≥1024). Details: F16–F19 | T11.1 `scripts/spike_image.py` | 2026-11-22 | done |
+| F17 | Image quality/bytes curve with a proper SSIM metric | **Measured (T11.1).** q95→45 step 10, subsampling 0/1/2; at original size bytes fall e.g. 4,905,724→1,184,456 (DSC08364) and SSIM8 0.9988→0.9851, SSIM8 p10 0.9971→0.9654, SSIM16 0.9990→0.9870, PSNR 48.36→36.44 dB. **Gaussian-window SSIM is systematically lower than tile SSIM** at the same encode (0.9734 vs 0.9889 for DSC07722 q75; 0.9375 vs 0.9853 for DSC08364's chosen q55/sub2). Min tile SSIM can be as low as 0.50 on detailed images — use p10, not min, as a guard. Details: F17 | T11.1 | 2026-11-22 | done; **metric choice escalated to T11.2** |
+| F18 | Pillow preserve/drop behaviour for alpha, palette and ICC | **Measured (T11.1).** RGBA PNG → PNG/WEBP keeps alpha (RGBA mode); JPEG refuses RGBA and P modes. Palette PNG → PNG keeps P mode/16 colours; WEBP converts to RGB (alpha lost). ICC survives JPEG and WEBP when passed explicitly, is dropped by PNG. **JPEG `optimize=True` fails with `OSError: broken data stream` on high-entropy synthetic images** (400×300 noise) but works on real corpus photos; the spike falls back to `optimize=False` and records it. Details: F18 | T11.1 | 2026-11-22 | done; **escalated to T11.2/T11.4** |
+| F19 | Downscale step and minimum-side behaviour | **Measured (T11.1).** Scale loop (1.0, 0.9, …, 0.15) with round(w·s), round(h·s), LANCZOS: first passing scale 1.0 (2/6), 0.8, 0.4, 0.3, 0.3. Aspect-ratio delta ≤0.0012; smallest output 1,474×979 (longest side 1,474 ≥ 1024). All 6 pass at the reported floor without hitting the min-side cutoff. Details: F19 | T11.1 | 2026-11-22 | done |
+| F20 | Camera MPO photos and the animated-image rule | **Measured 2026-11-22 (T11.3 smoke test).** Pillow reports `format="MPO"`, `n_frames=2`, `is_animated=True` for real camera JPEGs (e.g. DSC08364.JPG) because they embed a second frame. A blanket `n_frames > 1` rule skipped them as animated. Treat MPO as a still JPEG (first frame); skip only GIF/TIFF with `n_frames > 1`. | T11.3 smoke test | 2026-11-22 | done; decided in D-016 |
+| F21 | Full local image corpus run (image half of the v0.2 gate) | **Measured 2026-11-22:** 57 images, 241,140,513 B → 53,733,453 B (−77.7 %); all 57 `image_compressed`, 0 errors, 0 validation problems, 0 shortfalls; max output 999,793 B, min 727,431 B. All source SHA-256 unchanged; 2 `.mp4` files ignored; no temp leftovers. Wall time 23m32s with `-j 4`. | `audioconvert convert <corpus> -o <temp> --media images -j 4` | 2026-11-22 | done |
 
 ## Environment at last measurement
 
@@ -800,3 +806,45 @@ Nothing here contradicts the spec. The first row bears on how §7.2's reasons ar
 - **24-bit → 16-bit dither is deterministic.** Two decodes of one 48 kHz/24-bit WAV through the chain are identical, so analysis and the final encode see the same samples.
 - **`decode_mp3_bytes` on a LAME stdout stream reproduces F5.** 4 s of stereo noise, `-V 5 -q 4`, no tag: lag +1105 (FFT cross-correlation), 178 560 samples back for 176 400 in (+2 160), mono and stereo alike.
 - **Block structure of the streamed decode.** A 3.4 s, 48 kHz, 24-bit WAV streams as blocks of 44 100, 44 100, 44 100 and 17 640 frames (`ceil(3.4)` = 4).
+
+---
+
+## F16–F19 · Image compression spike (T11.1, 2026-11-22)
+
+Re-runnable: `uv run python scripts/spike_image.py --limit 6 --gaussian-limit 1`. Outputs: `docs/spikes/image.json` (full numbers) and `docs/spikes/image_report.md` (all tables). Local corpus: `/Users/ycechung/Pictures/MID img/compress img` (~50 JPEGs, 2–7 MB, 12–16 MP, plus two `.mp4` files ignored by the image allowlist). **Local only, never commit.** The six sampled images are spread across the sorted file list.
+
+**Method.** Pillow 13.0.0, numpy 2.5.4, Python 3.13.18, no subprocess. Reference per spec §22.1: source encoded at q95 / subsampling 0 / `optimize=False` and decoded. SSIM: uniform non-overlapping 8×8 and 16×16 tiles on RGB float32 pixels in [0,255] with canonical 8-bit constants `C1=(0.01·255)²=6.5025`, `C2=(0.03·255)²=58.5225` — an early quick spike used `[0,1]` constants on `[0,255]` pixels and is superseded. A Gaussian-window (σ=1.5, 11×11-equivalent) SSIM is computed on chosen candidates as a cross-check. PSNR: `10·log10(255²/(MSE+1e-12))`.
+
+**F16 — feasibility.** At original size, 2/6 images fit ≤1,000,000 B: DSC07722 q75/sub2 959,058 B / SSIM8 0.9889, and DSC07939 q75/sub2 788,586 B / 0.9962. The four larger/denser ones need downscaling to scale 0.3–0.8. No image failed at the reported 0.98 floor above the 1024 px minimum side. The earlier quick spike (non-canonical constants) had suggested the floor was unreachable; the full spike disproves that.
+
+**F17 — quality/bytes curves (original size, sub 4:2:0).** Example DSC08364 (6,356,992 B source): q95 4,905,724 B / SSIM8 0.9988 / p10 0.9971 / min 0.9605 / PSNR 48.36 dB; q85 2,709,469 / 0.9947 / 0.9876 / 0.8862 / 41.09; q75 1,995,199 / 0.9920 / 0.9809 / 0.8342 / 39.32; q65 1,616,790 / 0.9897 / 0.9758 / 0.8180 / 38.17; q55 1,361,178 / 0.9875 / 0.9706 / 0.7776 / 37.27; q45 1,184,456 / 0.9851 / 0.9654 / 0.7273 / 36.44. Encode time ≈0.05–0.09 s per 12–16 MP image.
+
+**F18 — formats.** RGBA PNG → PNG and WEBP keep alpha (RGBA mode); JPEG refuses RGBA and P modes (`cannot write mode RGBA/P as JPEG`). Palette PNG → PNG keeps mode P with 16 colours; WEBP converts to RGB and loses palette/alpha. ICC survives JPEG and WEBP when passed via `icc_profile`, is dropped by PNG. **`optimize=True` on JPEG fails with `OSError: broken data stream when writing image file` on high-entropy synthetic images** (400×300 noise; also emits "Suspension not allowed here"), but works on all real corpus photos (verified at q75/sub2 on DSC08364 and DSC07939). A gradient image at the same size works with `optimize=True`, so the trigger is content entropy, not size alone. The spike catches `OSError`, falls back to `optimize=False` and records `optimize_fallback=True`.
+
+**F19 — downscale.** Scale sequence (1.0, 0.9, …, 0.15), `w=round(W·s)`, `h=round(H·s)`, LANCZOS; stop at the first scale with a passing candidate; minimum longest side 1024. First passing scales: 1.0 (DSC07722, DSC07939), 0.8 (DSC08364), 0.4 (20180522), 0.3 (20180608, DSC08021). Aspect-ratio delta ≤0.0012; longest sides 1,474–4,912 px. Chosen examples: DSC08021 at 0.3 → 1,474×979, q95/sub0, 745,302 B, SSIM8 1.0000; DSC08364 at 0.8 → 3,930×2,611, q55/sub2, 980,114 B, SSIM8 0.9853.
+
+**Escalations for T11.2 [OPUS] — this spike changed no threshold:**
+1. **Metric choice.** Gaussian-window SSIM is systematically lower than tile SSIM at the same encode (DSC07722 q75: 0.9734 vs 0.9889; DSC08364 chosen: 0.9375 vs 0.9853). A 0.98 floor means very different things under the two metrics. Decide the production metric and re-derive the floor.
+2. **Guard statistic.** Minimum tile SSIM ranges 0.50–0.97 and would reject otherwise-passing candidates on detailed images; prefer mean + p10 (0.88–0.99), not min. §22.1's "ssim" wording needs an OPUS decision on which statistic feeds the floor.
+3. **`optimize=True` fallback.** Production code must accept and fall back on `OSError: broken data stream` (F18); §22.4 currently says `optimize=True` unconditionally.
+4. **Downscaling extent.** Two photos needed scale 0.3–0.4 (≈1,500–2,100 px longest side) to meet the 0.98 tile floor under 1 MB. The 1024 px floor was never hit, but the resolution-vs-quality trade-off needs an OPUS call.
+
+---
+
+## F21 · Full local image corpus run (2026-11-22, v0.2 gate image half)
+
+Command: `uv run audioconvert convert "/Users/ycechung/Pictures/MID img/compress img" -o <temp out> --media images -j 4 --report <temp out>/report.json`. **Local corpus, never commit.** Output went to a temp folder outside the corpus; sources were hashed before and after.
+
+| Metric | Result |
+|---|---|
+| Images processed | 57 (2 `.mp4` ignored by extension) |
+| Bytes in → out | 241,140,513 → 53,733,453 (−77.7 %) |
+| Statuses | 57 × `image_compressed`; 0 errors; 0 shortfalls (`fallback=none` for all) |
+| Output size | min 727,431 B, max 999,793 B — **all ≤ 1,000,000** (invariant 13) |
+| Validation | 0 files with validation problems |
+| Source integrity | all 59 source SHA-256 identical before/after (invariant 1) |
+| Temp files | 0 leftovers in `OUT/.audioconvert/tmp/` |
+| Wall time | 23m32s with 4 workers (≈25 s/image wall, no image runtime target in spec) |
+
+This is the image half of T11.7. The audio acceptance criteria A1–A7 in that gate were **not** run here: the user confirmed the audio side is handled separately and asked that it not be modified.
+
