@@ -70,7 +70,8 @@ ignore_missing_imports = true
 # Mutagen/Pillow expose partially untyped APIs; the calls are checked at runtime by tests.
 [[tool.mypy.overrides]]
 module = ["audioconvert.post.tags", "audioconvert.post.art", "audioconvert.post.repack",
-          "audioconvert.pipeline", "audioconvert.validate.decoders"]
+          "audioconvert.pipeline", "audioconvert.validate.decoders",
+          "audioconvert.classify.ced"]
 disable_error_code = ["no-untyped-call", "no-any-return"]
 
 [tool.pytest.ini_options]

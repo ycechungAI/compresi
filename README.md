@@ -5,7 +5,7 @@ compresi converts music to the smallest fully standard MP3 that sounds as good a
 - For each track it tries LAME VBR settings and one ABR 128 setting, scores every candidate with ViSQOL v3 plus two guard metrics, and keeps the smallest one that passes.
 - Source files are never modified.
 
-From v0.2 it also compresses images, in a separate Python-only pipeline (Pillow + numpy): every image is written at the highest quality that fits within **1 MB (1,000,000 bytes)**, downscaling only when needed, without dropping transparency or visible quality. You choose audio, images, or both (`--media auto`, which does images first). The plan is in spec.md §22 and todo.md P11.
+From v0.3 it also compresses images, in a separate Python-only pipeline (Pillow + numpy): every image is written at the highest quality that fits within **1 MB (1,000,000 bytes)**, downscaling only when needed, without dropping transparency or visible quality. You choose audio, images, or both (`--media auto`, which does images first). The plan is in spec.md §22 and todo.md P11.
 
 **Status: v0.3.0 — image and audio compression.** Both pipelines are wired: `audioconvert convert PATH --media images`, `--media audio` or `--media auto` (images first, then audio). Audio conversion with the default CED music gate needs the ML extra (`uv sync --all-extras`); `--classifier heuristic` works without torch. The Python package and CLI are still named `audioconvert`.
 
@@ -29,10 +29,20 @@ Options:
 ```bash
 ./run.sh ~/Music/Album            # a folder: every audio file in it and in its subfolders
 ./run.sh song.flac -o ~/Desktop   # a single file, output to another folder
-./run.sh                          # asks: file or folder, where it is, and where the MP3s go
+./run.sh                          # asks: file/folder, location, then audio/images/both
+```
+
+Direct CLI (all options from `spec.md` §4.2):
+
+```bash
+uv run audioconvert convert ~/Pictures/Photos -o ~/Pictures/out --media images -r
+uv run audioconvert convert ~/Music/Album -o ~/Music_mp3 --media audio
+uv run audioconvert convert ~/Library -o ~/compressed --media auto -j 4   # images first, then audio
 ```
 
 By default, output goes next to a file, or into `<FOLDER>_mp3` for a folder. Any `audioconvert convert` option can follow the path; `./run.sh --help` lists them.
+
+The default audio gate is CED-mini; the pinned weights download once on first use, so the first CED run needs internet access. On an offline machine use `--classifier heuristic` (no download, no torch).
 
 ## Roadmap
 

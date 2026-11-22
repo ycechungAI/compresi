@@ -24,14 +24,22 @@ class CedClassifier:
         self._torch = torch
         self.device = device or ("mps" if torch.backends.mps.is_available() else "cpu")
         self.name = f"ced-mini@{revision}"
-        self._extractor = AutoFeatureExtractor.from_pretrained(model, revision=revision)
-        self._model = (
-            AutoModelForAudioClassification.from_pretrained(
+        try:
+            self._extractor = AutoFeatureExtractor.from_pretrained(
                 model, revision=revision, trust_remote_code=True
             )
-            .to(self.device)
-            .eval()
-        )
+            self._model = (
+                AutoModelForAudioClassification.from_pretrained(
+                    model, revision=revision, trust_remote_code=True
+                )
+                .to(self.device)
+                .eval()
+            )
+        except OSError as exc:
+            raise MissingToolError(
+                f"CED model {model} is not available locally ({exc}). The one-time download "
+                "needs internet access; on an offline machine use --classifier heuristic."
+            ) from exc
         loaded = tuple(self._model.config.id2label[i] for i in range(527))
         if loaded != AUDIOSET_LABELS:
             raise ClassifierError("CED label list differs from the vendored list")
