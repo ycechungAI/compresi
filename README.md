@@ -1,77 +1,161 @@
 # compresi
 
-compresi converts music to the smallest fully standard MP3 that sounds as good as a 128 kbps CBR encode.
-- It skips anything that isn't music, using a neural classifier (CED-mini).
-- For each track it tries LAME VBR settings and one ABR 128 setting, scores every candidate with ViSQOL v3 plus two guard metrics, and keeps the smallest one that passes.
-- Source files are never modified.
+compresi compresses two kinds of files, in two independent pipelines:
 
-From v0.3 it also compresses images, in a separate Python-only pipeline (Pillow + numpy): every image is written at the highest quality that fits within **1 MB (1,000,000 bytes)**, downscaling only when needed, without dropping transparency or visible quality. You choose audio, images, or both (`--media auto`, which does images first). The plan is in spec.md §22 and todo.md P11.
+- **Audio:** converts music to the smallest fully standard MP3 that sounds as good as a 128 kbps CBR encode. Non-music audio (podcasts, voice memos, sound effects) is skipped by a music gate. LAME VBR/ABR candidates are scored with ViSQOL v3 plus treble and stereo guards.
+- **Images (v0.3):** writes every image at the highest quality that fits a hard **1 MB (1,000,000 bytes)** budget, downscaling only when needed. Alpha and ICC survive; EXIF/XMP/IPTC are dropped.
 
-**Status: v0.3.0 — image and audio compression.** Both pipelines are wired: `audioconvert convert PATH --media images`, `--media audio` or `--media auto` (images first, then audio). Audio conversion with the default CED music gate needs the ML extra (`uv sync --all-extras`); `--classifier heuristic` works without torch. The Python package and CLI are still named `audioconvert`.
+**Source files are never modified.** Outputs go to a separate folder, are validated before being written, and are installed atomically.
 
-## Setup (macOS)
+> Status: **v0.3.0**. Both pipelines are wired. The Python package and CLI are still named `audioconvert`.
+
+---
+
+## 1. Fresh-clone setup (macOS)
 
 ```bash
+git clone https://github.com/ycechungAI/compresi.git
+cd compresi
 ./build.sh
 ```
 
-`build.sh` does the following:
-- installs whatever is missing: Homebrew `ffmpeg`, `lame`, `mpg123`, `mp3val` and `uv`; Python 3.13; the locked Python packages;
-- repairs a broken environment;
-- finishes with `audioconvert doctor`.
+`build.sh` is idempotent — safe to re-run. It:
 
-Options:
-- `./build.sh --check` only reports problems.
-- `./build.sh --update` upgrades the tools and packages, and rolls the package upgrade back if the fast tests fail.
+- installs missing Homebrew tools (`ffmpeg`, `lame`, `mpg123`, `mp3val`) and `uv`;
+- installs Python 3.13 (the system Python 3.15 has no torch wheels) and pins it in `.python-version`;
+- runs `uv sync --all-extras --locked` — includes the CED music gate extras;
+- finishes with `audioconvert doctor` (exit 3 means a required tool/dependency is missing).
 
-After a dependency upgrade (for example a Dependabot bump), verify everything with:
+Other modes:
 
 ```bash
-./test.sh            # lint, format, types, fast tests, doctor, CLI help
-./test.sh --smoke    # ... plus real image + audio conversions on generated fixtures
+./build.sh --check    # report problems without changing anything
+./build.sh --update   # upgrade tools/packages; rolls the package upgrade back if tests fail
+```
+
+If Homebrew is missing, install it from https://brew.sh first.
+
+---
+
+## 2. Everyday use
+
+### Interactive wrapper
+
+```bash
+./run.sh                          # asks: file or folder → location → audio / images / both → output folder
+./run.sh ~/Music/Album            # folder (recursive) — add --media images or --media audio
+./run.sh song.flac -o ~/Desktop   # single file
+./run.sh --help
+```
+
+### Direct CLI
+
+**You must pass `--media`** — the default is `audio`.
+
+```bash
+# Images: folder, recursive, 4 workers
+uv run audioconvert convert ~/Pictures/Photos -o ~/Pictures/out --media images -r -j 4
+
+# Audio: default CED gate (first run downloads the pinned model weights)
+uv run audioconvert convert ~/Music/Album -o ~/Music_mp3 --media audio
+
+# Audio without torch / without internet: use the heuristic gate
+uv run audioconvert convert ~/Music/Album -o ~/Music_mp3 --media audio --classifier heuristic
+
+# Both: images are processed first, then audio
+uv run audioconvert convert ~/Library -o ~/compressed --media auto -r -j 4
+
+# Preview without writing outputs
+uv run audioconvert convert ~/Pictures/Photos --media images -r --dry-run
+```
+
+Useful options (full list in `spec.md` §4.2 or `uv run audioconvert convert --help`):
+
+| Option | Meaning |
+|---|---|
+| `-o, --output PATH` | Output folder (default: next to a file, `<FOLDER>_mp3` for a folder). |
+| `-r, --recursive` | Descend into subfolders. |
+| `--media audio\|images\|auto` | Which pipeline(s) to run. `auto` does images first. |
+| `--effort fast\|normal\|max` | Search effort for both pipelines (default `normal`). |
+| `-j, --jobs N` | Parallel workers (both pipelines). |
+| `--image-format jpeg\|png\|webp` | Image output format (alpha/palette sources keep PNG/WebP). |
+| `--image-width`, `--image-height` | Explicit output dimensions (aspect ratio preserved if only one is given). |
+| `--image-min-side PX` | Smallest allowed longest side when downscaling (default 1024). |
+| `--report PATH` | Write the JSON report there instead of the default. |
+| `--overwrite`, `--force` | Replace an existing target / ignore the resume manifest. |
+| `--classifier ced\|heuristic` | CED-mini (needs ML extras + one-time download) or the torch-free fallback. |
+
+Outputs: audio becomes lowercase `.mp3`; image re-encodes use `.jpg`/`.png`/`.webp`; passthrough files keep their suffix. The state folder `OUT/.audioconvert/` holds the SQLite manifest, temporary files and the default report. Re-running the same command skips up-to-date files as `SKIPPED_UP_TO_DATE`.
+
+---
+
+## 3. Verify after a dependency upgrade (Dependabot)
+
+Always validate the new lockfile before pushing. The one-command check is:
+
+```bash
+./test.sh            # build.sh --check, ruff, format check, mypy, fast tests, CLI help
+./test.sh --smoke    # all of the above + real image and audio conversions
 ./test.sh --all-tests
 ```
 
-`--smoke` generates a temporary photo and WAV, compresses them, checks the image output is ≤ 1 MB and actually compressed, checks an MP3 was written, and confirms the sources were not modified. It uses the heuristic audio gate, so no model download is needed.
+`--smoke` generates a temporary photo and WAV, compresses them, asserts the image was actually compressed to **≤ 1 MB**, asserts an MP3 was written, and compares source hashes before/after. It uses the heuristic audio gate, so no model download or network is needed. It is the fastest way to tell whether a dependency bump broke compresi.
 
-## Use
-
-```bash
-./run.sh ~/Music/Album            # a folder: every audio file in it and in its subfolders
-./run.sh song.flac -o ~/Desktop   # a single file, output to another folder
-./run.sh                          # asks: file/folder, location, then audio/images/both
-```
-
-Direct CLI (all options from `spec.md` §4.2):
+### Fixing a Dependabot alert (example: transitive setuptools)
 
 ```bash
-uv run audioconvert convert ~/Pictures/Photos -o ~/Pictures/out --media images -r
-uv run audioconvert convert ~/Music/Album -o ~/Music_mp3 --media audio
-uv run audioconvert convert ~/Library -o ~/compressed --media auto -j 4   # images first, then audio
+# 1. See what is vulnerable and which version fixes it
+gh api repos/ycechungAI/compresi/dependabot/alerts \
+  --jq '.[] | {package: .dependency.package.name,
+               vulnerable: .security_advisory.vulnerabilities[0].vulnerable_version_range,
+               patched: .security_advisory.vulnerabilities[0].first_patched_version.identifier}'
+
+# 2. Upgrade just that package in the lockfile
+uv lock --upgrade-package setuptools
+uv sync --all-extras --locked
+
+# 3. Verify compresi still works
+./test.sh --smoke
+
+# 4. Commit and push
+git add uv.lock CHANGELOG.md && git commit -m "security: upgrade setuptools" && git push
 ```
 
-By default, output goes next to a file, or into `<FOLDER>_mp3` for a folder. Any `audioconvert convert` option can follow the path; `./run.sh --help` lists them.
+For a general upgrade use `./build.sh --update` (it runs the fast tests and rolls `uv.lock` back if they fail). GitHub rescans the pushed lockfile asynchronously, so the alert may stay open for a while; if the locked version is at or above `first_patched_version`, it is fixed and can be dismissed as such.
 
-The default audio gate is CED-mini; the pinned weights download once on first use, so the first CED run needs internet access. On an offline machine use `--classifier heuristic` (no download, no torch).
+### Manual checks (same as `test.sh` without the smoke)
 
-## Roadmap
+```bash
+uv run ruff check . && uv run ruff format --check .
+uv run mypy src
+uv run pytest -m "not ml and not slow" -q
+./build.sh --check
+```
 
-Image compression (shipped as **v0.3.0**, originally planned as v0.2; todo.md P11):
-- image compression to a hard 1 MB budget at the highest quality that fits, with downscaling as needed;
-- `--media audio|images|auto`: ask for audio, images or both; `auto` processes images before audio;
-- `--image-format`, `--image-width`, `--image-height` and the same run options as audio.
+---
 
-Still planned — picker, size filter and standalone apps (todo.md P12, originally labelled v0.3):
-- a native file/folder picker;
-- a file-size filter (all files, larger than, smaller than);
-- standalone apps for macOS, Windows and Linux (arm64 and x86_64) with everything built in, meant to keep working with minimal updates.
+## 4. Troubleshooting
 
-The plan is in [todo.md](todo.md), phases P11 and P12.
+- **`audioconvert convert: torch/transformers … uv sync --all-extras`** — the default CED gate needs the ML extras. Run `./build.sh`, or pass `--classifier heuristic`.
+- **CED model unavailable / Hugging Face unreachable** — the one-time pinned-weight download needs internet. Use `--classifier heuristic` offline. The loader prints this hint instead of a traceback.
+- **`Required dependencies missing` from doctor** — a Homebrew tool is absent or broken; re-run `./build.sh`.
+- **A file was not converted** — check the JSON report's `status`/`error`; common reasons are `skipped_not_music`, `skipped_animated_image`, `skipped_up_to_date` or a shortfall where the 1 MB cap and quality floor could not both be met.
 
-## Documents
+---
 
-- [spec.md](spec.md): what to build; the source of truth.
-- [todo.md](todo.md): phased task list.
-- [docs/facts.md](docs/facts.md): measured facts.
-- [docs/decisions.md](docs/decisions.md): decision log.
-- [agents.md](agents.md): how AI coding agents work on this repo.
+## 5. Roadmap
+
+Shipped in v0.3.0 (todo.md P11): image compression to a 1 MB budget, `--media audio|images|auto`, image size/format options, and the audio pipeline.
+
+Still planned (todo.md P12, originally labelled v0.3): native file/folder picker, file-size filter, and standalone apps for macOS, Windows and Linux (arm64 and x86_64) with everything bundled.
+
+---
+
+## 6. Documents
+
+- [spec.md](spec.md) — what to build; the source of truth (§22 is the image pipeline).
+- [todo.md](todo.md) — phased task list and gates.
+- [docs/facts.md](docs/facts.md) — measured facts (F16–F21 are the image measurements).
+- [docs/decisions.md](docs/decisions.md) — decision log (D-014–D-017 cover v0.3).
+- [CHANGELOG.md](CHANGELOG.md) — release notes.
+- [agents.md](agents.md) — how AI coding agents work on this repo.
