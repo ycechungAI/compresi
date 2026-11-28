@@ -1,4 +1,4 @@
-"""SQLite state for the image pipeline (spec §12, §22.5). Single writer: the main process."""
+"""SQLite state for image and audio pipelines (spec §12, §22.5). Single writer: main process."""
 
 import datetime
 import sqlite3
@@ -6,7 +6,7 @@ from importlib.metadata import version
 from pathlib import Path
 
 from audioconvert.config import Settings, settings_hash
-from audioconvert.models import ImageFileResult, SourceFile
+from audioconvert.models import FileResult, ImageFileResult, SourceFile
 
 TOOL_VERSION = f"0.3.0|Pillow-{version('pillow')}"
 
@@ -28,21 +28,34 @@ CREATE TABLE IF NOT EXISTS image_files (
   elapsed_s REAL,
   updated_at TEXT NOT NULL
 );
+CREATE TABLE IF NOT EXISTS audio_files (
+  source_path TEXT PRIMARY KEY,
+  source_size INTEGER NOT NULL,
+  source_mtime_ns INTEGER NOT NULL,
+  tool_version TEXT NOT NULL,
+  settings_hash TEXT NOT NULL,
+  status TEXT NOT NULL,
+  out_path TEXT,
+  out_bytes INTEGER,
+  error TEXT,
+  elapsed_s REAL,
+  updated_at TEXT NOT NULL
+);
 """
 
 
 class ImageManifest:
-    """Minimal image-side state: up-to-date checks and upserts (spec §12)."""
+    """SQLite resume state for images and audio: up-to-date checks and upserts (spec §12)."""
 
     def __init__(self, path: Path) -> None:
         path.parent.mkdir(parents=True, exist_ok=True)
         self.conn = sqlite3.connect(path)
         self.conn.execute("PRAGMA journal_mode=WAL")
-        self.conn.execute(SCHEMA)
+        self.conn.executescript(SCHEMA)
         self.conn.commit()
 
     def up_to_date(self, source: SourceFile, settings: Settings) -> tuple[Path, int] | None:
-        """Return (out_path, out_bytes) when a successful row still matches, else None."""
+        """Return (out_path, out_bytes) when a successful image row still matches, else None."""
         row = self.conn.execute(
             "SELECT source_size, source_mtime_ns, tool_version, settings_hash, status, "
             "out_path, out_bytes FROM image_files WHERE source_path = ?",
@@ -86,6 +99,52 @@ class ImageManifest:
                 opt.reference.ssim_p10 if opt else None,
                 opt.reference.psnr_db if opt else None,
                 opt.fallback if opt else None,
+                result.error,
+                result.elapsed_s,
+                datetime.datetime.now(datetime.UTC).isoformat(),
+            ),
+        )
+        self.conn.commit()
+
+    def audio_up_to_date(self, source: SourceFile, settings: Settings) -> tuple[Path, int] | None:
+        """Return (out_path, out_bytes) when a successful audio row still matches, else None."""
+        row = self.conn.execute(
+            "SELECT source_size, source_mtime_ns, tool_version, settings_hash, status, "
+            "out_path, out_bytes FROM audio_files WHERE source_path = ?",
+            (str(source.path),),
+        ).fetchone()
+        if row is None:
+            return None
+        size, mtime, tool, hashed, status, out_path, out_bytes = row
+        if (size, mtime, tool, hashed) != (
+            source.size_bytes,
+            source.mtime_ns,
+            TOOL_VERSION,
+            settings_hash(settings),
+        ):
+            return None
+        if status == "error" or not out_path or out_bytes is None:
+            return None
+        path = Path(out_path)
+        if not path.exists() or path.stat().st_size != out_bytes:
+            return None
+        return path, out_bytes
+
+    def upsert_audio(self, result: FileResult, settings: Settings) -> None:
+        self.conn.execute(
+            """INSERT OR REPLACE INTO audio_files (
+                 source_path, source_size, source_mtime_ns, tool_version, settings_hash,
+                 status, out_path, out_bytes, error, elapsed_s, updated_at)
+               VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
+            (
+                str(result.source.path),
+                result.source.size_bytes,
+                result.source.mtime_ns,
+                TOOL_VERSION,
+                settings_hash(settings),
+                result.status.value,
+                str(result.out_path) if result.out_path else None,
+                result.out_bytes,
                 result.error,
                 result.elapsed_s,
                 datetime.datetime.now(datetime.UTC).isoformat(),

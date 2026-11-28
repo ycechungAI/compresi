@@ -11,15 +11,17 @@ dependencies = [
     "soxr>=0.5",
     "mutagen>=1.47",
     "pillow>=11",
-    "visqol-python[accel]>=3.7",
+    "visqol-python>=3.7",
 ]
 
 [project.optional-dependencies]
-# spec §19: torch/transformers are the default install path for the CED classifier.
+# ONNX Runtime backend for the CED-mini music gate (CoreML on macOS / CPU everywhere).
 ml = [
-    "torch>=2.5",
-    "torchaudio>=2.5",
-    "transformers>=4.46",
+    "onnxruntime>=1.20",
+]
+# Optional Numba/llvmlite JIT acceleration for ViSQOL (~147 MB).
+accel = [
+    "visqol-python[accel]>=3.7",
 ]
 predictor = [
     "scikit-learn>=1.5",
@@ -36,6 +38,9 @@ dev = [
     "ruff>=0.7",
     "mypy>=1.13",
 ]
+
+[tool.uv]
+default-groups = []
 
 [build-system]
 requires = ["hatchling"]
@@ -64,7 +69,7 @@ files = ["src"]
 # so these overrides only matter for code that imports them statically.
 [[tool.mypy.overrides]]
 module = ["visqol.*", "soxr.*", "mutagen.*", "sklearn.*", "joblib.*",
-          "scipy.*", "torch.*", "transformers.*"]
+          "scipy.*", "onnxruntime.*"]
 ignore_missing_imports = true
 
 # Mutagen/Pillow expose partially untyped APIs; the calls are checked at runtime by tests.

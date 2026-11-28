@@ -11,6 +11,8 @@ N_FFT, HOP = 2048, 1024
 
 
 def _stft(x: np.ndarray) -> np.ndarray:
+    if len(x) < N_FFT:
+        x = np.pad(x, (0, N_FFT - len(x)))
     frames = np.lib.stride_tricks.sliding_window_view(x, N_FFT)[::HOP]
     return np.abs(np.fft.rfft(frames * np.hanning(N_FFT), axis=1))
 
@@ -27,20 +29,20 @@ def analyze(path: Path, probe: ProbeInfo) -> AnalysisResult:
     peak = 0.0
     prev: np.ndarray | None = None
     timeout = audio_io.full_timeout_s(probe.duration_s)
+    freqs = np.fft.rfftfreq(N_FFT, 1 / 44100)
+    band = (freqs >= 10_000) & (freqs < 16_000)
     for block in audio_io.stream_pcm(path, channels_out=channels, timeout_s=timeout):
         n_samples += len(block)
         m = block.mean(axis=1) if block.shape[1] == 2 else block[:, 0]
         s = (block[:, 0] - block[:, 1]) / 2 if block.shape[1] == 2 else None
         spectrum = _stft(m.astype(np.float64))
-        freqs = np.fft.rfftfreq(N_FFT, 1 / 44100)
-        band = (freqs >= 10_000) & (freqs < 16_000)
         rms_db.append(20 * np.log10(float(np.sqrt(np.mean(m**2))) + 1e-12))
         denom = spectrum.sum() + 1e-9
-        flux.append(
-            float(np.mean(np.maximum(0, spectrum[1:] - prev).sum(axis=1) / denom))
-            if prev is not None
-            else 0.0
-        )
+        if prev is not None:
+            diffs = spectrum[1:] - prev if len(spectrum) > 1 else spectrum - prev
+            flux.append(float(np.mean(np.maximum(0, diffs).sum(axis=1) / denom)))
+        else:
+            flux.append(0.0)
         prev = spectrum[-1]
         hf_ratio.append(float(spectrum[:, band].sum() / (spectrum.sum() + 1e-12)))
         if s is not None:

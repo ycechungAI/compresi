@@ -1,5 +1,7 @@
 """Typer command surface: argument parsing and dispatch only (spec §5.2)."""
 
+import logging
+import sys
 from pathlib import Path
 from typing import Literal, NoReturn
 
@@ -101,6 +103,14 @@ def convert(
     if dry_run:
         typer.echo(f"dry run: would compress {media} from {source} into {out}")
         return
+    pkg_logger = logging.getLogger("audioconvert")
+    verbose_handler: logging.Handler | None = None
+    prev_level = pkg_logger.level
+    if verbose:
+        verbose_handler = logging.StreamHandler(sys.stdout)
+        verbose_handler.setFormatter(logging.Formatter("%(message)s"))
+        pkg_logger.addHandler(verbose_handler)
+        pkg_logger.setLevel(logging.INFO)
     try:
         summary = runner.run_convert(source, out, settings)
     except NotImplementedError as exc:
@@ -109,6 +119,10 @@ def convert(
     except MissingToolError as exc:
         typer.echo(f"audioconvert convert: {exc}", err=True)
         raise typer.Exit(code=3) from exc
+    finally:
+        if verbose_handler is not None:
+            pkg_logger.removeHandler(verbose_handler)
+            pkg_logger.setLevel(prev_level)
     report.render_convert(summary, Console())
     if report_path is not None:
         report.write_report(summary, settings, source, out, report_path)

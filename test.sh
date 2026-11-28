@@ -37,26 +37,26 @@ if [ "$MODE" = check ]; then
 fi
 
 step "Lint and format"
-uv run ruff check .
-uv run ruff format --check .
+uv run --isolated --group dev ruff check .
+uv run --isolated --group dev ruff format --check .
 pass "ruff"
 
 step "Types"
-uv run mypy src
+uv run --isolated --group dev mypy src
 pass "mypy"
 
 step "Fast tests"
-uv run pytest -m "not ml and not slow" -q
+uv run --isolated --group dev pytest -m "not ml and not slow" -q
 pass "pytest (fast)"
 
 step "CLI help"
-uv run audioconvert --help >/dev/null
-uv run audioconvert convert --help >/dev/null
+uv run --no-sync audioconvert --help >/dev/null
+uv run --no-sync audioconvert convert --help >/dev/null
 pass "CLI"
 
 if [ "$MODE" = all ]; then
   step "Full pytest suite"
-  uv run pytest
+  uv run --isolated --group dev pytest
   pass "pytest (all)"
 fi
 
@@ -66,7 +66,7 @@ if [ "$MODE" = smoke ]; then
   mkdir -p "$TMP/in_img" "$TMP/in_audio"
 
   step "Generating fixtures"
-  uv run python - "$TMP" <<'PY'
+  uv run --no-sync python - "$TMP" <<'PY'
 import sys, wave, numpy as np
 from pathlib import Path
 from PIL import Image
@@ -90,7 +90,7 @@ PY
   shasum -a 256 "$TMP/in_img/photo.jpg" "$TMP/in_audio/tone.wav" > "$TMP/before.sha"
 
   step "Image conversion"
-  uv run audioconvert convert "$TMP/in_img" -o "$TMP/out_img" --media images -j 1 \
+  uv run --no-sync audioconvert convert "$TMP/in_img" -o "$TMP/out_img" --media images -j 1 \
     --report "$TMP/img_report.json"
   grep -q '"status": "image_compressed"' "$TMP/img_report.json" || {
     echo "test.sh: image was not actually compressed" >&2; exit 1;
@@ -102,7 +102,7 @@ PY
   pass "image: $image_bytes bytes <= 1 MB"
 
   step "Audio conversion (heuristic gate, no model download)"
-  uv run audioconvert convert "$TMP/in_audio" -o "$TMP/out_audio" --media audio \
+  uv run --no-sync audioconvert convert "$TMP/in_audio" -o "$TMP/out_audio" --media audio \
     --classifier heuristic --effort fast -j 1
   audio_out="$(find "$TMP/out_audio" -type f -name '*.mp3' | head -1)"
   [ -n "$audio_out" ] || { echo "test.sh: no MP3 output" >&2; exit 1; }

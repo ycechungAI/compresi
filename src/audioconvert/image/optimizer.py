@@ -32,6 +32,7 @@ from audioconvert.models import (
 
 log = logging.getLogger(__name__)
 
+MAX_EFFORT_IMAGE_TARGET_BYTES = 300_000
 IMAGE_SCALES: tuple[float, ...] = (1.0, 0.9, 0.8, 0.7, 0.6, 0.5, 0.4, 0.3, 0.25, 0.2, 0.15)
 FAST_SCALES: tuple[float, ...] = (1.0, 0.8)
 SUBSAMPLING: tuple[Literal[0, 1, 2], ...] = (0, 1, 2)  # 4:4:4 -> 4:2:2 -> 4:2:0
@@ -171,6 +172,49 @@ def score(
     )
 
 
+def _search_budget(
+    img: Image.Image,
+    probe: ImageProbeInfo,
+    settings: Settings,
+    fmt: Literal["jpeg", "png", "webp"],
+    base_w: int,
+    base_h: int,
+    icc: bytes | None,
+    effort: ImageEffort,
+    scorer: Scorer,
+    evaluations: list[ImageCandidateEval],
+) -> tuple[tuple[ImageParams, ImageCandidateEval] | None, bool]:
+    grid = list(
+        range(REFERENCE_IMAGE_PARAMS.quality, settings.image_quality_min - 1, -effort.quality_step)
+    )
+    stopped_by_min_side = False
+    for scale in effort.scales:
+        w = max(1, round(base_w * scale))
+        h = max(1, round(base_h * scale))
+        if max(w, h) < settings.image_min_side:
+            stopped_by_min_side = True
+            break
+        if (w, h) != (probe.width, probe.height):
+            scaled = img.resize((w, h), Image.Resampling.LANCZOS)
+        else:
+            scaled = img
+        ref_px = reference_pixels(scaled, fmt)
+        scale_best: tuple[ImageParams, ImageCandidateEval] | None = None
+        for q in grid:
+            for sub in SUBSAMPLING:
+                params = ImageParams(fmt, w, h, q, sub, True, False, scale)
+                ev = scorer(params, scaled, ref_px, settings, icc)
+                evaluations.append(ev)
+                if ev.passed:
+                    scale_best = (params, ev)
+                    break  # a larger-subsampling encode at this q is smaller, not closer to the cap
+            if scale_best is not None:
+                break  # lower q only produces smaller files
+        if scale_best is not None:
+            return scale_best, False  # first scale with a passing candidate needs least shrinking
+    return None, stopped_by_min_side
+
+
 def optimize(
     img: Image.Image,
     probe: ImageProbeInfo,
@@ -179,7 +223,13 @@ def optimize(
     *,
     scorer: Scorer = score,
 ) -> ImageOptimizeResult:
-    """Search dimensions and quality for the largest passing image under the budget."""
+    """Search dimensions and quality for the largest passing image under the budget.
+
+    In `max` effort, first targets 300 KB (with a lower min-side/quality floor) and falls back
+    to the standard 1 MB budget if 300 KB cannot be met without dropping below quality guards.
+    """
+    from dataclasses import replace
+
     effort = image_effort(settings)
     fmt = output_format(settings, probe)
     base_w, base_h = base_dimensions(settings, probe)
@@ -208,36 +258,28 @@ def optimize(
             target_bytes=settings.image_target_bytes,
         )
 
-    grid = list(
-        range(REFERENCE_IMAGE_PARAMS.quality, settings.image_quality_min - 1, -effort.quality_step)
+    if settings.effort == "max" and settings.image_target_bytes > MAX_EFFORT_IMAGE_TARGET_BYTES:
+        max_settings = replace(
+            settings,
+            image_target_bytes=MAX_EFFORT_IMAGE_TARGET_BYTES,
+            image_min_side=min(settings.image_min_side, 640),
+            image_quality_min=min(settings.image_quality_min, 35),
+        )
+        best_max, _ = _search_budget(
+            img, probe, max_settings, fmt, base_w, base_h, icc, effort, scorer, evaluations
+        )
+        if best_max is not None:
+            return ImageOptimizeResult(
+                chosen=best_max[0],
+                reference=reference,
+                evaluations=tuple(evaluations),
+                fallback="none",
+                target_bytes=MAX_EFFORT_IMAGE_TARGET_BYTES,
+            )
+
+    best, stopped_by_min_side = _search_budget(
+        img, probe, settings, fmt, base_w, base_h, icc, effort, scorer, evaluations
     )
-    best: tuple[ImageParams, ImageCandidateEval] | None = None
-    stopped_by_min_side = False
-    for scale in effort.scales:
-        w = max(1, round(base_w * scale))
-        h = max(1, round(base_h * scale))
-        if max(w, h) < settings.image_min_side:
-            stopped_by_min_side = True
-            break
-        if (w, h) != (probe.width, probe.height):
-            scaled = img.resize((w, h), Image.Resampling.LANCZOS)
-        else:
-            scaled = img
-        ref_px = reference_pixels(scaled, fmt)
-        scale_best: tuple[ImageParams, ImageCandidateEval] | None = None
-        for q in grid:
-            for sub in SUBSAMPLING:
-                params = ImageParams(fmt, w, h, q, sub, True, False, scale)
-                ev = scorer(params, scaled, ref_px, settings, icc)
-                evaluations.append(ev)
-                if ev.passed:
-                    scale_best = (params, ev)
-                    break  # a larger-subsampling encode at this q is smaller, not closer to the cap
-            if scale_best is not None:
-                break  # lower q only produces smaller files
-        if scale_best is not None:
-            best = scale_best
-            break  # the first scale with a passing candidate needs the least shrinking
     if best is not None:
         return ImageOptimizeResult(
             chosen=best[0],

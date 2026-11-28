@@ -1,17 +1,13 @@
-"""Batch orchestration (spec §5.1, §13). v0.2 runs the image pass first.
-
-The audio pipeline (todo P2–P6) is not implemented yet, so `run_convert` refuses work that
-would need it instead of pretending to convert. `--media images` is fully functional.
-"""
+"""Batch orchestration (spec §5.1, §13). v0.2 runs the image pass first."""
 
 import logging
 import multiprocessing
 import os
-from concurrent.futures import ProcessPoolExecutor, as_completed
+from concurrent.futures import FIRST_COMPLETED, Future, ProcessPoolExecutor, wait
 from dataclasses import dataclass
 from pathlib import Path
 
-from audioconvert.classify import classify_files, load_classifier
+from audioconvert.classify import classify_files
 from audioconvert.config import Settings
 from audioconvert.discovery import AUDIO_EXTS, IMAGE_EXTS, VIDEO_EXTS, DiscoveryStats, discover
 from audioconvert.image.pipeline import process_image
@@ -69,6 +65,52 @@ def _output_for(source: SourceFile, out_root: Path) -> Path:
     return out_root / source.rel_path
 
 
+def _fmt_bytes(size: int) -> str:
+    if size >= 1_000_000:
+        return f"{size / 1_000_000:.2f} MB"
+    if size >= 1_000:
+        return f"{size / 1_000:.1f} KB"
+    return f"{size} B"
+
+
+def _log_image_result(result: ImageFileResult, done: int, total: int) -> None:
+    name = result.source.rel_path.as_posix()
+    if result.status is Status.ERROR:
+        log.error("[fail] [image %d/%d] %s — %s", done, total, name, result.error or "error")
+    elif result.out_bytes is not None:
+        log.info(
+            "[ok] [image %d/%d] %s — %s (%s -> %s, %.1fs)",
+            done,
+            total,
+            name,
+            result.status.value,
+            _fmt_bytes(result.source.size_bytes),
+            _fmt_bytes(result.out_bytes),
+            result.elapsed_s,
+        )
+    else:
+        log.info("[ok] [image %d/%d] %s — %s", done, total, name, result.status.value)
+
+
+def _log_audio_result(result: FileResult, done: int, total: int) -> None:
+    name = result.source.rel_path.as_posix()
+    if result.status is Status.ERROR:
+        log.error("[fail] [audio %d/%d] %s — %s", done, total, name, result.error or "error")
+    elif result.out_bytes is not None:
+        log.info(
+            "[ok] [audio %d/%d] %s — %s (%s -> %s, %.1fs)",
+            done,
+            total,
+            name,
+            result.status.value,
+            _fmt_bytes(result.source.size_bytes),
+            _fmt_bytes(result.out_bytes),
+            result.elapsed_s,
+        )
+    else:
+        log.info("[ok] [audio %d/%d] %s — %s", done, total, name, result.status.value)
+
+
 def run_convert(input_path: Path, output_path: Path, settings: Settings) -> RunSummary:
     """Discover, route and process. Images (stage B1) always finish before audio (B2)."""
     root = input_path.resolve()
@@ -93,17 +135,29 @@ def run_convert(input_path: Path, output_path: Path, settings: Settings) -> RunS
         for f in files
         if not _is_image(f) and f.path.suffix.lower().lstrip(".") in AUDIO_EXTS | VIDEO_EXTS
     ]
+    log.info(
+        "[stage] Discovered %d image(s), %d audio file(s) (%d ignored by extension)",
+        len(images),
+        len(audio),
+        stats.ignored_by_extension,
+    )
+    results: list[ImageFileResult] = []
     audio_results: list[FileResult] = []
     work_dir = out_root / ".audioconvert" / "tmp"
     work_dir.mkdir(parents=True, exist_ok=True)
     manifest = ImageManifest(out_root / ".audioconvert" / "manifest.sqlite")
     try:
+        # Stage B1: images (upserted incrementally so pause/resume never loses completed work).
         tasks: list[tuple[Path, SourceFile]] = []
-        results: list[ImageFileResult] = []
         for src in sorted(images, key=lambda s: s.path):
             cached = None if settings.force else manifest.up_to_date(src, settings)
             if cached is not None:
                 out, size = cached
+                log.info(
+                    "[ok] [image] %s — skipped_up_to_date (%s)",
+                    src.rel_path.as_posix(),
+                    _fmt_bytes(size),
+                )
                 results.append(
                     ImageFileResult(
                         src, Status.SKIPPED_UP_TO_DATE, None, None, None, out, size, None, 0.0
@@ -111,122 +165,256 @@ def run_convert(input_path: Path, output_path: Path, settings: Settings) -> RunS
                 )
             else:
                 tasks.append((_output_for(src, out_root), src))
+        if images:
+            log.info(
+                "[stage] Images: %d to process, %d up-to-date (effort=%s, jobs=%d)",
+                len(tasks),
+                len(results),
+                settings.effort,
+                settings.jobs,
+            )
+        total_img = len(tasks)
         if settings.jobs <= 1 or len(tasks) <= 1:
-            for out_path, src in tasks:
-                results.append(_image_task(src, out_path, settings, work_dir))
+            for idx, (out_path, src) in enumerate(tasks, start=1):
+                log.info(
+                    "[running] [image %d/%d] %s (%s)",
+                    idx,
+                    total_img,
+                    src.rel_path.as_posix(),
+                    _fmt_bytes(src.size_bytes),
+                )
+                res = _image_task(src, out_path, settings, work_dir)
+                manifest.upsert(res, settings)
+                _log_image_result(res, idx, total_img)
+                results.append(res)
         else:
             with ProcessPoolExecutor(
                 max_workers=settings.jobs,
                 mp_context=multiprocessing.get_context("spawn"),
                 initializer=_init_worker,
             ) as pool:
-                futures = {
-                    pool.submit(_image_task, src, out_path, settings, work_dir): src
-                    for out_path, src in tasks
-                }
-                for future in as_completed(futures):
-                    results.append(future.result())
-        for result in results:
-            if result.status is not Status.SKIPPED_UP_TO_DATE:
-                manifest.upsert(result, settings)
+                pending_img: set[Future[ImageFileResult]] = set()
+                task_iter = iter(enumerate(tasks, start=1))
+                done_img = 0
+                while True:
+                    while len(pending_img) < settings.jobs:
+                        nxt = next(task_iter, None)
+                        if nxt is None:
+                            break
+                        idx, (out_path, src) = nxt
+                        log.info(
+                            "[running] [image %d/%d] %s (%s)",
+                            idx,
+                            total_img,
+                            src.rel_path.as_posix(),
+                            _fmt_bytes(src.size_bytes),
+                        )
+                        pending_img.add(pool.submit(_image_task, src, out_path, settings, work_dir))
+                    if not pending_img:
+                        break
+                    completed_img, pending_img = wait(pending_img, return_when=FIRST_COMPLETED)
+                    for future in completed_img:
+                        done_img += 1
+                        res = future.result()
+                        manifest.upsert(res, settings)
+                        _log_image_result(res, done_img, total_img)
+                        results.append(res)
+
+        # Stage B2: audio (only after the whole image pass has finished, spec §5.1).
+        if audio and settings.media in ("audio", "auto"):
+            from audioconvert import probe as audio_probe
+
+            audio_pending: list[SourceFile] = []
+            for src in sorted(audio, key=lambda s: s.path):
+                cached_aud = None if settings.force else manifest.audio_up_to_date(src, settings)
+                if cached_aud is not None:
+                    out, size = cached_aud
+                    log.info(
+                        "[ok] [audio] %s — skipped_up_to_date (%s)",
+                        src.rel_path.as_posix(),
+                        _fmt_bytes(size),
+                    )
+                    audio_results.append(
+                        FileResult(
+                            src,
+                            Status.SKIPPED_UP_TO_DATE,
+                            None,
+                            None,
+                            out,
+                            size,
+                            None,
+                            None,
+                            None,
+                            None,
+                            None,
+                            0.0,
+                        )
+                    )
+                else:
+                    audio_pending.append(src)
+
+            if audio_pending:
+                log.info(
+                    "[stage] Audio: probing %d file(s) (%d up-to-date)...",
+                    len(audio_pending),
+                    len(audio_results),
+                )
+                probes: dict[Path, ProbeInfo] = {}
+                for src in audio_pending:
+                    try:
+                        probes[src.path] = audio_probe.probe(src.path)
+                    except Exception:
+                        log.info(
+                            "[ok] [audio] %s — skipped_not_audio (probe_failed)",
+                            src.rel_path.as_posix(),
+                        )
+                        audio_results.append(
+                            FileResult(
+                                src,
+                                Status.SKIPPED_NOT_AUDIO,
+                                None,
+                                None,
+                                None,
+                                None,
+                                None,
+                                None,
+                                None,
+                                None,
+                                "probe_failed",
+                                0.0,
+                            )
+                        )
+                valid = [s for s in audio_pending if s.path in probes]
+                if valid:
+                    gate_label = "force-music" if settings.force_music else settings.classifier
+                    log.info(
+                        "[stage] Audio: classifying %d file(s) with %s gate...",
+                        len(valid),
+                        gate_label,
+                    )
+                    verdicts = classify_files(valid, settings, probes=probes)
+                    audio_tasks: list[tuple[SourceFile, ProbeInfo, Classification]] = []
+                    for src in valid:
+                        verdict = verdicts[src.path]
+                        if isinstance(verdict, Status):
+                            log.info("[ok] [audio] %s — %s", src.rel_path.as_posix(), verdict.value)
+                            audio_results.append(
+                                FileResult(
+                                    src,
+                                    verdict,
+                                    probes[src.path],
+                                    None,
+                                    None,
+                                    None,
+                                    None,
+                                    None,
+                                    None,
+                                    None,
+                                    None,
+                                    0.0,
+                                )
+                            )
+                        elif verdict is not None and (
+                            verdict.decision is Decision.MUSIC
+                            or (
+                                verdict.decision is Decision.UNCERTAIN
+                                and settings.uncertain_policy == "convert"
+                            )
+                        ):
+                            audio_tasks.append((src, probes[src.path], verdict))
+                        else:
+                            status = (
+                                Status.SKIPPED_NOT_MUSIC
+                                if verdict.decision is Decision.NOT_MUSIC
+                                else Status.SKIPPED_UNCERTAIN
+                            )
+                            reason_note = (
+                                f" ({', '.join(verdict.reasons)})" if verdict.reasons else ""
+                            )
+                            log.info(
+                                "[ok] [audio] %s — %s%s",
+                                src.rel_path.as_posix(),
+                                status.value,
+                                reason_note,
+                            )
+                            audio_results.append(
+                                FileResult(
+                                    src,
+                                    status,
+                                    probes[src.path],
+                                    verdict,
+                                    None,
+                                    None,
+                                    None,
+                                    None,
+                                    None,
+                                    None,
+                                    None,
+                                    0.0,
+                                )
+                            )
+                    if audio_tasks:
+                        total_aud = len(audio_tasks)
+                        log.info(
+                            "[stage] Audio: encoding %d music file(s) (effort=%s, jobs=%d)",
+                            total_aud,
+                            settings.effort,
+                            settings.jobs,
+                        )
+                        if settings.jobs <= 1 or len(audio_tasks) == 1:
+                            for idx, (src, pr, verdict) in enumerate(audio_tasks, start=1):
+                                log.info(
+                                    "[running] [audio %d/%d] %s (%s)",
+                                    idx,
+                                    total_aud,
+                                    src.rel_path.as_posix(),
+                                    _fmt_bytes(src.size_bytes),
+                                )
+                                ares = _audio_task(src, pr, verdict, settings, work_dir)
+                                manifest.upsert_audio(ares, settings)
+                                _log_audio_result(ares, idx, total_aud)
+                                audio_results.append(ares)
+                        else:
+                            with ProcessPoolExecutor(
+                                max_workers=settings.jobs,
+                                mp_context=multiprocessing.get_context("spawn"),
+                                initializer=_init_worker,
+                            ) as pool:
+                                pending_aud: set[Future[FileResult]] = set()
+                                aud_iter = iter(enumerate(audio_tasks, start=1))
+                                done_aud = 0
+                                while True:
+                                    while len(pending_aud) < settings.jobs:
+                                        nxt_aud = next(aud_iter, None)
+                                        if nxt_aud is None:
+                                            break
+                                        idx, (src, pr, verdict) = nxt_aud
+                                        log.info(
+                                            "[running] [audio %d/%d] %s (%s)",
+                                            idx,
+                                            total_aud,
+                                            src.rel_path.as_posix(),
+                                            _fmt_bytes(src.size_bytes),
+                                        )
+                                        pending_aud.add(
+                                            pool.submit(
+                                                _audio_task, src, pr, verdict, settings, work_dir
+                                            )
+                                        )
+                                    if not pending_aud:
+                                        break
+                                    completed_aud, pending_aud = wait(
+                                        pending_aud, return_when=FIRST_COMPLETED
+                                    )
+                                    for audio_future in completed_aud:
+                                        done_aud += 1
+                                        ares = audio_future.result()
+                                        manifest.upsert_audio(ares, settings)
+                                        _log_audio_result(ares, done_aud, total_aud)
+                                        audio_results.append(ares)
     finally:
         manifest.close()
     results.sort(key=lambda r: r.source.path)
-
-    # Stage B2: audio (only after the whole image pass has finished, spec §5.1).
-    if audio and settings.media in ("audio", "auto"):
-        from audioconvert import probe as audio_probe
-
-        probes: dict[Path, ProbeInfo] = {}
-        for src in audio:
-            try:
-                probes[src.path] = audio_probe.probe(src.path)
-            except Exception:
-                audio_results.append(
-                    FileResult(
-                        src,
-                        Status.SKIPPED_NOT_AUDIO,
-                        None,
-                        None,
-                        None,
-                        None,
-                        None,
-                        None,
-                        None,
-                        None,
-                        "probe_failed",
-                        0.0,
-                    )
-                )
-        valid = [s for s in audio if s.path in probes]
-        classifier = load_classifier(settings.classifier, settings)
-        verdicts = classify_files(valid, settings, classifier)
-        audio_tasks: list[tuple[SourceFile, ProbeInfo, Classification]] = []
-        for src in valid:
-            verdict = verdicts[src.path]
-            if isinstance(verdict, Status):
-                audio_results.append(
-                    FileResult(
-                        src,
-                        verdict,
-                        probes[src.path],
-                        None,
-                        None,
-                        None,
-                        None,
-                        None,
-                        None,
-                        None,
-                        None,
-                        0.0,
-                    )
-                )
-            elif verdict is not None and (
-                verdict.decision is Decision.MUSIC
-                or (
-                    verdict.decision is Decision.UNCERTAIN
-                    and settings.uncertain_policy == "convert"
-                )
-            ):
-                audio_tasks.append((src, probes[src.path], verdict))
-            else:
-                status = (
-                    Status.SKIPPED_NOT_MUSIC
-                    if verdict.decision is Decision.NOT_MUSIC
-                    else Status.SKIPPED_UNCERTAIN
-                )
-                audio_results.append(
-                    FileResult(
-                        src,
-                        status,
-                        probes[src.path],
-                        verdict,
-                        None,
-                        None,
-                        None,
-                        None,
-                        None,
-                        None,
-                        None,
-                        0.0,
-                    )
-                )
-        if audio_tasks:
-            if settings.jobs <= 1 or len(audio_tasks) == 1:
-                for src, pr, verdict in audio_tasks:
-                    audio_results.append(_audio_task(src, pr, verdict, settings, work_dir))
-            else:
-                with ProcessPoolExecutor(
-                    max_workers=settings.jobs,
-                    mp_context=multiprocessing.get_context("spawn"),
-                    initializer=_init_worker,
-                ) as pool:
-                    audio_futures = [
-                        pool.submit(_audio_task, src, pr, verdict, settings, work_dir)
-                        for src, pr, verdict in audio_tasks
-                    ]
-                    for audio_future in as_completed(audio_futures):
-                        audio_results.append(audio_future.result())
     audio_results.sort(key=lambda r: r.source.path)
     return RunSummary(
         images=tuple(results),

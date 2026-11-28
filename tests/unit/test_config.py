@@ -23,7 +23,7 @@ def test_settings_defaults_match_spec_16() -> None:
         "include_video": False,
         "classifier": "ced",
         "ced_model": "mispeech/ced-mini",
-        "ced_revision": "26c3ebcae85d4330f4fc26763f029539a3afcda0",
+        "ced_revision": "41da6301d76a2b289d97aca2d91daf8f0b882dc9",
         "min_duration_s": 15.0,
         "tau_music": 0.50,
         "tau_music_low": 0.30,

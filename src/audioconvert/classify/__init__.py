@@ -22,7 +22,11 @@ def load_classifier(kind: str, settings: Settings) -> MusicClassifier:
 
 
 def classify_files(
-    files: Sequence[SourceFile], settings: Settings, classifier: MusicClassifier
+    files: Sequence[SourceFile],
+    settings: Settings,
+    classifier: MusicClassifier | None = None,
+    *,
+    probes: dict[Path, ProbeInfo] | None = None,
 ) -> dict[Path, Classification | Status]:
     """Probe, decode windows, score in batches and decide (spec §5.1 stage A)."""
     from audioconvert import probe as audio_probe
@@ -30,11 +34,14 @@ def classify_files(
     results: dict[Path, Classification | Status] = {}
     pending: list[tuple[SourceFile, ProbeInfo, list[Window]]] = []
     for src in files:
-        try:
-            info = audio_probe.probe(src.path)
-        except Exception:
-            results[src.path] = Status.SKIPPED_NOT_AUDIO
-            continue
+        if probes is not None and src.path in probes:
+            info = probes[src.path]
+        else:
+            try:
+                info = audio_probe.probe(src.path)
+            except Exception:
+                results[src.path] = Status.SKIPPED_NOT_AUDIO
+                continue
         early = pre_gate(info, src.path, settings)
         if early is not None:
             results[src.path] = early
@@ -43,7 +50,14 @@ def classify_files(
         pending.append((src, info, decode_windows(src.path, times)))
 
     active = [w for _, _, wins in pending for w in wins if not w.silent]
-    scores = classifier.score([w.pcm for w in active]) if active else []
+    if active:
+        if classifier is None:
+            classifier = load_classifier(settings.classifier, settings)
+        scores = classifier.score([w.pcm for w in active])
+        backend_name = classifier.name
+    else:
+        scores = []
+        backend_name = classifier.name if classifier is not None else settings.classifier
     cursor = 0
     for src, info, windows in pending:
         window_scores: list[WindowScore] = []
@@ -82,7 +96,7 @@ def classify_files(
             tuple(window_scores),
             settings,
             has_spoken_prior(info, src.path, settings),
-            classifier.name,
+            backend_name,
             label_means=means,
         )
     return results

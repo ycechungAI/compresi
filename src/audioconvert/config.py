@@ -20,7 +20,7 @@ class Settings:
     # gate
     classifier: Literal["ced", "heuristic"] = "ced"
     ced_model: str = "mispeech/ced-mini"
-    ced_revision: str = "26c3ebcae85d4330f4fc26763f029539a3afcda0"  # F7, D-006
+    ced_revision: str = "41da6301d76a2b289d97aca2d91daf8f0b882dc9"  # ONNX model.onnx (10.9 MB)
     min_duration_s: float = 15.0
     tau_music: float = 0.50
     tau_music_low: float = 0.30

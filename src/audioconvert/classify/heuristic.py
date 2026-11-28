@@ -39,7 +39,8 @@ def _features(pcm: np.ndarray) -> tuple[float, float, float, float]:
 
 
 def _sigmoid(x: float) -> float:
-    return 1.0 / (1.0 + float(np.exp(-x)))
+    clamped = max(-500.0, min(500.0, x))
+    return 1.0 / (1.0 + float(np.exp(-clamped)))
 
 
 class HeuristicClassifier:

@@ -131,16 +131,16 @@ def test_check_python_modules_reports_missing_optional_module(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     def fake_import(name: str) -> object:
-        if name == "torch":
-            raise ModuleNotFoundError("No module named 'torch'", name="torch")
+        if name == "onnxruntime":
+            raise ModuleNotFoundError("No module named 'onnxruntime'", name="onnxruntime")
         return object()
 
     monkeypatch.setattr(tools.importlib, "import_module", fake_import)
     rows = _by_name(tools.check_python_modules())
 
-    assert rows["torch"].found is False
-    assert rows["torch"].required is False
-    assert "uv sync --all-extras" in rows["torch"].notes
+    assert rows["onnxruntime"].found is False
+    assert rows["onnxruntime"].required is False
+    assert "uv sync --all-extras" in rows["onnxruntime"].notes
     assert rows["soxr"].found is True
     assert rows["soxr"].required is True
 

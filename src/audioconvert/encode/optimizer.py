@@ -51,8 +51,9 @@ def optimize(
         data = audio_io.decode_pcm(src, start_s=start, dur_s=dur, channels_out=channels)
         pcm.append((data, round(ex.roll_s * 44_100), round(ex.core_dur_s * 44_100)))
 
+    target_kbps = ABR_KBPS // 2 if settings.effort == "max" else ABR_KBPS
     ref_params = EncodeParams(
-        "cbr", None, 128, "m" if analysis.channels == 1 else "j", None, LAME_Q
+        "cbr", None, target_kbps, "m" if analysis.channels == 1 else "j", None, LAME_Q
     )
     _, stderr = encode_pcm(audio_io.to_s16le_bytes(pcm[0][0]), ref_params, channels)
     lowpass = settings.lowpass_hz or parse_lowpass_hz(stderr)
@@ -104,7 +105,7 @@ def optimize(
     chosen: EncodeParams | None = _cand(vbr_v, channel_mode, lowpass) if vbr_v is not None else None
     fallback = "none"
     if channel_mode == ref_params.channel_mode:
-        abr = EncodeParams("abr", None, None, channel_mode, lowpass, LAME_Q, abr_kbps=ABR_KBPS)
+        abr = EncodeParams("abr", None, None, channel_mode, lowpass, LAME_Q, abr_kbps=target_kbps)
         a = run(abr)
         if a.passed and (
             chosen is None
@@ -113,7 +114,7 @@ def optimize(
         ):
             chosen = abr
     if chosen is None:
-        chosen = REFERENCE_PARAMS
+        chosen = ref_params if settings.effort == "max" else REFERENCE_PARAMS
         fallback = "reference_min_v_failed"
     return OptimizeResult(
         chosen,

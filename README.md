@@ -39,6 +39,17 @@ If Homebrew is missing, install it from https://brew.sh first.
 
 ## 2. Everyday use
 
+### macOS App (GUI)
+
+Build and launch the compact native macOS app (no extra GUI dependencies; uses macOS's built-in `swiftc`):
+
+```bash
+./macos/build_app.sh --open      # builds dist/Compresi.app (~416 KB) and opens it
+./macos/build_app.sh --install   # also installs to ~/Applications/Compresi.app (no admin required)
+```
+
+In the app: choose **Pictures**, **Audio**, or **Both**, optionally adjust **Effort** (`Fast` / `Normal` / `Max`) or check **Offline audio gate (heuristic)** for torch-free/offline audio runs, select 1 file, multiple files, or a folder (or drag and drop), optionally pick an output folder, and click **Run**. You can **Pause** a running task and **Resume** it later—even after closing and reopening Compresi—with live **Running**, **Normal**, and **Failures** log tabs. Click **Debug** to run `./build.sh` followed by `./test.sh` with live output.
+
 ### Interactive wrapper
 
 ```bash

@@ -111,10 +111,15 @@ def process_file(
     out_path = work_dir.parent.parent / source.rel_path.with_suffix(".mp3")
     out_path.parent.mkdir(parents=True, exist_ok=True)
     try:
+        reencode_above = (
+            min(settings.mp3_reencode_above_kbps, 64)
+            if settings.effort == "max"
+            else settings.mp3_reencode_above_kbps
+        )
         if (
             probe.codec_name == "mp3"
             and probe.bit_rate_bps
-            and (probe.bit_rate_bps / 1000 <= settings.mp3_reencode_above_kbps)
+            and (probe.bit_rate_bps / 1000 <= reencode_above)
         ):
             return _lossless_mp3_path(source, probe, settings, work_dir, out_path)
 
@@ -123,15 +128,34 @@ def process_file(
         result = optimize(source.path, probe, analysis, settings, EFFORT_PROFILES[settings.effort])
         params = result.chosen
         n_samples = analysis.n_samples or round(probe.duration_s * 44_100)
-        encode_file(source.path, tmp, params, channels_out=channels, duration_s=probe.duration_s)
-        est = cbr128_bytes_est(n_samples)
+        out_channels = 1 if params.channel_mode == "m" else channels
+        mono_from_stereo = out_channels == 1 and probe.channels > 1
+        encode_file(
+            source.path,
+            tmp,
+            params,
+            channels_out=out_channels,
+            mono_from_stereo=mono_from_stereo,
+            duration_s=probe.duration_s,
+        )
+        est = (
+            cbr128_bytes_est(n_samples) // 2
+            if settings.effort == "max"
+            else cbr128_bytes_est(n_samples)
+        )
+        ref_fallback = result.reference.params if settings.effort == "max" else REFERENCE_PARAMS
+        ref_channels = 1 if ref_fallback.channel_mode == "m" else channels
+        ref_mono_from_stereo = ref_channels == 1 and probe.channels > 1
         audio_bytes = tmp.stat().st_size
-        if params != REFERENCE_PARAMS and audio_bytes >= est:
+        if params != ref_fallback and audio_bytes >= est:
+            out_channels = ref_channels
+            mono_from_stereo = ref_mono_from_stereo
             encode_file(
                 source.path,
                 tmp,
-                REFERENCE_PARAMS,
-                channels_out=channels,
+                ref_fallback,
+                channels_out=out_channels,
+                mono_from_stereo=mono_from_stereo,
                 duration_s=probe.duration_s,
             )
             audio_bytes = tmp.stat().st_size
@@ -144,21 +168,35 @@ def process_file(
         elif settings.art == "drop":
             art = None
         write_tags(tmp, tags, art, settings.tags)
-        head = audio_io.decode_pcm(source.path, dur_s=1.0, channels_out=channels)
+        head = audio_io.decode_pcm(
+            source.path,
+            dur_s=1.0,
+            channels_out=out_channels,
+            mono_from_stereo=mono_from_stereo,
+        )
         validation = validate_mp3(
-            tmp, expected_channels=channels, expected_samples=n_samples, src_head_pcm=head
+            tmp, expected_channels=out_channels, expected_samples=n_samples, src_head_pcm=head
         )
         if not validation.ok:
+            out_channels = ref_channels
+            mono_from_stereo = ref_mono_from_stereo
             encode_file(
                 source.path,
                 tmp,
-                REFERENCE_PARAMS,
-                channels_out=channels,
+                ref_fallback,
+                channels_out=out_channels,
+                mono_from_stereo=mono_from_stereo,
                 duration_s=probe.duration_s,
             )
             write_tags(tmp, tags, art, settings.tags)
+            head = audio_io.decode_pcm(
+                source.path,
+                dur_s=1.0,
+                channels_out=out_channels,
+                mono_from_stereo=mono_from_stereo,
+            )
             validation = validate_mp3(
-                tmp, expected_channels=channels, expected_samples=n_samples, src_head_pcm=head
+                tmp, expected_channels=out_channels, expected_samples=n_samples, src_head_pcm=head
             )
             if not validation.ok:
                 tmp.unlink(missing_ok=True)
@@ -176,6 +214,25 @@ def process_file(
                     "validation_failed",
                     time.perf_counter() - started,
                 )
+        if probe.codec_name == "mp3" and tmp.stat().st_size >= source.size_bytes:
+            import shutil
+
+            tmp.unlink(missing_ok=True)
+            shutil.copyfile(source.path, out_path)
+            return FileResult(
+                source,
+                Status.MP3_PASSTHROUGH,
+                probe,
+                classification,
+                out_path,
+                out_path.stat().st_size,
+                None,
+                est,
+                result,
+                validation,
+                None,
+                time.perf_counter() - started,
+            )
         os.replace(tmp, out_path)
         return FileResult(
             source,

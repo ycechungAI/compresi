@@ -1,7 +1,9 @@
 #!/usr/bin/env bash
 # Build or repair the compresi environment (the `audioconvert` CLI) on macOS.
 #
-#   ./build.sh            install what is missing, repair what is broken, then run `audioconvert doctor`
+#   ./build.sh            install core + ml extras (no dev/predictor/accel), then run `audioconvert doctor`
+#   ./build.sh --minimal  install core runtime only (no torch/transformers; use --classifier heuristic)
+#   ./build.sh --dev      also include the dev dependency group (pytest, ruff, mypy)
 #   ./build.sh --check    report what is missing or broken; change nothing
 #   ./build.sh --update   also upgrade the Homebrew tools and the locked Python packages;
 #                         the package upgrade is rolled back if the fast tests fail
@@ -17,13 +19,18 @@ BREW_TOOLS=(ffmpeg lame mpg123 mp3val)   # agents.md §4.1
 FAST_TESTS=(pytest -m "not ml and not slow" -q)
 
 MODE=build
-case "${1:-}" in
-  "") ;;
-  --check) MODE=check ;;
-  --update) MODE=update ;;
-  -h | --help) sed -n '2,9p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
-  *) echo "build.sh: unknown option '$1' (try --help)" >&2; exit 2 ;;
-esac
+SYNC_ARGS=(--extra ml)
+while [ "$#" -gt 0 ]; do
+  case "$1" in
+    --check) MODE=check ;;
+    --update) MODE=update ;;
+    --minimal) SYNC_ARGS=() ;;
+    --dev) SYNC_ARGS+=(--group dev) ;;
+    -h | --help) sed -n '2,11p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+    *) echo "build.sh: unknown option '$1' (try --help)" >&2; exit 2 ;;
+  esac
+  shift
+done
 
 if [ -t 1 ]; then B=$'\033[1m' Y=$'\033[33m' R=$'\033[31m' G=$'\033[32m' N=$'\033[0m'; else B='' Y='' R='' G='' N=''; fi
 say() { printf '%s==>%s %s\n' "$B" "$N" "$*"; }
@@ -94,7 +101,7 @@ fi
 # --- 4. Python packages (.venv from uv.lock) -----------------------------------------------------
 package_imports() { [ -x .venv/bin/python ] && uv run --no-sync python -c "import audioconvert" >/dev/null 2>&1; }
 
-sync_locked() { uv sync --all-extras --locked "$@"; }
+sync_locked() { uv sync ${SYNC_ARGS[@]+"${SYNC_ARGS[@]}"} --locked "$@"; }
 
 heal_packages() {
   if ! uv lock --check >/dev/null 2>&1; then
@@ -116,7 +123,7 @@ heal_packages() {
 if [ "$MODE" = check ]; then
   say "Checking Python packages"
   uv lock --check >/dev/null 2>&1 || problem "uv.lock is out of date with pyproject.toml"
-  uv sync --all-extras --locked --check >/dev/null 2>&1 || problem ".venv is missing or not in sync with uv.lock"
+  uv sync --inexact --locked --check >/dev/null 2>&1 || problem ".venv is missing or not in sync with uv.lock"
   package_imports || problem "audioconvert does not import from .venv"
 else
   say "Syncing Python packages from uv.lock"
@@ -131,7 +138,7 @@ if [ "$MODE" = update ]; then
   uv lock --upgrade
   sync_locked
   say "Running the fast tests on the upgraded packages"
-  if uv run --no-sync "${FAST_TESTS[@]}"; then
+  if uv run --isolated --group dev "${FAST_TESTS[@]}"; then
     say "Upgrade kept (uv.lock changed; review and commit it)"
   else
     warn "fast tests fail after the upgrade; rolling uv.lock back"

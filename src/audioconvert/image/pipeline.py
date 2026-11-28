@@ -81,6 +81,8 @@ def process_image(
             icc = opened.info.get("icc_profile")
             icc_bytes = icc if isinstance(icc, bytes) else None
             image = opened.copy()
+        if not info.has_alpha and info.mode not in ("RGB", "L", "P"):
+            image = image.convert("RGB")
         opt = optimize(image, info, settings, source.size_bytes)
         params = opt.chosen
         final = out_path.with_suffix(_SUFFIX[params.format]) if params else out_path
@@ -92,7 +94,7 @@ def process_image(
                 tmp,
                 _source_params(info.format, info.width, info.height),
                 info,
-                target_bytes=max(settings.image_target_bytes, source.size_bytes),
+                target_bytes=max(opt.target_bytes, source.size_bytes),
             )
             status = Status.IMAGE_PASSTHROUGH
         else:
@@ -102,7 +104,7 @@ def process_image(
                 tmp,
                 params,
                 info,
-                target_bytes=settings.image_target_bytes,
+                target_bytes=opt.target_bytes,
             )
             if not validation.ok:
                 # spec §22.5: one validation retry at a safer quality.
@@ -122,29 +124,29 @@ def process_image(
                     tmp,
                     retry,
                     info,
-                    target_bytes=settings.image_target_bytes,
+                    target_bytes=opt.target_bytes,
                 )
                 opt = ImageOptimizeResult(
                     chosen=retry if validation.ok else None,
                     reference=opt.reference,
                     evaluations=opt.evaluations,
                     fallback="validation_retry",
-                    target_bytes=settings.image_target_bytes,
+                    target_bytes=opt.target_bytes,
                 )
             if not validation.ok:
-                tmp.unlink(missing_ok=True)
-                return ImageFileResult(
-                    source,
-                    Status.ERROR,
+                # Cannot compress further safely: keep original as passthrough instead of failing.
+                final = out_path
+                shutil.copyfile(source.path, tmp)
+                validation = validate_image(
+                    tmp,
+                    _source_params(info.format, info.width, info.height),
                     info,
-                    opt,
-                    validation,
-                    None,
-                    None,
-                    "image validation failed: " + ",".join(validation.problems),
-                    time.perf_counter() - started,
+                    target_bytes=max(opt.target_bytes, source.size_bytes),
                 )
-            status = Status.IMAGE_OPTIMIZED if params.keep_alpha else Status.IMAGE_COMPRESSED
+                status = Status.IMAGE_PASSTHROUGH
+            else:
+                status = Status.IMAGE_OPTIMIZED if params.keep_alpha else Status.IMAGE_COMPRESSED
+        final.parent.mkdir(parents=True, exist_ok=True)
         os.replace(tmp, final)
         if _sha256(source.path) != digest_before:
             raise RuntimeError("source changed during image processing (invariant 1)")

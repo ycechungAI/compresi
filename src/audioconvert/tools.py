@@ -83,8 +83,7 @@ _PYTHON_MODULES: tuple[tuple[str, str, bool], ...] = (
     ("mutagen", "mutagen", True),
     ("PIL", "pillow", True),
     ("visqol", "visqol-python", True),
-    ("torch", "torch", False),
-    ("transformers", "transformers", False),
+    ("onnxruntime", "onnxruntime", False),
     ("sklearn", "scikit-learn", False),
 )
 
