@@ -113,3 +113,38 @@ def test_lowpass_parser_uses_the_lower_edge() -> None:
 
 def test_cbr128_estimate_matches_f13() -> None:
     assert cbr128_bytes_est(1_323_000) == 481_071
+
+
+def test_align_recovers_positive_lame_lag_and_handles_silent_intro() -> None:
+    import numpy as np
+
+    from audioconvert.quality.align import DEFAULT_LAME_LAG, align
+
+    rng = np.random.default_rng(42)
+    ref = np.zeros((44_100 * 8, 2), dtype=np.float32)
+    ref[44_100 * 5 + 22_050 :] = rng.normal(0.0, 0.2, (44_100 * 2 + 22_050, 2)).astype(np.float32)
+    deg = np.concatenate(
+        [
+            np.zeros((DEFAULT_LAME_LAG, 2), dtype=np.float32),
+            ref,
+            np.zeros((695, 2), dtype=np.float32),
+        ]
+    )
+    aligned = align(deg, ref)
+    assert aligned.shape == ref.shape
+    assert np.allclose(aligned, ref, atol=1e-6)
+
+
+def test_align_handles_1d_mono_and_silent_excerpt() -> None:
+    import numpy as np
+
+    from audioconvert.quality.align import DEFAULT_LAME_LAG, align
+
+    rng = np.random.default_rng(7)
+    mono = rng.normal(0.0, 0.1, 44_100 * 2).astype(np.float32)
+    delayed = np.concatenate([np.zeros(DEFAULT_LAME_LAG, dtype=np.float32), mono])
+    assert np.allclose(align(delayed, mono), mono, atol=1e-6)
+
+    silent = np.zeros((44_100, 2), dtype=np.float32)
+    silent_deg = np.zeros((44_100 + DEFAULT_LAME_LAG, 2), dtype=np.float32)
+    assert align(silent_deg, silent).shape == silent.shape
