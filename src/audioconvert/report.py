@@ -48,8 +48,8 @@ def render_doctor(
 
 
 def render_convert(summary: RunSummary, console: Console) -> None:
-    """Print the image, PDF, and audio results (spec §15)."""
-    if summary.images or (not summary.pdfs and not summary.audio):
+    """Print the image, PDF, audio, and video results (spec §15)."""
+    if summary.images or (not summary.pdfs and not summary.audio and not summary.videos):
         table = Table(title="audioconvert convert (images)")
         table.add_column("File", overflow="fold")
         table.add_column("Status")
@@ -96,14 +96,35 @@ def render_convert(summary: RunSummary, console: Console) -> None:
                 escape(audio_row.error or ""),
             )
         console.print(atable)
+    if summary.videos:
+        vtable = Table(title="audioconvert convert (videos)")
+        vtable.add_column("File", overflow="fold")
+        vtable.add_column("Status")
+        vtable.add_column("Preset")
+        vtable.add_column("Parts", justify="right")
+        vtable.add_column("Bytes", justify="right")
+        vtable.add_column("Error")
+        for video_row in summary.videos:
+            vtable.add_row(
+                escape(video_row.source.rel_path.as_posix()),
+                video_row.status.value,
+                video_row.resolution,
+                str(video_row.parts or "-"),
+                str(video_row.out_bytes or "-"),
+                escape(video_row.error or ""),
+            )
+        console.print(vtable)
     total_in = sum(r.source.size_bytes for r in summary.images)
     total_out = sum(r.out_bytes or 0 for r in summary.images)
     pdf_in = sum(r.source.size_bytes for r in summary.pdfs)
     pdf_out = sum(r.out_bytes or 0 for r in summary.pdfs)
+    vid_in = sum(r.source.size_bytes for r in summary.videos)
+    vid_out = sum(r.out_bytes or 0 for r in summary.videos)
     console.print(
         f"images: {len(summary.images)} · "
         f"in {total_in:,} B → out {total_out:,} B · "
         f"pdfs: {len(summary.pdfs)} ({pdf_in:,} B → {pdf_out:,} B) · "
+        f"videos: {len(summary.videos)} ({vid_in:,} B → {vid_out:,} B) · "
         f"ignored by extension: {summary.ignored_by_extension}"
     )
 
@@ -174,10 +195,24 @@ def write_report(
                 "elapsed_s": round(audio_row.elapsed_s, 3),
             }
         )
+    for video_row in summary.videos:
+        files.append(
+            {
+                "media": "video",
+                "source": str(video_row.source.path),
+                "status": video_row.status.value,
+                "resolution": video_row.resolution,
+                "parts": video_row.parts,
+                "out": str(video_row.out_path) if video_row.out_path else None,
+                "out_bytes": video_row.out_bytes,
+                "error": video_row.error,
+                "elapsed_s": round(video_row.elapsed_s, 3),
+            }
+        )
     total_in = sum(r.source.size_bytes for r in summary.images)
     total_out = sum(r.out_bytes or 0 for r in summary.images)
     data = {
-        "tool_version": "0.4.1",
+        "tool_version": "0.4.2",
         "started_at": datetime.now(UTC).isoformat(),
         "input": str(input_path),
         "output": str(output_path),
@@ -186,6 +221,7 @@ def write_report(
             "effort": settings.effort,
             "image_target_bytes": settings.image_target_bytes,
             "image_format": settings.image_format,
+            "video_resolution": settings.video_resolution,
         },
         "media": settings.media,
         "totals": {

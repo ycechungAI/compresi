@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.4.2 — 2026-12-09
+
+**Added — Video Conversion (ported from `convertpsp`)**
+- Added the full standalone `convertpsp` project under `video/` (`psp_converter.py`, `psp_converter_gui.py`, `build.sh`, `README.md`, `assets/icon.png`).
+- Integrated video conversion natively into `compresi` (`src/audioconvert/video/pipeline.py`, `--media video`, and `--media auto`: images → PDFs → audio → video) with the exact same FFmpeg H.264 + AAC-LC MP4 engine, resolution presets (`psp`, `480pw`, `480p`, `480pd`, `720p`, `720pw`), English subtitle burn-in (external `.ass`/`.srt` and embedded text/image subs), and 120-minute auto-splitting.
+- Preserves `compresi`'s non-destructive source guarantee (never modifies or deletes originals; temp files stay in `OUT/.audioconvert/tmp`, verified by SHA-256) with SQLite resume caching (`video_files`), Rich/JSON reporting, and unit tests (`tests/unit/test_video.py`).
+- Updated the native macOS GUI (`Compresi.app`) with **Video** and **All (Pictures + PDF + Audio + Video)** modes plus a **Video** resolution preset dropdown, and updated `./run.sh --cli` prompts.
+
 ## 0.4.1 — 2026-12-09
 
 - `./run.sh` now launches the native macOS GUI (`Compresi.app`) by default, automatically building or rebuilding it when sources change (`--rebuild` and `--install` supported; `--cli` or passing a path still invokes the CLI).

@@ -1,0 +1,19 @@
+# Include convert/ and done/ folders, but ignore all contents inside them
+convert/*
+!convert/.gitkeep
+
+done/*
+!done/.gitkeep
+
+# Local staging / build outputs
+dist/
+PSP Video Converter.app/
+done2/
+TRY LATER/
+
+# macOS & Python artifacts
+.DS_Store
+__pycache__/
+*.py[cod]
+*.tmp
+.tmp_*

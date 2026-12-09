@@ -142,14 +142,15 @@ else
     echo "No $KIND at: ${INPUT:-<empty>}"
   done
   while :; do
-    read -r -p "Compress images, pdf, audio, or all (auto-detect)? [i/p/a/all]: " answer || exit 130
+    read -r -p "Compress images, pdf, audio, video, or all (auto-detect)? [i/p/a/v/all]: " answer || exit 130
     case "$(printf '%s' "$answer" | tr '[:upper:]' '[:lower:]')" in
       i | image | images) MEDIA=images; break ;;
       p | pdf) MEDIA=pdf; break ;;
       a | audio) MEDIA=audio; break ;;
+      v | video | videos) MEDIA=video; break ;;
       all | b | both | auto) MEDIA=auto; break ;;
     esac
-    echo "Please type i for images, p for pdf, a for audio, or all."
+    echo "Please type i for images, p for pdf, a for audio, v for video, or all."
   done
   EXTRA+=(--media "$MEDIA")
   out="$(default_output "$INPUT" "$KIND" "$MEDIA")"

@@ -24,6 +24,8 @@ AUDIO_EXTS = frozenset(
 # Video containers are probed only with --include-video. `mp4` is in AUDIO_EXTS because it is a
 # common audio container; probing decides whether a given mp4 is video.
 VIDEO_EXTS = frozenset({"mkv", "mov", "webm", "avi", "m4v", "wmv", "flv", "ts", "mts"})
+# Full video container list supported by the convertpsp video pipeline (--media video / auto).
+VIDEO_CONVERT_EXTS = VIDEO_EXTS | frozenset({"mp4", "mpeg", "mpg", "m2ts", "3gp", "ogv", "vob"})
 # v0.2 image allowlist (spec §22.2). HEIC/AVIF are absent: no new dependency (invariant 11).
 IMAGE_EXTS = frozenset({"jpg", "jpeg", "png", "webp", "tif", "tiff", "bmp", "gif"})
 PDF_EXTS = frozenset({"pdf"})
@@ -160,13 +162,10 @@ def _walk(
                 allowed = IMAGE_EXTS
             elif media == "pdf":
                 allowed = PDF_EXTS
+            elif media == "video":
+                allowed = VIDEO_CONVERT_EXTS
             elif media == "auto":
-                allowed = (
-                    AUDIO_EXTS
-                    | IMAGE_EXTS
-                    | PDF_EXTS
-                    | (VIDEO_EXTS if include_video else frozenset())
-                )
+                allowed = AUDIO_EXTS | IMAGE_EXTS | PDF_EXTS | VIDEO_CONVERT_EXTS
             else:
                 allowed = AUDIO_EXTS | (VIDEO_EXTS if include_video else frozenset())
             if ext not in allowed:

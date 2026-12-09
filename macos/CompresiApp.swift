@@ -7,14 +7,16 @@ enum MediaChoice: Int, CaseIterable {
     case pictures = 0
     case pdf = 1
     case audio = 2
-    case both = 3
+    case video = 3
+    case both = 4
 
     var title: String {
         switch self {
         case .pictures: return "Pictures"
         case .pdf: return "PDF"
         case .audio: return "Audio"
-        case .both: return "All (Pictures + PDF + Audio)"
+        case .video: return "Video"
+        case .both: return "All (Pictures + PDF + Audio + Video)"
         }
     }
 
@@ -23,12 +25,92 @@ enum MediaChoice: Int, CaseIterable {
         case .pictures: return "images"
         case .pdf: return "pdf"
         case .audio: return "audio"
+        case .video: return "video"
         case .both: return "auto"
         }
     }
 
     var hasAudio: Bool {
         self == .audio || self == .both
+    }
+
+    var hasVideo: Bool {
+        self == .video || self == .both
+    }
+}
+
+enum VideoBaseResolution: Int, CaseIterable {
+    case psp = 0
+    case p480 = 1
+    case p720 = 2
+
+    var title: String {
+        switch self {
+        case .psp: return "PSP (480x272)"
+        case .p480: return "480p"
+        case .p720: return "720p"
+        }
+    }
+
+    var aspectOptions: [(title: String, cliKey: String, dims: String)] {
+        switch self {
+        case .psp:
+            return [("Fixed (480x272)", "psp", "480 x 272 px")]
+        case .p480:
+            return [
+                ("Widescreen 16:9 (854x480)", "480pw", "854 x 480 px"),
+                ("Standard 4:3 (640x480)", "480p", "640 x 480 px"),
+                ("NTSC DVD (720x480)", "480pd", "720 x 480 px"),
+            ]
+        case .p720:
+            return [
+                ("Widescreen 16:9 (1280x720)", "720pw", "1280 x 720 px"),
+                ("Standard 4:3 (960x720)", "720p", "960 x 720 px"),
+            ]
+        }
+    }
+}
+
+struct VideoOptions: Codable {
+    let resolutionKey: String
+    let preset: String
+    let crf: Int
+    let cpus: Int
+    let workers: Int
+    let audioBitrate: String
+    let maxPartMinutes: Int
+    let scaleMode: String
+    let profile: String
+    let burnSubtitles: Bool
+    let recursive: Bool
+    let overwrite: Bool
+
+    static func defaultCPUs() -> Int {
+        let cores = ProcessInfo.processInfo.processorCount
+        if cores >= 10 { return 8 }
+        if cores >= 6 { return 4 }
+        return 2
+    }
+
+    static var defaults: VideoOptions {
+        VideoOptions(
+            resolutionKey: "psp",
+            preset: "slow",
+            crf: 24,
+            cpus: defaultCPUs(),
+            workers: 2,
+            audioBitrate: "128k",
+            maxPartMinutes: 120,
+            scaleMode: "pad",
+            profile: "main",
+            burnSubtitles: true,
+            recursive: true,
+            overwrite: false
+        )
+    }
+
+    var threadsPerWorker: Int {
+        max(1, cpus / max(1, workers))
     }
 }
 
@@ -63,6 +145,7 @@ struct PausedTask: Codable {
     let effectiveOutputPath: String
     let mediaRaw: Int
     let effortRaw: Int
+    let videoOptions: VideoOptions?
     let useHeuristic: Bool
     let forceMusic: Bool?
     let pausedAt: Date
@@ -271,6 +354,36 @@ final class CompresiWindowController: NSWindowController, NSWindowDelegate {
     private let effortPopup = NSPopUpButton(frame: .zero, pullsDown: false)
     private let heuristicCheckbox = NSButton(checkboxWithTitle: "Offline gate (heuristic)", target: nil, action: nil)
     private let forceMusicCheckbox = NSButton(checkboxWithTitle: "Force all audio", target: nil, action: nil)
+
+    // Expandable Video Options (original convertpsp controls) shown when Video / All is selected
+    private let videoOptionsBox = NSBox()
+    private let videoResBasePopup = NSPopUpButton(frame: .zero, pullsDown: false)
+    private let videoAspectPopup = NSPopUpButton(frame: .zero, pullsDown: false)
+    private let videoFinalResLabel = NSTextField(labelWithString: "")
+    private let videoPresetPopup = NSPopUpButton(frame: .zero, pullsDown: false)
+    private let videoCrfPopup = NSPopUpButton(frame: .zero, pullsDown: false)
+    private let videoCpusPopup = NSPopUpButton(frame: .zero, pullsDown: false)
+    private let videoWorkersPopup = NSPopUpButton(frame: .zero, pullsDown: false)
+    private let videoAudioBitratePopup = NSPopUpButton(frame: .zero, pullsDown: false)
+    private let videoAutoSplitPopup = NSPopUpButton(frame: .zero, pullsDown: false)
+    private let videoScaleModePopup = NSPopUpButton(frame: .zero, pullsDown: false)
+    private let videoProfilePopup = NSPopUpButton(frame: .zero, pullsDown: false)
+    private let videoBurnSubsCheckbox = NSButton(checkboxWithTitle: "Burn English subtitles", target: nil, action: nil)
+    private let videoRecursiveCheckbox = NSButton(checkboxWithTitle: "Include subfolders", target: nil, action: nil)
+    private let videoOverwriteCheckbox = NSButton(checkboxWithTitle: "Overwrite existing files", target: nil, action: nil)
+    private var videoPanelExpanded = false
+
+    private static let videoPresets = [
+        "veryfast", "faster", "fast", "medium", "slow", "slower", "veryslow",
+    ]
+    private static let videoCrfValues = Array(16...32)
+    private static let videoCpuValues = [2, 4, 8]
+    private static let videoWorkerValues = [1, 2, 3, 4]
+    private static let videoAudioBitrates = ["96k", "128k", "160k", "192k"]
+    private static let videoSplitMinutes = [0, 30, 60, 90, 120, 150, 180, 240]
+    private static let videoScaleModes = ["pad", "crop", "stretch"]
+    private static let videoProfiles = ["main", "baseline"]
+
     private let inputSummaryView = NSTextView()
     private let selectInputButton = NSButton(title: "Select…", target: nil, action: nil)
     private let clearInputButton = NSButton(title: "Clear", target: nil, action: nil)
@@ -313,6 +426,7 @@ final class CompresiWindowController: NSWindowController, NSWindowDelegate {
     private var activeQueueBaseOut: URL?
     private var activeQueueMedia: MediaChoice = .pictures
     private var activeQueueEffort: EffortChoice = .normal
+    private var activeQueueVideoOpts: VideoOptions = .defaults
     private var activeQueueUseHeuristic = false
     private var activeQueueForceMusic = false
     private var savedPausedTask: PausedTask?
@@ -438,6 +552,9 @@ final class CompresiWindowController: NSWindowController, NSWindowDelegate {
         optionsRow.orientation = .horizontal
         optionsRow.alignment = .centerY
         optionsRow.spacing = 10
+
+        // Expandable Video Options panel (original convertpsp controls)
+        buildVideoOptionsBox()
 
         // Input row
         let inputLabel = makeFieldLabel("Input:")
@@ -576,7 +693,7 @@ final class CompresiWindowController: NSWindowController, NSWindowDelegate {
         logTabs.selectTabViewItem(runningTabItem)
 
         // Main vertical stack
-        let stack = NSStackView(views: [mediaRow, optionsRow, inputRow, outputRow, actionRow, statusRow, logTabs])
+        let stack = NSStackView(views: [mediaRow, optionsRow, videoOptionsBox, inputRow, outputRow, actionRow, statusRow, logTabs])
         stack.orientation = .vertical
         stack.alignment = .leading
         stack.spacing = 10
@@ -591,6 +708,7 @@ final class CompresiWindowController: NSWindowController, NSWindowDelegate {
 
             mediaRow.widthAnchor.constraint(equalTo: stack.widthAnchor),
             optionsRow.widthAnchor.constraint(equalTo: stack.widthAnchor),
+            videoOptionsBox.widthAnchor.constraint(equalTo: stack.widthAnchor),
             inputRow.widthAnchor.constraint(equalTo: stack.widthAnchor),
             outputRow.widthAnchor.constraint(equalTo: stack.widthAnchor),
             actionRow.widthAnchor.constraint(equalTo: stack.widthAnchor),
@@ -598,6 +716,240 @@ final class CompresiWindowController: NSWindowController, NSWindowDelegate {
             logTabs.widthAnchor.constraint(equalTo: stack.widthAnchor),
             logTabs.heightAnchor.constraint(greaterThanOrEqualToConstant: 180),
         ])
+    }
+
+    private func makeVideoLabel(_ text: String) -> NSTextField {
+        let label = NSTextField(labelWithString: text)
+        label.alignment = .right
+        label.font = NSFont.systemFont(ofSize: 11, weight: .medium)
+        label.translatesAutoresizingMaskIntoConstraints = false
+        label.widthAnchor.constraint(equalToConstant: 96).isActive = true
+        return label
+    }
+
+    private func makeVideoRow(leftLabel: String, leftControl: NSView, rightLabel: String, rightControl: NSView) -> NSStackView {
+        leftControl.setContentHuggingPriority(.defaultLow, for: .horizontal)
+        rightControl.setContentHuggingPriority(.defaultLow, for: .horizontal)
+        let leftPair = NSStackView(views: [makeVideoLabel(leftLabel), leftControl])
+        leftPair.orientation = .horizontal
+        leftPair.alignment = .centerY
+        leftPair.spacing = 6
+
+        let rightPair = NSStackView(views: [makeVideoLabel(rightLabel), rightControl])
+        rightPair.orientation = .horizontal
+        rightPair.alignment = .centerY
+        rightPair.spacing = 6
+
+        let row = NSStackView(views: [leftPair, rightPair])
+        row.orientation = .horizontal
+        row.distribution = .fillEqually
+        row.alignment = .centerY
+        row.spacing = 10
+        return row
+    }
+
+    private func buildVideoOptionsBox() {
+        videoOptionsBox.title = "Video Options (PSP / MP4)"
+        videoOptionsBox.titleFont = NSFont.systemFont(ofSize: 11, weight: .semibold)
+        videoOptionsBox.contentViewMargins = NSSize(width: 8, height: 6)
+        videoOptionsBox.translatesAutoresizingMaskIntoConstraints = false
+        videoOptionsBox.isHidden = true
+
+        for base in VideoBaseResolution.allCases {
+            videoResBasePopup.addItem(withTitle: base.title)
+        }
+        videoResBasePopup.target = self
+        videoResBasePopup.action = #selector(videoBaseResolutionChanged)
+        videoAspectPopup.target = self
+        videoAspectPopup.action = #selector(videoAspectChanged)
+
+        for p in Self.videoPresets { videoPresetPopup.addItem(withTitle: p) }
+        videoPresetPopup.selectItem(withTitle: "slow")
+
+        for c in Self.videoCrfValues { videoCrfPopup.addItem(withTitle: "\(c)") }
+        videoCrfPopup.selectItem(withTitle: "24")
+
+        for cpu in Self.videoCpuValues { videoCpusPopup.addItem(withTitle: "\(cpu)") }
+        videoCpusPopup.selectItem(withTitle: "\(VideoOptions.defaultCPUs())")
+
+        for w in Self.videoWorkerValues { videoWorkersPopup.addItem(withTitle: "\(w)") }
+        videoWorkersPopup.selectItem(withTitle: "2")
+
+        for ab in Self.videoAudioBitrates { videoAudioBitratePopup.addItem(withTitle: ab) }
+        videoAudioBitratePopup.selectItem(withTitle: "128k")
+
+        for m in Self.videoSplitMinutes {
+            videoAutoSplitPopup.addItem(withTitle: m == 0 ? "0 (Off)" : "\(m) min")
+        }
+        videoAutoSplitPopup.selectItem(withTitle: "120 min")
+
+        for sm in Self.videoScaleModes { videoScaleModePopup.addItem(withTitle: sm) }
+        videoScaleModePopup.selectItem(withTitle: "pad")
+
+        for pr in Self.videoProfiles { videoProfilePopup.addItem(withTitle: pr) }
+        videoProfilePopup.selectItem(withTitle: "main")
+
+        for popup in [
+            videoResBasePopup, videoAspectPopup, videoPresetPopup, videoCrfPopup,
+            videoCpusPopup, videoWorkersPopup, videoAudioBitratePopup, videoAutoSplitPopup,
+            videoScaleModePopup, videoProfilePopup,
+        ] {
+            popup.controlSize = .small
+            popup.font = NSFont.systemFont(ofSize: 11)
+        }
+
+        videoFinalResLabel.font = NSFont.systemFont(ofSize: 11, weight: .semibold)
+        videoFinalResLabel.textColor = .secondaryLabelColor
+
+        videoBurnSubsCheckbox.state = .on
+        videoBurnSubsCheckbox.controlSize = .small
+        videoBurnSubsCheckbox.font = NSFont.systemFont(ofSize: 11)
+        videoBurnSubsCheckbox.toolTip = "Auto-burn external .ass/.srt or embedded English subtitles (libass)"
+
+        videoRecursiveCheckbox.state = .on
+        videoRecursiveCheckbox.controlSize = .small
+        videoRecursiveCheckbox.font = NSFont.systemFont(ofSize: 11)
+        videoRecursiveCheckbox.toolTip = "Include subfolders when converting a video folder"
+
+        videoOverwriteCheckbox.state = .off
+        videoOverwriteCheckbox.controlSize = .small
+        videoOverwriteCheckbox.font = NSFont.systemFont(ofSize: 11)
+        videoOverwriteCheckbox.toolTip = "Overwrite existing output files (--overwrite)"
+
+        let row1 = makeVideoRow(leftLabel: "Speed Preset:", leftControl: videoPresetPopup, rightLabel: "Quality (CRF):", rightControl: videoCrfPopup)
+        let row2 = makeVideoRow(leftLabel: "CPUs (2/4/8):", leftControl: videoCpusPopup, rightLabel: "Parallel Videos:", rightControl: videoWorkersPopup)
+        let row3 = makeVideoRow(leftLabel: "Audio Bitrate:", leftControl: videoAudioBitratePopup, rightLabel: "Auto-Split:", rightControl: videoAutoSplitPopup)
+        let row4 = makeVideoRow(leftLabel: "Scale Mode:", leftControl: videoScaleModePopup, rightLabel: "H.264 Profile:", rightControl: videoProfilePopup)
+        let row5 = makeVideoRow(leftLabel: "Resolution:", leftControl: videoResBasePopup, rightLabel: "Aspect Ratio:", rightControl: videoAspectPopup)
+
+        let finalRow = NSStackView(views: [makeVideoLabel("Output:"), videoFinalResLabel])
+        finalRow.orientation = .horizontal
+        finalRow.alignment = .centerY
+        finalRow.spacing = 6
+
+        let checkSpacer = NSView()
+        checkSpacer.setContentHuggingPriority(.defaultLow, for: .horizontal)
+        let checkRow = NSStackView(views: [videoBurnSubsCheckbox, videoRecursiveCheckbox, videoOverwriteCheckbox, checkSpacer])
+        checkRow.orientation = .horizontal
+        checkRow.alignment = .centerY
+        checkRow.spacing = 12
+
+        let inner = NSStackView(views: [row1, row2, row3, row4, row5, finalRow, checkRow])
+        inner.orientation = .vertical
+        inner.alignment = .leading
+        inner.spacing = 6
+        inner.translatesAutoresizingMaskIntoConstraints = false
+        videoOptionsBox.contentView?.addSubview(inner)
+        if let content = videoOptionsBox.contentView {
+            NSLayoutConstraint.activate([
+                inner.topAnchor.constraint(equalTo: content.topAnchor, constant: 4),
+                inner.leadingAnchor.constraint(equalTo: content.leadingAnchor, constant: 4),
+                inner.trailingAnchor.constraint(equalTo: content.trailingAnchor, constant: -4),
+                inner.bottomAnchor.constraint(equalTo: content.bottomAnchor, constant: -4),
+                row1.widthAnchor.constraint(equalTo: inner.widthAnchor),
+                row2.widthAnchor.constraint(equalTo: inner.widthAnchor),
+                row3.widthAnchor.constraint(equalTo: inner.widthAnchor),
+                row4.widthAnchor.constraint(equalTo: inner.widthAnchor),
+                row5.widthAnchor.constraint(equalTo: inner.widthAnchor),
+                finalRow.widthAnchor.constraint(equalTo: inner.widthAnchor),
+                checkRow.widthAnchor.constraint(equalTo: inner.widthAnchor),
+            ])
+        }
+
+        syncVideoAspectOptions(preferredKey: "psp")
+    }
+
+    private func syncVideoAspectOptions(preferredKey: String? = nil) {
+        let base = VideoBaseResolution(rawValue: videoResBasePopup.indexOfSelectedItem) ?? .psp
+        let opts = base.aspectOptions
+        videoAspectPopup.removeAllItems()
+        for opt in opts {
+            videoAspectPopup.addItem(withTitle: opt.title)
+        }
+        if let key = preferredKey, let idx = opts.firstIndex(where: { $0.cliKey == key }) {
+            videoAspectPopup.selectItem(at: idx)
+        } else {
+            videoAspectPopup.selectItem(at: 0)
+        }
+        videoAspectPopup.isEnabled = !isRunning && base != .psp
+        updateVideoFinalResolutionLabel()
+    }
+
+    private func updateVideoFinalResolutionLabel() {
+        let base = VideoBaseResolution(rawValue: videoResBasePopup.indexOfSelectedItem) ?? .psp
+        let opts = base.aspectOptions
+        let idx = max(0, min(videoAspectPopup.indexOfSelectedItem, opts.count - 1))
+        let chosen = opts[idx]
+        videoFinalResLabel.stringValue = "\(chosen.dims)  (preset: \(chosen.cliKey)  ·  H.264/AAC .mp4)"
+    }
+
+    private func applyVideoOptions(_ opts: VideoOptions) {
+        let base: VideoBaseResolution
+        switch opts.resolutionKey {
+        case "480pw", "480p", "480pd": base = .p480
+        case "720pw", "720p": base = .p720
+        default: base = .psp
+        }
+        videoResBasePopup.selectItem(at: base.rawValue)
+        syncVideoAspectOptions(preferredKey: opts.resolutionKey)
+        videoPresetPopup.selectItem(withTitle: opts.preset)
+        videoCrfPopup.selectItem(withTitle: "\(opts.crf)")
+        videoCpusPopup.selectItem(withTitle: "\(opts.cpus)")
+        videoWorkersPopup.selectItem(withTitle: "\(opts.workers)")
+        videoAudioBitratePopup.selectItem(withTitle: opts.audioBitrate)
+        let splitTitle = opts.maxPartMinutes == 0 ? "0 (Off)" : "\(opts.maxPartMinutes) min"
+        videoAutoSplitPopup.selectItem(withTitle: splitTitle)
+        videoScaleModePopup.selectItem(withTitle: opts.scaleMode)
+        videoProfilePopup.selectItem(withTitle: opts.profile)
+        videoBurnSubsCheckbox.state = opts.burnSubtitles ? .on : .off
+        videoRecursiveCheckbox.state = opts.recursive ? .on : .off
+        videoOverwriteCheckbox.state = opts.overwrite ? .on : .off
+    }
+
+    private func currentVideoOptions() -> VideoOptions {
+        let base = VideoBaseResolution(rawValue: videoResBasePopup.indexOfSelectedItem) ?? .psp
+        let aspectOpts = base.aspectOptions
+        let aspectIdx = max(0, min(videoAspectPopup.indexOfSelectedItem, aspectOpts.count - 1))
+        let resKey = aspectOpts[aspectIdx].cliKey
+        let preset = Self.videoPresets[max(0, min(videoPresetPopup.indexOfSelectedItem, Self.videoPresets.count - 1))]
+        let crf = Self.videoCrfValues[max(0, min(videoCrfPopup.indexOfSelectedItem, Self.videoCrfValues.count - 1))]
+        let cpus = Self.videoCpuValues[max(0, min(videoCpusPopup.indexOfSelectedItem, Self.videoCpuValues.count - 1))]
+        let workers = Self.videoWorkerValues[max(0, min(videoWorkersPopup.indexOfSelectedItem, Self.videoWorkerValues.count - 1))]
+        let audioBitrate = Self.videoAudioBitrates[max(0, min(videoAudioBitratePopup.indexOfSelectedItem, Self.videoAudioBitrates.count - 1))]
+        let splitMin = Self.videoSplitMinutes[max(0, min(videoAutoSplitPopup.indexOfSelectedItem, Self.videoSplitMinutes.count - 1))]
+        let scaleMode = Self.videoScaleModes[max(0, min(videoScaleModePopup.indexOfSelectedItem, Self.videoScaleModes.count - 1))]
+        let profile = Self.videoProfiles[max(0, min(videoProfilePopup.indexOfSelectedItem, Self.videoProfiles.count - 1))]
+        return VideoOptions(
+            resolutionKey: resKey,
+            preset: preset,
+            crf: crf,
+            cpus: cpus,
+            workers: workers,
+            audioBitrate: audioBitrate,
+            maxPartMinutes: splitMin,
+            scaleMode: scaleMode,
+            profile: profile,
+            burnSubtitles: videoBurnSubsCheckbox.state == .on,
+            recursive: videoRecursiveCheckbox.state == .on,
+            overwrite: videoOverwriteCheckbox.state == .on
+        )
+    }
+
+    private func updateVideoPanelVisibility(animated: Bool) {
+        let shouldShow = selectedMedia.hasVideo
+        guard shouldShow != videoPanelExpanded || videoOptionsBox.isHidden == shouldShow else { return }
+        videoPanelExpanded = shouldShow
+        videoOptionsBox.isHidden = !shouldShow
+        guard let win = window else { return }
+        let delta: CGFloat = shouldShow ? 215 : -215
+        var frame = win.frame
+        let minH: CGFloat = shouldShow ? 645 : 430
+        win.minSize = NSSize(width: 560, height: minH)
+        let newHeight = max(minH, frame.size.height + delta)
+        let actualDelta = newHeight - frame.size.height
+        frame.origin.y -= actualDelta
+        frame.size.height = newHeight
+        win.setFrame(frame, display: true, animate: animated)
     }
 
     private func makeFieldLabel(_ text: String) -> NSTextField {
@@ -663,10 +1015,14 @@ final class CompresiWindowController: NSWindowController, NSWindowDelegate {
         if let effort = EffortChoice(rawValue: paused.effortRaw) {
             effortPopup.selectItem(at: effort.rawValue)
         }
+        if let vopts = paused.videoOptions {
+            applyVideoOptions(vopts)
+        }
         heuristicCheckbox.state = paused.useHeuristic ? .on : .off
         forceMusicCheckbox.state = (paused.forceMusic ?? false) ? .on : .off
         completedCount = paused.completedCount
         failureCount = paused.failureCount
+        updateVideoPanelVisibility(animated: false)
 
         let when = Self.pausedDateFormatter.string(from: paused.pausedAt)
         setStatus("Paused task saved (\(when)) — click Resume to continue")
@@ -683,6 +1039,7 @@ final class CompresiWindowController: NSWindowController, NSWindowDelegate {
             effectiveOutputPath: baseOut.path,
             mediaRaw: activeQueueMedia.rawValue,
             effortRaw: activeQueueEffort.rawValue,
+            videoOptions: activeQueueVideoOpts,
             useHeuristic: activeQueueUseHeuristic,
             forceMusic: activeQueueForceMusic,
             pausedAt: Date(),
@@ -731,6 +1088,20 @@ final class CompresiWindowController: NSWindowController, NSWindowDelegate {
         // Controls enabled state
         mediaPopup.isEnabled = !isRunning
         effortPopup.isEnabled = !isRunning
+        let baseRes = VideoBaseResolution(rawValue: videoResBasePopup.indexOfSelectedItem) ?? .psp
+        videoResBasePopup.isEnabled = !isRunning
+        videoAspectPopup.isEnabled = !isRunning && baseRes != .psp
+        videoPresetPopup.isEnabled = !isRunning
+        videoCrfPopup.isEnabled = !isRunning
+        videoCpusPopup.isEnabled = !isRunning
+        videoWorkersPopup.isEnabled = !isRunning
+        videoAudioBitratePopup.isEnabled = !isRunning
+        videoAutoSplitPopup.isEnabled = !isRunning
+        videoScaleModePopup.isEnabled = !isRunning
+        videoProfilePopup.isEnabled = !isRunning
+        videoBurnSubsCheckbox.isEnabled = !isRunning
+        videoRecursiveCheckbox.isEnabled = !isRunning
+        videoOverwriteCheckbox.isEnabled = !isRunning
         heuristicCheckbox.isEnabled = !isRunning && selectedMedia.hasAudio
         forceMusicCheckbox.isEnabled = !isRunning && selectedMedia.hasAudio
         selectInputButton.isEnabled = !isRunning
@@ -1141,7 +1512,16 @@ final class CompresiWindowController: NSWindowController, NSWindowDelegate {
     // MARK: - Actions
 
     @objc private func mediaChanged() {
+        updateVideoPanelVisibility(animated: true)
         updateUIState()
+    }
+
+    @objc private func videoBaseResolutionChanged() {
+        syncVideoAspectOptions()
+    }
+
+    @objc private func videoAspectChanged() {
+        updateVideoFinalResolutionLabel()
     }
 
     @objc private func selectInputs() {
@@ -1245,6 +1625,7 @@ final class CompresiWindowController: NSWindowController, NSWindowDelegate {
             baseOut: baseOut,
             media: selectedMedia,
             effort: selectedEffort,
+            videoOpts: currentVideoOptions(),
             useHeuristic: useHeuristicClassifier && selectedMedia.hasAudio,
             forceMusic: useForceMusic && selectedMedia.hasAudio,
             isResuming: false
@@ -1260,11 +1641,14 @@ final class CompresiWindowController: NSWindowController, NSWindowDelegate {
         }
         let media = MediaChoice(rawValue: paused.mediaRaw) ?? .pictures
         let effort = EffortChoice(rawValue: paused.effortRaw) ?? .normal
+        let videoOpts = paused.videoOptions ?? .defaults
         let baseOut = URL(fileURLWithPath: paused.effectiveOutputPath)
         inputURLs = inputs
         outputURL = paused.customOutputPath.map { URL(fileURLWithPath: $0) }
         mediaPopup.selectItem(at: media.rawValue)
         effortPopup.selectItem(at: effort.rawValue)
+        applyVideoOptions(videoOpts)
+        updateVideoPanelVisibility(animated: false)
         let forceMusic = paused.forceMusic ?? false
         heuristicCheckbox.state = paused.useHeuristic ? .on : .off
         forceMusicCheckbox.state = forceMusic ? .on : .off
@@ -1275,6 +1659,7 @@ final class CompresiWindowController: NSWindowController, NSWindowDelegate {
             baseOut: baseOut,
             media: media,
             effort: effort,
+            videoOpts: videoOpts,
             useHeuristic: paused.useHeuristic && media.hasAudio,
             forceMusic: forceMusic && media.hasAudio,
             isResuming: true
@@ -1287,6 +1672,7 @@ final class CompresiWindowController: NSWindowController, NSWindowDelegate {
         baseOut: URL,
         media: MediaChoice,
         effort: EffortChoice,
+        videoOpts: VideoOptions,
         useHeuristic: Bool,
         forceMusic: Bool,
         isResuming: Bool
@@ -1304,8 +1690,11 @@ final class CompresiWindowController: NSWindowController, NSWindowDelegate {
         } else {
             gateNote = ", gate: \(useHeuristic ? "heuristic" : "ced")"
         }
+        let videoNote = media.hasVideo
+            ? ", video: \(videoOpts.resolutionKey)/\(videoOpts.preset)/crf\(videoOpts.crf)"
+            : ""
         let prefix = isResuming ? "Resuming" : "Compress"
-        let taskTitle = "\(prefix) \(media.title) (\(inputs.count) item\(inputs.count == 1 ? "" : "s"), effort: \(effort.cliValue)\(gateNote))"
+        let taskTitle = "\(prefix) \(media.title) (\(inputs.count) item\(inputs.count == 1 ? "" : "s"), effort: \(effort.cliValue)\(videoNote)\(gateNote))"
 
         isRunning = true
         isCompressionTask = true
@@ -1318,6 +1707,7 @@ final class CompresiWindowController: NSWindowController, NSWindowDelegate {
         activeQueueBaseOut = baseOut
         activeQueueMedia = media
         activeQueueEffort = effort
+        activeQueueVideoOpts = videoOpts
         activeQueueUseHeuristic = useHeuristic
         activeQueueForceMusic = forceMusic
 
@@ -1360,14 +1750,14 @@ final class CompresiWindowController: NSWindowController, NSWindowDelegate {
                         self.finishRun(statusText: "Setup failed (build.sh exit \(code))", isError: true)
                     } else {
                         self.appendNormal("\n")
-                        self.runInputQueue(index: startIndex, inputs: inputs, baseOut: baseOut, media: media, effort: effort, useHeuristic: useHeuristic, forceMusic: forceMusic, repo: repo, failures: 0)
+                        self.runInputQueue(index: startIndex, inputs: inputs, baseOut: baseOut, media: media, effort: effort, videoOpts: videoOpts, useHeuristic: useHeuristic, forceMusic: forceMusic, repo: repo, failures: 0)
                     }
                 }
             )
             return
         }
 
-        runInputQueue(index: startIndex, inputs: inputs, baseOut: baseOut, media: media, effort: effort, useHeuristic: useHeuristic, forceMusic: forceMusic, repo: repo, failures: 0)
+        runInputQueue(index: startIndex, inputs: inputs, baseOut: baseOut, media: media, effort: effort, videoOpts: videoOpts, useHeuristic: useHeuristic, forceMusic: forceMusic, repo: repo, failures: 0)
     }
 
     private func runInputQueue(
@@ -1376,6 +1766,7 @@ final class CompresiWindowController: NSWindowController, NSWindowDelegate {
         baseOut: URL,
         media: MediaChoice,
         effort: EffortChoice,
+        videoOpts: VideoOptions,
         useHeuristic: Bool,
         forceMusic: Bool,
         repo: URL,
@@ -1431,13 +1822,33 @@ final class CompresiWindowController: NSWindowController, NSWindowDelegate {
             "-o", targetOut.path,
             "-v",
         ]
+        if media.hasVideo {
+            cliArgs.append(contentsOf: [
+                "--video-resolution", videoOpts.resolutionKey,
+                "--video-preset", videoOpts.preset,
+                "--video-crf", "\(videoOpts.crf)",
+                "--video-audio-bitrate", videoOpts.audioBitrate,
+                "--video-max-part-minutes", "\(videoOpts.maxPartMinutes)",
+                "--video-scale-mode", videoOpts.scaleMode,
+                "--video-profile", videoOpts.profile,
+                "--video-threads", "\(videoOpts.threadsPerWorker)",
+                videoOpts.burnSubtitles ? "--video-subtitles" : "--no-video-subtitles",
+            ])
+            if media == .video {
+                cliArgs.append(contentsOf: ["-j", "\(videoOpts.workers)"])
+            }
+            if videoOpts.overwrite {
+                cliArgs.append("--overwrite")
+            }
+        }
         if useHeuristic {
             cliArgs.append(contentsOf: ["--classifier", "heuristic"])
         }
         if forceMusic {
             cliArgs.append("--force-music")
         }
-        if itemIsDir {
+        let shouldRecurse = itemIsDir && (!media.hasVideo || videoOpts.recursive)
+        if shouldRecurse {
             cliArgs.append("-r")
         }
 
@@ -1486,6 +1897,7 @@ final class CompresiWindowController: NSWindowController, NSWindowDelegate {
                     baseOut: baseOut,
                     media: media,
                     effort: effort,
+                    videoOpts: videoOpts,
                     useHeuristic: useHeuristic,
                     forceMusic: forceMusic,
                     repo: repo,

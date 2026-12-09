@@ -1,0 +1,251 @@
+"""Video discovery, convertpsp pipeline, manifest caching, and runner routing tests."""
+
+from pathlib import Path
+
+import pytest
+from rich.console import Console
+
+from audioconvert import report, runner
+from audioconvert.config import Settings, settings_hash
+from audioconvert.discovery import DiscoveryStats, discover
+from audioconvert.errors import ProbeError
+from audioconvert.models import SourceFile, Status, VideoFileResult
+from audioconvert.video import pipeline as video_pipeline
+
+pytestmark = pytest.mark.unit
+
+
+def _tree(tmp_path: Path) -> Path:
+    folder = tmp_path / "library"
+    folder.mkdir()
+    (folder / "movie.mkv").write_bytes(b"vid" * 100)
+    (folder / "clip.mp4").write_bytes(b"mp4" * 100)
+    (folder / "doc.pdf").write_bytes(b"%PDF-1.4\n" + b"x" * 50)
+    (folder / "photo.jpg").write_bytes(b"img" * 10)
+    (folder / "song.flac").write_bytes(b"aud" * 10)
+    (folder / "notes.txt").write_bytes(b"txt" * 10)
+    nested = folder / "sub"
+    nested.mkdir()
+    (nested / "anime.AVI").write_bytes(b"avi" * 100)
+    return folder
+
+
+def _names(folder: Path, media: str, recursive: bool = False) -> set[str]:
+    found = list(
+        discover(
+            folder,
+            recursive=recursive,
+            follow_symlinks=False,
+            probe_all=False,
+            stats=DiscoveryStats(),
+            media=media,
+        )
+    )
+    return {f.rel_path.as_posix() for f in found}
+
+
+def test_video_mode_only_yields_videos(tmp_path: Path) -> None:
+    assert _names(_tree(tmp_path), "video", recursive=True) == {
+        "movie.mkv",
+        "clip.mp4",
+        "sub/anime.AVI",
+    }
+
+
+def test_auto_mode_yields_images_pdfs_audio_and_videos(tmp_path: Path) -> None:
+    assert _names(_tree(tmp_path), "auto", recursive=True) == {
+        "movie.mkv",
+        "clip.mp4",
+        "sub/anime.AVI",
+        "doc.pdf",
+        "photo.jpg",
+        "song.flac",
+    }
+
+
+def test_video_settings_affect_hash() -> None:
+    base = Settings(media="video")
+    assert settings_hash(base) != settings_hash(
+        Settings(media="video", video_resolution="720pw")
+    )
+    assert settings_hash(base) != settings_hash(
+        Settings(media="video", video_burn_subtitles=False)
+    )
+    assert settings_hash(base) != settings_hash(Settings(media="video", video_crf=20))
+
+
+def test_video_profile_respects_effort_and_overrides() -> None:
+    assert video_pipeline.video_profile(Settings(effort="fast")) == ("fast", 26)
+    assert video_pipeline.video_profile(Settings(effort="normal")) == ("slow", 24)
+    assert video_pipeline.video_profile(Settings(effort="max")) == ("slower", 26)
+    assert video_pipeline.video_profile(
+        Settings(effort="normal", video_preset="medium", video_crf=21)
+    ) == ("medium", 21)
+
+
+def test_resolution_presets_match_convertpsp() -> None:
+    assert video_pipeline.RESOLUTION_PRESETS["psp"][:2] == (480, 272)
+    assert video_pipeline.RESOLUTION_PRESETS["480pw"][:2] == (854, 480)
+    assert video_pipeline.RESOLUTION_PRESETS["480p"][:2] == (640, 480)
+    assert video_pipeline.RESOLUTION_PRESETS["480pd"][:2] == (720, 480)
+    assert video_pipeline.RESOLUTION_PRESETS["720p"][:2] == (960, 720)
+    assert video_pipeline.RESOLUTION_PRESETS["720pw"][:2] == (1280, 720)
+
+
+def test_compute_parts_splitting() -> None:
+    assert video_pipeline.compute_parts(3600.0, 120.0) == [(0.0, None)]
+    assert video_pipeline.compute_parts(10000.0, 0.0) == [(0.0, None)]
+    parts = video_pipeline.compute_parts(10800.0, 120.0)
+    assert len(parts) == 2
+    assert parts[0] == (0.0, 5400.0)
+    assert parts[1] == (5400.0, 5400.0)
+
+
+def test_select_subtitle_prefers_external_then_english_embedded(tmp_path: Path) -> None:
+    vid = tmp_path / "ep01.mkv"
+    vid.write_bytes(b"x" * 10)
+    sub = tmp_path / "ep01.ass"
+    sub.write_text("[Script Info]\n")
+
+    choice = video_pipeline.select_subtitle(vid, ())
+    assert choice is not None
+    assert choice.kind == "external"
+    assert choice.path == sub
+
+    sub.unlink()
+    embedded = (
+        {"index": 2, "codec_name": "ass", "tags": {"language": "jpn"}, "disposition": {}},
+        {"index": 3, "codec_name": "subrip", "tags": {"language": "eng"}, "disposition": {}},
+    )
+    emb_choice = video_pipeline.select_subtitle(vid, embedded)
+    assert emb_choice is not None
+    assert emb_choice.kind == "embedded_text"
+    assert emb_choice.stream_index == 3
+    assert emb_choice.subtitle_pos == 1
+
+
+def test_build_ffmpeg_command_uses_psp_h264_aac_flags(tmp_path: Path) -> None:
+    src = tmp_path / "in.mkv"
+    out = tmp_path / "out.mp4"
+    cmd = video_pipeline.build_ffmpeg_command(
+        src,
+        out,
+        ffmpeg_bin="/opt/homebrew/bin/ffmpeg",
+        width=480,
+        height=272,
+        scale_mode="pad",
+        profile="main",
+        crf=24,
+        preset="slow",
+        audio_bitrate="128k",
+        has_audio=True,
+        subtitle=None,
+        has_libass=True,
+        threads=4,
+        progress_pipe=True,
+    )
+    assert "-c:v" in cmd and "libx264" in cmd
+    assert "-level:v" in cmd and "3.0" in cmd
+    assert "-c:a" in cmd and "aac" in cmd
+    assert "-threads" in cmd and "4" in cmd
+    assert "-progress" in cmd and "pipe:1" in cmd
+    assert "-movflags" in cmd and "+faststart" in cmd
+    assert str(out) == cmd[-1]
+
+
+def test_process_video_converts_and_preserves_source(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    src_path = tmp_path / "movie.mkv"
+    src_bytes = b"fake-video-content" * 50
+    src_path.write_bytes(src_bytes)
+    stat = src_path.stat()
+    source = SourceFile(src_path, Path("movie.mkv"), stat.st_size, stat.st_mtime_ns)
+    out_path = tmp_path / "out" / "movie.mkv"
+    work_dir = tmp_path / "out" / ".audioconvert" / "tmp"
+
+    monkeypatch.setattr(video_pipeline, "find_ffmpeg", lambda: "/usr/bin/ffmpeg")
+    monkeypatch.setattr(video_pipeline, "find_ffprobe", lambda: "/usr/bin/ffprobe")
+    monkeypatch.setattr(
+        video_pipeline,
+        "probe_video",
+        lambda path, ffprobe: video_pipeline.VideoProbe(
+            duration_s=120.0, has_audio=True, subtitles=()
+        ),
+    )
+
+    def fake_run_ffmpeg(cmd: list[str], *, duration_s: float = 0.0, label: str = "") -> None:
+        Path(cmd[-1]).write_bytes(b"mp4-encoded-bytes")
+
+    monkeypatch.setattr(video_pipeline, "run_ffmpeg", fake_run_ffmpeg)
+    res = video_pipeline.process_video(source, out_path, Settings(media="video"), work_dir)
+    assert res.status is Status.VIDEO_COMPRESSED
+    assert res.resolution == "psp"
+    assert res.parts == 1
+    assert res.out_path == tmp_path / "out" / "movie.mp4"
+    assert res.out_bytes == len(b"mp4-encoded-bytes")
+    assert src_path.read_bytes() == src_bytes
+
+
+def test_process_video_skips_non_video(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    src_path = tmp_path / "audio_only.mp4"
+    src_path.write_bytes(b"m4a-bytes")
+    stat = src_path.stat()
+    source = SourceFile(src_path, Path("audio_only.mp4"), stat.st_size, stat.st_mtime_ns)
+    work_dir = tmp_path / "out" / ".audioconvert" / "tmp"
+
+    monkeypatch.setattr(video_pipeline, "find_ffmpeg", lambda: "/usr/bin/ffmpeg")
+    monkeypatch.setattr(video_pipeline, "find_ffprobe", lambda: "/usr/bin/ffprobe")
+
+    def raise_not_video(path: Path, ffprobe: str) -> video_pipeline.VideoProbe:
+        raise ProbeError("not_video")
+
+    monkeypatch.setattr(video_pipeline, "probe_video", raise_not_video)
+    res = video_pipeline.process_video(
+        source, tmp_path / "out" / "audio_only.mp4", Settings(media="video"), work_dir
+    )
+    assert res.status is Status.SKIPPED_NOT_VIDEO
+
+
+def test_runner_video_mode_routes_and_caches_manifest(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    folder = _tree(tmp_path)
+    out = tmp_path / "out"
+    seen: list[Path] = []
+
+    def fake_process_video(
+        source: SourceFile,
+        out_path: Path,
+        settings: Settings,
+        work_dir: Path,
+    ) -> VideoFileResult:
+        seen.append(source.path)
+        mp4 = out_path.with_suffix(".mp4")
+        mp4.parent.mkdir(parents=True, exist_ok=True)
+        mp4.write_bytes(b"mp4-ok")
+        return VideoFileResult(
+            source, Status.VIDEO_COMPRESSED, settings.video_resolution, 1, mp4, 6, None, 0.1
+        )
+
+    monkeypatch.setattr(runner, "process_video", fake_process_video)
+    summary = runner.run_convert(folder, out, Settings(media="video", recursive=True, jobs=1))
+    assert {p.name for p in seen} == {"movie.mkv", "clip.mp4", "anime.AVI"}
+    assert len(summary.videos) == 3
+    assert summary.images == ()
+    assert summary.pdfs == ()
+    assert summary.audio == ()
+
+    # Second run hits SQLite video_files cache
+    seen.clear()
+    again = runner.run_convert(folder, out, Settings(media="video", recursive=True, jobs=1))
+    assert seen == []
+    assert {r.status for r in again.videos} == {Status.SKIPPED_UP_TO_DATE}
+
+    # Report renders and writes cleanly
+    report.render_convert(summary, Console(record=True))
+    rep_path = tmp_path / "report.json"
+    report.write_report(summary, Settings(media="video"), folder, out, rep_path)
+    assert '"media": "video"' in rep_path.read_text()

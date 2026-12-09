@@ -13,6 +13,7 @@ from audioconvert.discovery import (
     AUDIO_EXTS,
     IMAGE_EXTS,
     PDF_EXTS,
+    VIDEO_CONVERT_EXTS,
     VIDEO_EXTS,
     DiscoveryStats,
     discover,
@@ -28,20 +29,23 @@ from audioconvert.models import (
     ProbeInfo,
     SourceFile,
     Status,
+    VideoFileResult,
 )
 from audioconvert.pdf.pipeline import ensure_pdf_helper, process_pdf
 from audioconvert.pipeline import process_file
+from audioconvert.video.pipeline import process_video
 
 log = logging.getLogger(__name__)
 
 
 @dataclass(frozen=True, slots=True)
 class RunSummary:
-    """Results of one run: images, then PDFs, then audio (spec §15)."""
+    """Results of one run: images, PDFs, audio, then videos (spec §15)."""
 
     images: tuple[ImageFileResult, ...]
     audio: tuple[FileResult, ...] = ()
     pdfs: tuple[PdfFileResult, ...] = ()
+    videos: tuple[VideoFileResult, ...] = ()
     ignored_by_extension: int = 0
 
 
@@ -77,12 +81,25 @@ def _pdf_task(
     return process_pdf(source, out_path, settings, work_dir, helper_bin=helper_bin)
 
 
+def _video_task(
+    source: SourceFile,
+    out_path: Path,
+    settings: Settings,
+    work_dir: Path,
+) -> VideoFileResult:
+    return process_video(source, out_path, settings, work_dir)
+
+
 def _is_image(source: SourceFile) -> bool:
     return source.path.suffix.lower().lstrip(".") in IMAGE_EXTS
 
 
 def _is_pdf(source: SourceFile) -> bool:
     return source.path.suffix.lower().lstrip(".") in PDF_EXTS
+
+
+def _is_video(source: SourceFile) -> bool:
+    return source.path.suffix.lower().lstrip(".") in VIDEO_CONVERT_EXTS
 
 
 def _output_for(source: SourceFile, out_root: Path) -> Path:
@@ -154,8 +171,30 @@ def _log_audio_result(result: FileResult, done: int, total: int) -> None:
         log.info("[ok] [audio %d/%d] %s — %s", done, total, name, result.status.value)
 
 
+def _log_video_result(result: VideoFileResult, done: int, total: int) -> None:
+    name = result.source.rel_path.as_posix()
+    if result.status is Status.ERROR:
+        log.error("[fail] [video %d/%d] %s — %s", done, total, name, result.error or "error")
+    elif result.out_bytes is not None:
+        parts_note = f", {result.parts} parts" if result.parts > 1 else ""
+        log.info(
+            "[ok] [video %d/%d] %s — %s [%s%s] (%s -> %s, %.1fs)",
+            done,
+            total,
+            name,
+            result.status.value,
+            result.resolution,
+            parts_note,
+            _fmt_bytes(result.source.size_bytes),
+            _fmt_bytes(result.out_bytes),
+            result.elapsed_s,
+        )
+    else:
+        log.info("[ok] [video %d/%d] %s — %s", done, total, name, result.status.value)
+
+
 def run_convert(input_path: Path, output_path: Path, settings: Settings) -> RunSummary:
-    """Discover, route and process. Images (stage B1) always finish before audio (B2)."""
+    """Discover, route and process. Order: images, PDFs, audio, then videos."""
     root = input_path.resolve()
     out_root = output_path.resolve()
     stats = DiscoveryStats()
@@ -172,25 +211,37 @@ def run_convert(input_path: Path, output_path: Path, settings: Settings) -> RunS
             media=settings.media,
         )
     )
-    images = [f for f in files if _is_image(f)]
-    pdfs = [f for f in files if _is_pdf(f)]
-    audio = [
-        f
-        for f in files
-        if not _is_image(f)
-        and not _is_pdf(f)
-        and f.path.suffix.lower().lstrip(".") in AUDIO_EXTS | VIDEO_EXTS
-    ]
+    if settings.media == "video":
+        images: list[SourceFile] = []
+        pdfs: list[SourceFile] = []
+        audio: list[SourceFile] = []
+        videos = list(files)
+    else:
+        images = [f for f in files if _is_image(f)]
+        pdfs = [f for f in files if _is_pdf(f)]
+        videos = [f for f in files if settings.media == "auto" and _is_video(f)]
+        video_paths = {f.path for f in videos}
+        audio = [
+            f
+            for f in files
+            if not _is_image(f)
+            and not _is_pdf(f)
+            and f.path not in video_paths
+            and f.path.suffix.lower().lstrip(".") in AUDIO_EXTS | VIDEO_EXTS
+        ]
     log.info(
-        "[stage] Discovered %d image(s), %d PDF(s), %d audio file(s) (%d ignored by extension)",
+        "[stage] Discovered %d image(s), %d PDF(s), %d audio file(s), %d video(s) "
+        "(%d ignored by extension)",
         len(images),
         len(pdfs),
         len(audio),
+        len(videos),
         stats.ignored_by_extension,
     )
     results: list[ImageFileResult] = []
     pdf_results: list[PdfFileResult] = []
     audio_results: list[FileResult] = []
+    video_results: list[VideoFileResult] = []
     work_dir = out_root / ".audioconvert" / "tmp"
     work_dir.mkdir(parents=True, exist_ok=True)
     manifest = ImageManifest(out_root / ".audioconvert" / "manifest.sqlite")
@@ -541,14 +592,101 @@ def run_convert(input_path: Path, output_path: Path, settings: Settings) -> RunS
                                         manifest.upsert_audio(ares, settings)
                                         _log_audio_result(ares, done_aud, total_aud)
                                         audio_results.append(ares)
+        # Stage B4: videos (convertpsp H.264/AAC MP4 pipeline).
+        if videos and settings.media in ("video", "auto"):
+            video_tasks: list[tuple[Path, SourceFile]] = []
+            for src in sorted(videos, key=lambda s: s.path):
+                cached_vid = None if settings.force else manifest.video_up_to_date(src, settings)
+                if cached_vid is not None:
+                    out, size = cached_vid
+                    log.info(
+                        "[ok] [video] %s — skipped_up_to_date (%s)",
+                        src.rel_path.as_posix(),
+                        _fmt_bytes(size),
+                    )
+                    video_results.append(
+                        VideoFileResult(
+                            src,
+                            Status.SKIPPED_UP_TO_DATE,
+                            settings.video_resolution,
+                            1,
+                            out,
+                            size,
+                            None,
+                            0.0,
+                        )
+                    )
+                else:
+                    video_tasks.append((_output_for(src, out_root), src))
+            log.info(
+                "[stage] Videos: %d to process, %d up-to-date (preset=%s, effort=%s, jobs=%d)",
+                len(video_tasks),
+                len(video_results),
+                settings.video_resolution,
+                settings.effort,
+                settings.jobs,
+            )
+            if video_tasks:
+                total_vid = len(video_tasks)
+                if settings.jobs <= 1 or total_vid <= 1:
+                    for idx, (out_path, src) in enumerate(video_tasks, start=1):
+                        log.info(
+                            "[running] [video %d/%d] %s (%s)",
+                            idx,
+                            total_vid,
+                            src.rel_path.as_posix(),
+                            _fmt_bytes(src.size_bytes),
+                        )
+                        vres = _video_task(src, out_path, settings, work_dir)
+                        manifest.upsert_video(vres, settings)
+                        _log_video_result(vres, idx, total_vid)
+                        video_results.append(vres)
+                else:
+                    with ProcessPoolExecutor(
+                        max_workers=settings.jobs,
+                        mp_context=multiprocessing.get_context("spawn"),
+                        initializer=_init_worker,
+                    ) as pool:
+                        pending_vid: set[Future[VideoFileResult]] = set()
+                        vid_iter = iter(enumerate(video_tasks, start=1))
+                        done_vid = 0
+                        while True:
+                            while len(pending_vid) < settings.jobs:
+                                nxt_vid = next(vid_iter, None)
+                                if nxt_vid is None:
+                                    break
+                                idx, (out_path, src) = nxt_vid
+                                log.info(
+                                    "[running] [video %d/%d] %s (%s)",
+                                    idx,
+                                    total_vid,
+                                    src.rel_path.as_posix(),
+                                    _fmt_bytes(src.size_bytes),
+                                )
+                                pending_vid.add(
+                                    pool.submit(_video_task, src, out_path, settings, work_dir)
+                                )
+                            if not pending_vid:
+                                break
+                            completed_vid, pending_vid = wait(
+                                pending_vid, return_when=FIRST_COMPLETED
+                            )
+                            for vid_future in completed_vid:
+                                done_vid += 1
+                                vres = vid_future.result()
+                                manifest.upsert_video(vres, settings)
+                                _log_video_result(vres, done_vid, total_vid)
+                                video_results.append(vres)
     finally:
         manifest.close()
     results.sort(key=lambda r: r.source.path)
     pdf_results.sort(key=lambda r: r.source.path)
     audio_results.sort(key=lambda r: r.source.path)
+    video_results.sort(key=lambda r: r.source.path)
     return RunSummary(
         images=tuple(results),
         audio=tuple(audio_results),
         pdfs=tuple(pdf_results),
+        videos=tuple(video_results),
         ignored_by_extension=stats.ignored_by_extension,
     )

@@ -29,9 +29,12 @@ def _not_implemented(command: str) -> NoReturn:
     raise typer.Exit(code=2)
 
 
-Media = Literal["audio", "images", "pdf", "auto"]
+Media = Literal["audio", "images", "pdf", "video", "auto"]
 Effort = Literal["fast", "normal", "max"]
 ImageFormat = Literal["jpeg", "png", "webp"]
+VideoResolution = Literal["psp", "480pw", "480p", "480pd", "720p", "720pw"]
+VideoScaleMode = Literal["pad", "crop", "stretch"]
+VideoProfile = Literal["main", "baseline"]
 
 
 @app.command()
@@ -40,7 +43,7 @@ def convert(
     output: Path | None = typer.Option(None, "-o", "--output"),
     recursive: bool = typer.Option(False, "-r", "--recursive"),
     media: Media = typer.Option(
-        "audio", "--media", help="audio, images, pdf, or auto (images, pdf, then audio)"
+        "audio", "--media", help="audio, images, pdf, video, or auto (all media)"
     ),
     effort: Effort = typer.Option("normal", "--effort"),
     jobs: int | None = typer.Option(None, "-j", "--jobs"),
@@ -67,10 +70,19 @@ def convert(
     image_min_side: int = typer.Option(1024, "--image-min-side"),
     pdf_quality: float | None = typer.Option(None, "--pdf-quality", min=0.1, max=1.0),
     pdf_dpi: int | None = typer.Option(None, "--pdf-dpi", min=36, max=600),
+    video_resolution: VideoResolution = typer.Option("psp", "--video-resolution"),
+    video_scale_mode: VideoScaleMode = typer.Option("pad", "--video-scale-mode"),
+    video_profile: VideoProfile = typer.Option("main", "--video-profile"),
+    video_crf: int | None = typer.Option(None, "--video-crf", min=0, max=51),
+    video_preset: str | None = typer.Option(None, "--video-preset"),
+    video_audio_bitrate: str = typer.Option("128k", "--video-audio-bitrate"),
+    video_max_part_minutes: float = typer.Option(120.0, "--video-max-part-minutes", min=0.0),
+    video_subtitles: bool = typer.Option(True, "--video-subtitles/--no-video-subtitles"),
+    video_threads: int | None = typer.Option(None, "--video-threads", min=1),
     verbose: bool = typer.Option(False, "-v", "--verbose"),
     quiet: bool = typer.Option(False, "-q", "--quiet"),
 ) -> None:
-    """Discover, route and compress files. `--media auto` does images, PDFs, then audio."""
+    """Discover, route and compress files. `--media auto` does images, PDFs, audio, then video."""
     if verbose and quiet:
         raise typer.BadParameter("--verbose and --quiet are mutually exclusive")
     settings = Settings(
@@ -96,6 +108,15 @@ def convert(
         image_min_side=image_min_side,
         pdf_quality=pdf_quality,
         pdf_max_dpi=pdf_dpi,
+        video_resolution=video_resolution,
+        video_scale_mode=video_scale_mode,
+        video_profile=video_profile,
+        video_crf=video_crf,
+        video_preset=video_preset,
+        video_audio_bitrate=video_audio_bitrate,
+        video_max_part_minutes=video_max_part_minutes,
+        video_burn_subtitles=video_subtitles,
+        video_threads=video_threads,
         jobs=jobs if jobs is not None else Settings().jobs,
         overwrite=overwrite,
         force=force,
@@ -140,6 +161,7 @@ def convert(
         any(r.status is Status.ERROR for r in summary.images)
         or any(r.status is Status.ERROR for r in summary.pdfs)
         or any(r.status is Status.ERROR for r in summary.audio)
+        or any(r.status is Status.ERROR for r in summary.videos)
     ):
         raise typer.Exit(code=1)
 

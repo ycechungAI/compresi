@@ -50,7 +50,7 @@ class Settings:
     tags: Literal["essential", "all", "none"] = "essential"
     use_repack: bool = True  # only if mp3packer exists
     # v0.2 image pipeline (spec §16, D-014/D-015)
-    media: Literal["audio", "images", "pdf", "auto"] = "audio"
+    media: Literal["audio", "images", "pdf", "video", "auto"] = "audio"
     image_target_bytes: int = 1_000_000
     image_format: Literal["jpeg", "png", "webp"] = "jpeg"
     image_width: int | None = None
@@ -65,6 +65,16 @@ class Settings:
     pdf_quality: float | None = None
     pdf_max_dpi: int | None = None
     pdf_max_px: int | None = None
+    # Video pipeline (convertpsp)
+    video_resolution: Literal["psp", "480pw", "480p", "480pd", "720p", "720pw"] = "psp"
+    video_scale_mode: Literal["pad", "crop", "stretch"] = "pad"
+    video_profile: Literal["main", "baseline"] = "main"
+    video_crf: int | None = None
+    video_preset: str | None = None
+    video_audio_bitrate: str = "128k"
+    video_max_part_minutes: float = 120.0
+    video_burn_subtitles: bool = True
+    video_threads: int | None = None
     # run
     jobs: int = max(1, (os.cpu_count() or 2) - 1)
     force: bool = False
@@ -161,6 +171,15 @@ _OUTPUT_FIELDS = (
     "pdf_quality",
     "pdf_max_dpi",
     "pdf_max_px",
+    # Video fields
+    "video_resolution",
+    "video_scale_mode",
+    "video_profile",
+    "video_crf",
+    "video_preset",
+    "video_audio_bitrate",
+    "video_max_part_minutes",
+    "video_burn_subtitles",
 )
 _GATE_FIELDS = (
     "include_video",

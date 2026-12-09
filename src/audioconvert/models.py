@@ -39,6 +39,9 @@ class Status(StrEnum):
     PDF_PASSTHROUGH = "pdf_passthrough"
     SKIPPED_NOT_PDF = "skipped_not_pdf"
     SKIPPED_ENCRYPTED_PDF = "skipped_encrypted_pdf"
+    # Video pipeline (convertpsp)
+    VIDEO_COMPRESSED = "video_compressed"
+    SKIPPED_NOT_VIDEO = "skipped_not_video"
 
 
 @dataclass(frozen=True, slots=True)
@@ -184,6 +187,7 @@ class MediaKind(StrEnum):
     AUDIO = "audio"
     IMAGE = "image"
     PDF = "pdf"
+    VIDEO = "video"
 
 
 @dataclass(frozen=True, slots=True)
@@ -279,6 +283,18 @@ class PdfFileResult:
     status: Status
     pages: int | None
     strategy: str | None
+    out_path: Path | None
+    out_bytes: int | None
+    error: str | None
+    elapsed_s: float
+
+
+@dataclass(frozen=True, slots=True)
+class VideoFileResult:
+    source: SourceFile
+    status: Status
+    resolution: str
+    parts: int
     out_path: Path | None
     out_bytes: int | None
     error: str | None
