@@ -9,7 +9,14 @@ from pathlib import Path
 
 from audioconvert.classify import classify_files
 from audioconvert.config import Settings
-from audioconvert.discovery import AUDIO_EXTS, IMAGE_EXTS, VIDEO_EXTS, DiscoveryStats, discover
+from audioconvert.discovery import (
+    AUDIO_EXTS,
+    IMAGE_EXTS,
+    PDF_EXTS,
+    VIDEO_EXTS,
+    DiscoveryStats,
+    discover,
+)
 from audioconvert.image.pipeline import process_image
 from audioconvert.manifest import ImageManifest
 from audioconvert.models import (
@@ -17,10 +24,12 @@ from audioconvert.models import (
     Decision,
     FileResult,
     ImageFileResult,
+    PdfFileResult,
     ProbeInfo,
     SourceFile,
     Status,
 )
+from audioconvert.pdf.pipeline import ensure_pdf_helper, process_pdf
 from audioconvert.pipeline import process_file
 
 log = logging.getLogger(__name__)
@@ -28,10 +37,11 @@ log = logging.getLogger(__name__)
 
 @dataclass(frozen=True, slots=True)
 class RunSummary:
-    """Results of one run, with image rows before audio rows (spec §15)."""
+    """Results of one run: images, then PDFs, then audio (spec §15)."""
 
     images: tuple[ImageFileResult, ...]
     audio: tuple[FileResult, ...] = ()
+    pdfs: tuple[PdfFileResult, ...] = ()
     ignored_by_extension: int = 0
 
 
@@ -57,8 +67,22 @@ def _audio_task(
     return process_file(source, probe, verdict, settings, work_dir)
 
 
+def _pdf_task(
+    source: SourceFile,
+    out_path: Path,
+    settings: Settings,
+    work_dir: Path,
+    helper_bin: Path | None,
+) -> PdfFileResult:
+    return process_pdf(source, out_path, settings, work_dir, helper_bin=helper_bin)
+
+
 def _is_image(source: SourceFile) -> bool:
     return source.path.suffix.lower().lstrip(".") in IMAGE_EXTS
+
+
+def _is_pdf(source: SourceFile) -> bool:
+    return source.path.suffix.lower().lstrip(".") in PDF_EXTS
 
 
 def _output_for(source: SourceFile, out_root: Path) -> Path:
@@ -90,6 +114,25 @@ def _log_image_result(result: ImageFileResult, done: int, total: int) -> None:
         )
     else:
         log.info("[ok] [image %d/%d] %s — %s", done, total, name, result.status.value)
+
+
+def _log_pdf_result(result: PdfFileResult, done: int, total: int) -> None:
+    name = result.source.rel_path.as_posix()
+    if result.status is Status.ERROR:
+        log.error("[fail] [pdf %d/%d] %s — %s", done, total, name, result.error or "error")
+    elif result.out_bytes is not None:
+        log.info(
+            "[ok] [pdf %d/%d] %s — %s (%s -> %s, %.1fs)",
+            done,
+            total,
+            name,
+            result.status.value,
+            _fmt_bytes(result.source.size_bytes),
+            _fmt_bytes(result.out_bytes),
+            result.elapsed_s,
+        )
+    else:
+        log.info("[ok] [pdf %d/%d] %s — %s", done, total, name, result.status.value)
 
 
 def _log_audio_result(result: FileResult, done: int, total: int) -> None:
@@ -130,18 +173,23 @@ def run_convert(input_path: Path, output_path: Path, settings: Settings) -> RunS
         )
     )
     images = [f for f in files if _is_image(f)]
+    pdfs = [f for f in files if _is_pdf(f)]
     audio = [
         f
         for f in files
-        if not _is_image(f) and f.path.suffix.lower().lstrip(".") in AUDIO_EXTS | VIDEO_EXTS
+        if not _is_image(f)
+        and not _is_pdf(f)
+        and f.path.suffix.lower().lstrip(".") in AUDIO_EXTS | VIDEO_EXTS
     ]
     log.info(
-        "[stage] Discovered %d image(s), %d audio file(s) (%d ignored by extension)",
+        "[stage] Discovered %d image(s), %d PDF(s), %d audio file(s) (%d ignored by extension)",
         len(images),
+        len(pdfs),
         len(audio),
         stats.ignored_by_extension,
     )
     results: list[ImageFileResult] = []
+    pdf_results: list[PdfFileResult] = []
     audio_results: list[FileResult] = []
     work_dir = out_root / ".audioconvert" / "tmp"
     work_dir.mkdir(parents=True, exist_ok=True)
@@ -220,7 +268,88 @@ def run_convert(input_path: Path, output_path: Path, settings: Settings) -> RunS
                         _log_image_result(res, done_img, total_img)
                         results.append(res)
 
-        # Stage B2: audio (only after the whole image pass has finished, spec §5.1).
+        # Stage B2: PDFs (after images, before audio).
+        if pdfs and settings.media in ("pdf", "auto"):
+            pdf_tasks: list[tuple[Path, SourceFile]] = []
+            for src in sorted(pdfs, key=lambda s: s.path):
+                cached_pdf = None if settings.force else manifest.pdf_up_to_date(src, settings)
+                if cached_pdf is not None:
+                    out, size = cached_pdf
+                    log.info(
+                        "[ok] [pdf] %s — skipped_up_to_date (%s)",
+                        src.rel_path.as_posix(),
+                        _fmt_bytes(size),
+                    )
+                    pdf_results.append(
+                        PdfFileResult(
+                            src, Status.SKIPPED_UP_TO_DATE, None, None, out, size, None, 0.0
+                        )
+                    )
+                else:
+                    pdf_tasks.append((_output_for(src, out_root), src))
+            log.info(
+                "[stage] PDFs: %d to process, %d up-to-date (effort=%s, jobs=%d)",
+                len(pdf_tasks),
+                len(pdf_results),
+                settings.effort,
+                settings.jobs,
+            )
+            if pdf_tasks:
+                helper_bin = ensure_pdf_helper(work_dir)
+                total_pdf = len(pdf_tasks)
+                if settings.jobs <= 1 or total_pdf <= 1:
+                    for idx, (out_path, src) in enumerate(pdf_tasks, start=1):
+                        log.info(
+                            "[running] [pdf %d/%d] %s (%s)",
+                            idx,
+                            total_pdf,
+                            src.rel_path.as_posix(),
+                            _fmt_bytes(src.size_bytes),
+                        )
+                        pres = _pdf_task(src, out_path, settings, work_dir, helper_bin)
+                        manifest.upsert_pdf(pres, settings)
+                        _log_pdf_result(pres, idx, total_pdf)
+                        pdf_results.append(pres)
+                else:
+                    with ProcessPoolExecutor(
+                        max_workers=settings.jobs,
+                        mp_context=multiprocessing.get_context("spawn"),
+                        initializer=_init_worker,
+                    ) as pool:
+                        pending_pdf: set[Future[PdfFileResult]] = set()
+                        pdf_iter = iter(enumerate(pdf_tasks, start=1))
+                        done_pdf = 0
+                        while True:
+                            while len(pending_pdf) < settings.jobs:
+                                nxt_pdf = next(pdf_iter, None)
+                                if nxt_pdf is None:
+                                    break
+                                idx, (out_path, src) = nxt_pdf
+                                log.info(
+                                    "[running] [pdf %d/%d] %s (%s)",
+                                    idx,
+                                    total_pdf,
+                                    src.rel_path.as_posix(),
+                                    _fmt_bytes(src.size_bytes),
+                                )
+                                pending_pdf.add(
+                                    pool.submit(
+                                        _pdf_task, src, out_path, settings, work_dir, helper_bin
+                                    )
+                                )
+                            if not pending_pdf:
+                                break
+                            completed_pdf, pending_pdf = wait(
+                                pending_pdf, return_when=FIRST_COMPLETED
+                            )
+                            for pdf_future in completed_pdf:
+                                done_pdf += 1
+                                pres = pdf_future.result()
+                                manifest.upsert_pdf(pres, settings)
+                                _log_pdf_result(pres, done_pdf, total_pdf)
+                                pdf_results.append(pres)
+
+        # Stage B3: audio (only after images and PDFs have finished, spec §5.1).
         if audio and settings.media in ("audio", "auto"):
             from audioconvert import probe as audio_probe
 
@@ -415,9 +544,11 @@ def run_convert(input_path: Path, output_path: Path, settings: Settings) -> RunS
     finally:
         manifest.close()
     results.sort(key=lambda r: r.source.path)
+    pdf_results.sort(key=lambda r: r.source.path)
     audio_results.sort(key=lambda r: r.source.path)
     return RunSummary(
         images=tuple(results),
         audio=tuple(audio_results),
+        pdfs=tuple(pdf_results),
         ignored_by_extension=stats.ignored_by_extension,
     )

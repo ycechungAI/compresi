@@ -48,23 +48,40 @@ def render_doctor(
 
 
 def render_convert(summary: RunSummary, console: Console) -> None:
-    """Print the v0.2 image results (spec §15)."""
-    table = Table(title="audioconvert convert (images)")
-    table.add_column("File", overflow="fold")
-    table.add_column("Status")
-    table.add_column("Bytes", justify="right")
-    table.add_column("SSIM", justify="right")
-    table.add_column("Fallback")
-    for row in summary.images:
-        opt = row.optimize
-        table.add_row(
-            escape(row.source.rel_path.as_posix()),
-            row.status.value,
-            str(row.out_bytes or "-"),
-            f"{opt.reference.ssim:.4f}" if opt else "-",
-            opt.fallback if opt else "-",
-        )
-    console.print(table)
+    """Print the image, PDF, and audio results (spec §15)."""
+    if summary.images or (not summary.pdfs and not summary.audio):
+        table = Table(title="audioconvert convert (images)")
+        table.add_column("File", overflow="fold")
+        table.add_column("Status")
+        table.add_column("Bytes", justify="right")
+        table.add_column("SSIM", justify="right")
+        table.add_column("Fallback")
+        for row in summary.images:
+            opt = row.optimize
+            table.add_row(
+                escape(row.source.rel_path.as_posix()),
+                row.status.value,
+                str(row.out_bytes or "-"),
+                f"{opt.reference.ssim:.4f}" if opt else "-",
+                opt.fallback if opt else "-",
+            )
+        console.print(table)
+    if summary.pdfs:
+        ptable = Table(title="audioconvert convert (pdfs)")
+        ptable.add_column("File", overflow="fold")
+        ptable.add_column("Status")
+        ptable.add_column("Pages", justify="right")
+        ptable.add_column("Bytes", justify="right")
+        ptable.add_column("Strategy")
+        for pdf_row in summary.pdfs:
+            ptable.add_row(
+                escape(pdf_row.source.rel_path.as_posix()),
+                pdf_row.status.value,
+                str(pdf_row.pages or "-"),
+                str(pdf_row.out_bytes or "-"),
+                escape(pdf_row.strategy or pdf_row.error or "-"),
+            )
+        console.print(ptable)
     if summary.audio:
         atable = Table(title="audioconvert convert (audio)")
         atable.add_column("File", overflow="fold")
@@ -81,9 +98,12 @@ def render_convert(summary: RunSummary, console: Console) -> None:
         console.print(atable)
     total_in = sum(r.source.size_bytes for r in summary.images)
     total_out = sum(r.out_bytes or 0 for r in summary.images)
+    pdf_in = sum(r.source.size_bytes for r in summary.pdfs)
+    pdf_out = sum(r.out_bytes or 0 for r in summary.pdfs)
     console.print(
         f"images: {len(summary.images)} · "
         f"in {total_in:,} B → out {total_out:,} B · "
+        f"pdfs: {len(summary.pdfs)} ({pdf_in:,} B → {pdf_out:,} B) · "
         f"ignored by extension: {summary.ignored_by_extension}"
     )
 
@@ -125,6 +145,20 @@ def write_report(
                 "elapsed_s": round(r.elapsed_s, 3),
             }
         )
+    for pdf_row in summary.pdfs:
+        files.append(
+            {
+                "media": "pdf",
+                "source": str(pdf_row.source.path),
+                "status": pdf_row.status.value,
+                "pages": pdf_row.pages,
+                "strategy": pdf_row.strategy,
+                "out": str(pdf_row.out_path) if pdf_row.out_path else None,
+                "out_bytes": pdf_row.out_bytes,
+                "error": pdf_row.error,
+                "elapsed_s": round(pdf_row.elapsed_s, 3),
+            }
+        )
     for audio_row in summary.audio:
         files.append(
             {
@@ -143,7 +177,7 @@ def write_report(
     total_in = sum(r.source.size_bytes for r in summary.images)
     total_out = sum(r.out_bytes or 0 for r in summary.images)
     data = {
-        "tool_version": "0.3.0",
+        "tool_version": "0.4.0",
         "started_at": datetime.now(UTC).isoformat(),
         "input": str(input_path),
         "output": str(output_path),

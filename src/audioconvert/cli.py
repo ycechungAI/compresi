@@ -29,7 +29,7 @@ def _not_implemented(command: str) -> NoReturn:
     raise typer.Exit(code=2)
 
 
-Media = Literal["audio", "images", "auto"]
+Media = Literal["audio", "images", "pdf", "auto"]
 Effort = Literal["fast", "normal", "max"]
 ImageFormat = Literal["jpeg", "png", "webp"]
 
@@ -39,7 +39,9 @@ def convert(
     input: Path = typer.Argument(..., exists=True, help="A file or a folder."),
     output: Path | None = typer.Option(None, "-o", "--output"),
     recursive: bool = typer.Option(False, "-r", "--recursive"),
-    media: Media = typer.Option("audio", "--media", help="audio, images, or both (images first)"),
+    media: Media = typer.Option(
+        "audio", "--media", help="audio, images, pdf, or auto (images, pdf, then audio)"
+    ),
     effort: Effort = typer.Option("normal", "--effort"),
     jobs: int | None = typer.Option(None, "-j", "--jobs"),
     uncertain: Literal["skip", "convert"] = typer.Option("skip", "--uncertain"),
@@ -63,10 +65,12 @@ def convert(
     image_width: int | None = typer.Option(None, "--image-width"),
     image_height: int | None = typer.Option(None, "--image-height"),
     image_min_side: int = typer.Option(1024, "--image-min-side"),
+    pdf_quality: float | None = typer.Option(None, "--pdf-quality", min=0.1, max=1.0),
+    pdf_dpi: int | None = typer.Option(None, "--pdf-dpi", min=36, max=600),
     verbose: bool = typer.Option(False, "-v", "--verbose"),
     quiet: bool = typer.Option(False, "-q", "--quiet"),
 ) -> None:
-    """Discover, route and compress files. `--media auto` does images before audio."""
+    """Discover, route and compress files. `--media auto` does images, PDFs, then audio."""
     if verbose and quiet:
         raise typer.BadParameter("--verbose and --quiet are mutually exclusive")
     settings = Settings(
@@ -90,6 +94,8 @@ def convert(
         image_width=image_width,
         image_height=image_height,
         image_min_side=image_min_side,
+        pdf_quality=pdf_quality,
+        pdf_max_dpi=pdf_dpi,
         jobs=jobs if jobs is not None else Settings().jobs,
         overwrite=overwrite,
         force=force,
@@ -97,7 +103,11 @@ def convert(
     )
     source = input.resolve()
     if output is None:
-        out = source.parent if source.is_file() else source.with_name(source.name + "_mp3")
+        if source.is_file():
+            out = source.parent
+        else:
+            suffix = "_mp3" if media == "audio" else "_compressed"
+            out = source.with_name(source.name + suffix)
     else:
         out = output.resolve()
     if dry_run:
@@ -126,8 +136,10 @@ def convert(
     report.render_convert(summary, Console())
     if report_path is not None:
         report.write_report(summary, settings, source, out, report_path)
-    if any(r.status is Status.ERROR for r in summary.images) or any(
-        r.status is Status.ERROR for r in summary.audio
+    if (
+        any(r.status is Status.ERROR for r in summary.images)
+        or any(r.status is Status.ERROR for r in summary.pdfs)
+        or any(r.status is Status.ERROR for r in summary.audio)
     ):
         raise typer.Exit(code=1)
 

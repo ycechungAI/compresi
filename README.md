@@ -1,13 +1,14 @@
 # compresi
 
-compresi compresses two kinds of files, in two independent pipelines:
+compresi compresses three kinds of files, in three independent pipelines:
 
-- **Audio:** converts music to the smallest fully standard MP3 that sounds as good as a 128 kbps CBR encode. Non-music audio (podcasts, voice memos, sound effects) is skipped by a music gate. LAME VBR/ABR candidates are scored with ViSQOL v3 plus treble and stereo guards.
-- **Images (v0.3):** writes every image at the highest quality that fits a hard **1 MB (1,000,000 bytes)** budget, downscaling only when needed. Alpha and ICC survive; EXIF/XMP/IPTC are dropped.
+- **Audio:** converts music to the smallest fully standard MP3 that sounds as good as a 128 kbps CBR encode (`--effort max` targets 64 kbps). Non-music audio (podcasts, voice memos, sound effects) is skipped by a music gate. LAME VBR/ABR candidates are scored with ViSQOL v3 plus treble and stereo guards.
+- **Images (v0.3):** writes every image at the highest quality that fits a hard **1 MB (1,000,000 bytes)** budget (`--effort max` targets **300 KB**), downscaling only when needed. Alpha and ICC survive; EXIF/XMP/IPTC are dropped.
+- **PDFs (v0.4):** compresses PDFs on macOS using a native `PDFKit`/`Quartz` Swift helper compiled automatically on first use (no extra Python or Homebrew PDF dependencies). Effort presets tune quality and DPI (`fast`: 0.75 / 200 DPI, `normal`: 0.55 / 150 DPI, `max`: 0.35 / 110 DPI), with passthrough when output is not smaller and clean skipping of encrypted or invalid PDFs.
 
 **Source files are never modified.** Outputs go to a separate folder, are validated before being written, and are installed atomically.
 
-> Status: **v0.3.0**. Both pipelines are wired. The Python package and CLI are still named `audioconvert`.
+> Status: **v0.4.0**. Images, PDFs, audio, and the native macOS GUI app are all wired. The Python package and CLI are still named `audioconvert`.
 
 ---
 
@@ -22,9 +23,11 @@ cd compresi
 `build.sh` is idempotent — safe to re-run. It:
 
 - installs missing Homebrew tools (`ffmpeg`, `lame`, `mpg123`, `mp3val`) and `uv`;
-- installs Python 3.13 (the system Python 3.15 has no torch wheels) and pins it in `.python-version`;
+- installs Python 3.13 and pins it in `.python-version`;
 - runs `uv sync --all-extras --locked` — includes the CED music gate extras;
 - finishes with `audioconvert doctor` (exit 3 means a required tool/dependency is missing).
+
+PDF compression and the native macOS app use Apple's built-in `swiftc` (Xcode Command Line Tools: `xcode-select --install`).
 
 Other modes:
 
@@ -44,17 +47,17 @@ If Homebrew is missing, install it from https://brew.sh first.
 Build and launch the compact native macOS app (no extra GUI dependencies; uses macOS's built-in `swiftc`):
 
 ```bash
-./macos/build_app.sh --open      # builds dist/Compresi.app (~416 KB) and opens it
+./macos/build_app.sh --open      # builds dist/Compresi.app and opens it
 ./macos/build_app.sh --install   # also installs to ~/Applications/Compresi.app (no admin required)
 ```
 
-In the app: choose **Pictures**, **Audio**, or **Both**, optionally adjust **Effort** (`Fast` / `Normal` / `Max`) or check **Offline audio gate (heuristic)** for torch-free/offline audio runs, select 1 file, multiple files, or a folder (or drag and drop), optionally pick an output folder, and click **Run**. You can **Pause** a running task and **Resume** it later—even after closing and reopening Compresi—with live **Running**, **Normal**, and **Failures** log tabs. Click **Debug** to run `./build.sh` followed by `./test.sh` with live output.
+In the app: choose **Pictures**, **PDF**, **Audio**, or **All (Pictures + PDF + Audio)**, optionally adjust **Effort** (`Fast` / `Normal` / `Max`) or check **Offline audio gate (heuristic)** for torch-free/offline audio runs, select 1 file, multiple files, or a folder (or drag and drop), optionally pick an output folder, and click **Run**. You can **Pause** a running task and **Resume** it later—even after closing and reopening Compresi—with live **Running**, **Normal**, and **Failures** log tabs. Click **Debug** to run `./build.sh` followed by `./test.sh` with live output.
 
 ### Interactive wrapper
 
 ```bash
-./run.sh                          # asks: file or folder → location → audio / images / both → output folder
-./run.sh ~/Music/Album            # folder (recursive) — add --media images or --media audio
+./run.sh                          # asks: file or folder → location → media type → output folder
+./run.sh ~/Music/Album            # folder (recursive) — add --media images, --media pdf, or --media audio
 ./run.sh song.flac -o ~/Desktop   # single file
 ./run.sh --help
 ```
@@ -67,13 +70,19 @@ In the app: choose **Pictures**, **Audio**, or **Both**, optionally adjust **Eff
 # Images: folder, recursive, 4 workers
 uv run audioconvert convert ~/Pictures/Photos -o ~/Pictures/out --media images -r -j 4
 
+# PDFs: folder, recursive, default 150 DPI / 0.55 quality (or --effort max for 110 DPI / 0.35)
+uv run audioconvert convert ~/Documents/Scans -o ~/Documents/out --media pdf -r -j 4
+
+# PDFs with custom quality and DPI
+uv run audioconvert convert report.pdf -o ~/Desktop --media pdf --pdf-quality 0.45 --pdf-dpi 120
+
 # Audio: default CED gate (first run downloads the pinned model weights)
 uv run audioconvert convert ~/Music/Album -o ~/Music_mp3 --media audio
 
 # Audio without torch / without internet: use the heuristic gate
 uv run audioconvert convert ~/Music/Album -o ~/Music_mp3 --media audio --classifier heuristic
 
-# Both: images are processed first, then audio
+# All: images are processed first, then PDFs, then audio
 uv run audioconvert convert ~/Library -o ~/compressed --media auto -r -j 4
 
 # Preview without writing outputs
@@ -84,19 +93,21 @@ Useful options (full list in `spec.md` §4.2 or `uv run audioconvert convert --h
 
 | Option | Meaning |
 |---|---|
-| `-o, --output PATH` | Output folder (default: next to a file, `<FOLDER>_mp3` for a folder). |
+| `-o, --output PATH` | Output folder (default: next to a file, `<FOLDER>_mp3` for audio or `<FOLDER>_compressed` for images/pdf/auto). |
 | `-r, --recursive` | Descend into subfolders. |
-| `--media audio\|images\|auto` | Which pipeline(s) to run. `auto` does images first. |
-| `--effort fast\|normal\|max` | Search effort for both pipelines (default `normal`). |
-| `-j, --jobs N` | Parallel workers (both pipelines). |
+| `--media audio\|images\|pdf\|auto` | Which pipeline(s) to run. `auto` runs images → PDFs → audio. |
+| `--effort fast\|normal\|max` | Search/compression effort for all pipelines (default `normal`). |
+| `-j, --jobs N` | Parallel workers (all pipelines). |
 | `--image-format jpeg\|png\|webp` | Image output format (alpha/palette sources keep PNG/WebP). |
-| `--image-width`, `--image-height` | Explicit output dimensions (aspect ratio preserved if only one is given). |
-| `--image-min-side PX` | Smallest allowed longest side when downscaling (default 1024). |
+| `--image-width`, `--image-height` | Explicit image output dimensions (aspect ratio preserved if only one is given). |
+| `--image-min-side PX` | Smallest allowed longest side when downscaling images (default 1024). |
+| `--pdf-quality 0.1..1.0` | Override PDF image re-compression quality (defaults: 0.75 / 0.55 / 0.35 by effort). |
+| `--pdf-dpi 36..600` | Override maximum PDF raster DPI (defaults: 200 / 150 / 110 by effort). |
 | `--report PATH` | Write the JSON report there instead of the default. |
 | `--overwrite`, `--force` | Replace an existing target / ignore the resume manifest. |
 | `--classifier ced\|heuristic` | CED-mini (needs ML extras + one-time download) or the torch-free fallback. |
 
-Outputs: audio becomes lowercase `.mp3`; image re-encodes use `.jpg`/`.png`/`.webp`; passthrough files keep their suffix. The state folder `OUT/.audioconvert/` holds the SQLite manifest, temporary files and the default report. Re-running the same command skips up-to-date files as `SKIPPED_UP_TO_DATE`.
+Outputs: audio becomes lowercase `.mp3`; image re-encodes use `.jpg`/`.png`/`.webp`; PDFs stay `.pdf` (writing `<name>_compressed.pdf` when outputting alongside the source without `--overwrite`); passthrough files keep their suffix. The state folder `OUT/.audioconvert/` holds the SQLite manifest, compiled PDF helper binary, temporary files, and default report. Re-running the same command skips up-to-date files as `SKIPPED_UP_TO_DATE`.
 
 ---
 
@@ -147,18 +158,19 @@ uv run pytest -m "not ml and not slow" -q
 
 ## 4. Troubleshooting
 
+- **`swiftc not found (install Xcode Command Line Tools for PDFs)`** — PDF compression and `Compresi.app` need Apple's `swiftc`. Run `xcode-select --install`.
 - **`audioconvert convert: torch/transformers … uv sync --all-extras`** — the default CED gate needs the ML extras. Run `./build.sh`, or pass `--classifier heuristic`.
 - **CED model unavailable / Hugging Face unreachable** — the one-time pinned-weight download needs internet. Use `--classifier heuristic` offline. The loader prints this hint instead of a traceback.
 - **`Required dependencies missing` from doctor** — a Homebrew tool is absent or broken; re-run `./build.sh`.
-- **A file was not converted** — check the JSON report's `status`/`error`; common reasons are `skipped_not_music`, `skipped_animated_image`, `skipped_up_to_date` or a shortfall where the 1 MB cap and quality floor could not both be met.
+- **A file was not converted** — check the JSON report's `status`/`error`; common reasons are `skipped_not_music`, `skipped_animated_image`, `skipped_encrypted_pdf`, `skipped_not_pdf`, `skipped_up_to_date`, or a shortfall where the 1 MB cap and quality floor could not both be met.
 
 ---
 
 ## 5. Roadmap
 
-Shipped in v0.3.0 (todo.md P11): image compression to a 1 MB budget, `--media audio|images|auto`, image size/format options, and the audio pipeline.
-
-Still planned (todo.md P12, originally labelled v0.3): native file/folder picker, file-size filter, and standalone apps for macOS, Windows and Linux (arm64 and x86_64) with everything bundled.
+- **v0.3.0**: image compression to a 1 MB budget, `--media audio|images|auto`, image size/format options, and the audio pipeline.
+- **v0.4.0**: native macOS GUI app (`Compresi.app`) with pause/resume and live tabbed logging, `--effort max` targets (300 KB images / 110 DPI PDFs / 64 kbps MP3s), and native macOS PDF compression (`--media pdf` and `--media auto`).
+- **Planned**: cross-platform standalone bundles (Windows and Linux) and file-size filters.
 
 ---
 

@@ -34,6 +34,11 @@ class Status(StrEnum):
     IMAGE_PASSTHROUGH = "image_passthrough"  # source kept: cap and quality floor incompatible
     SKIPPED_NOT_IMAGE = "skipped_not_image"
     SKIPPED_ANIMATED_IMAGE = "skipped_animated_image"
+    # PDF pipeline
+    PDF_COMPRESSED = "pdf_compressed"
+    PDF_PASSTHROUGH = "pdf_passthrough"
+    SKIPPED_NOT_PDF = "skipped_not_pdf"
+    SKIPPED_ENCRYPTED_PDF = "skipped_encrypted_pdf"
 
 
 @dataclass(frozen=True, slots=True)
@@ -178,6 +183,7 @@ class FileResult:
 class MediaKind(StrEnum):
     AUDIO = "audio"
     IMAGE = "image"
+    PDF = "pdf"
 
 
 @dataclass(frozen=True, slots=True)
@@ -261,6 +267,18 @@ class ImageFileResult:
     image_probe: ImageProbeInfo | None
     optimize: ImageOptimizeResult | None
     validation: ImageValidationReport | None
+    out_path: Path | None
+    out_bytes: int | None
+    error: str | None
+    elapsed_s: float
+
+
+@dataclass(frozen=True, slots=True)
+class PdfFileResult:
+    source: SourceFile
+    status: Status
+    pages: int | None
+    strategy: str | None
     out_path: Path | None
     out_bytes: int | None
     error: str | None

@@ -50,7 +50,7 @@ class Settings:
     tags: Literal["essential", "all", "none"] = "essential"
     use_repack: bool = True  # only if mp3packer exists
     # v0.2 image pipeline (spec §16, D-014/D-015)
-    media: Literal["audio", "images", "auto"] = "audio"
+    media: Literal["audio", "images", "pdf", "auto"] = "audio"
     image_target_bytes: int = 1_000_000
     image_format: Literal["jpeg", "png", "webp"] = "jpeg"
     image_width: int | None = None
@@ -61,6 +61,10 @@ class Settings:
     image_ssim_floor: float = 0.98
     image_ssim_p10_floor: float = 0.95
     image_psnr_min_db: float = 35.0
+    # PDF pipeline
+    pdf_quality: float | None = None
+    pdf_max_dpi: int | None = None
+    pdf_max_px: int | None = None
     # run
     jobs: int = max(1, (os.cpu_count() or 2) - 1)
     force: bool = False
@@ -153,6 +157,10 @@ _OUTPUT_FIELDS = (
     "image_ssim_floor",
     "image_ssim_p10_floor",
     "image_psnr_min_db",
+    # PDF fields
+    "pdf_quality",
+    "pdf_max_dpi",
+    "pdf_max_px",
 )
 _GATE_FIELDS = (
     "include_video",

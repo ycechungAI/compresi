@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.4.0 — 2026-12-09
+
+**Added — PDFs**
+- `--media pdf` and `--media auto` (images → PDFs → audio) now compress `.pdf` files using a native macOS `PDFKit`/`Quartz` Swift helper (`src/audioconvert/pdf/pdf_compress.swift`) compiled once into the state folder via `swiftc`.
+- Effort presets (`fast`: 0.75 / 200 DPI, `normal`: 0.55 / 150 DPI, `max`: 0.35 / 110 DPI) plus `--pdf-quality` and `--pdf-dpi` CLI overrides.
+- Passthrough when compressed output is not smaller, clean skipping of encrypted or invalid PDFs, SQLite resume manifest support, source SHA-256 integrity checks, JSON/Rich reporting, and unit tests (`tests/unit/test_pdf.py`).
+- Default output folder suffix is now `_compressed` for `images`, `pdf`, and `auto` (and `_mp3` for `audio`).
+
+**Added — macOS GUI & Audio**
+- Native macOS app (`macos/CompresiApp.swift`) now supports **Pictures**, **PDF**, **Audio**, and **All (Pictures + PDF + Audio)**, live tabbed logging, pause/resume across restarts, and `--effort max` targets.
+- Fixed positive lag indexing and quiet/speech fallback in audio alignment (`align()`).
+
 ## 0.3.0 — 2026-11-22
 
 First release with both media pipelines wired into one CLI. Earlier plans called the image work

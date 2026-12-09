@@ -26,6 +26,7 @@ AUDIO_EXTS = frozenset(
 VIDEO_EXTS = frozenset({"mkv", "mov", "webm", "avi", "m4v", "wmv", "flv", "ts", "mts"})
 # v0.2 image allowlist (spec §22.2). HEIC/AVIF are absent: no new dependency (invariant 11).
 IMAGE_EXTS = frozenset({"jpg", "jpeg", "png", "webp", "tif", "tiff", "bmp", "gif"})
+PDF_EXTS = frozenset({"pdf"})
 
 # Always skipped by name (spec §7.1). The leading-dot rule already covers it; kept for clarity.
 _WORK_DIR_NAME = ".audioconvert"
@@ -157,8 +158,15 @@ def _walk(
             ext = _extension(name)
             if media == "images":
                 allowed = IMAGE_EXTS
+            elif media == "pdf":
+                allowed = PDF_EXTS
             elif media == "auto":
-                allowed = AUDIO_EXTS | IMAGE_EXTS | (VIDEO_EXTS if include_video else frozenset())
+                allowed = (
+                    AUDIO_EXTS
+                    | IMAGE_EXTS
+                    | PDF_EXTS
+                    | (VIDEO_EXTS if include_video else frozenset())
+                )
             else:
                 allowed = AUDIO_EXTS | (VIDEO_EXTS if include_video else frozenset())
             if ext not in allowed:

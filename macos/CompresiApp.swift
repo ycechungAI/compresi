@@ -5,23 +5,30 @@ import Foundation
 
 enum MediaChoice: Int, CaseIterable {
     case pictures = 0
-    case audio = 1
-    case both = 2
+    case pdf = 1
+    case audio = 2
+    case both = 3
 
     var title: String {
         switch self {
         case .pictures: return "Pictures"
+        case .pdf: return "PDF"
         case .audio: return "Audio"
-        case .both: return "Both (Pictures + Audio)"
+        case .both: return "All (Pictures + PDF + Audio)"
         }
     }
 
     var cliValue: String {
         switch self {
         case .pictures: return "images"
+        case .pdf: return "pdf"
         case .audio: return "audio"
         case .both: return "auto"
         }
+    }
+
+    var hasAudio: Bool {
+        self == .audio || self == .both
     }
 }
 
@@ -414,7 +421,7 @@ final class CompresiWindowController: NSWindowController, NSWindowDelegate {
         }
         effortPopup.selectItem(at: EffortChoice.normal.rawValue)
         effortPopup.widthAnchor.constraint(equalToConstant: 100).isActive = true
-        effortPopup.toolTip = "Fast / Normal (1 MB images, 128 kbps MP3) / Max (300 KB images, 64 kbps MP3)"
+        effortPopup.toolTip = "Fast / Normal (1 MB images, 150 DPI PDF, 128 kbps MP3) / Max (300 KB images, 110 DPI PDF, 64 kbps MP3)"
 
         heuristicCheckbox.state = .off
         heuristicCheckbox.font = NSFont.systemFont(ofSize: 12)
@@ -724,8 +731,8 @@ final class CompresiWindowController: NSWindowController, NSWindowDelegate {
         // Controls enabled state
         mediaPopup.isEnabled = !isRunning
         effortPopup.isEnabled = !isRunning
-        heuristicCheckbox.isEnabled = !isRunning && selectedMedia != .pictures
-        forceMusicCheckbox.isEnabled = !isRunning && selectedMedia != .pictures
+        heuristicCheckbox.isEnabled = !isRunning && selectedMedia.hasAudio
+        forceMusicCheckbox.isEnabled = !isRunning && selectedMedia.hasAudio
         selectInputButton.isEnabled = !isRunning
         clearInputButton.isEnabled = !isRunning && !inputURLs.isEmpty
         chooseOutputButton.isEnabled = !isRunning
@@ -1238,8 +1245,8 @@ final class CompresiWindowController: NSWindowController, NSWindowDelegate {
             baseOut: baseOut,
             media: selectedMedia,
             effort: selectedEffort,
-            useHeuristic: useHeuristicClassifier && selectedMedia != .pictures,
-            forceMusic: useForceMusic && selectedMedia != .pictures,
+            useHeuristic: useHeuristicClassifier && selectedMedia.hasAudio,
+            forceMusic: useForceMusic && selectedMedia.hasAudio,
             isResuming: false
         )
     }
@@ -1268,8 +1275,8 @@ final class CompresiWindowController: NSWindowController, NSWindowDelegate {
             baseOut: baseOut,
             media: media,
             effort: effort,
-            useHeuristic: paused.useHeuristic && media != .pictures,
-            forceMusic: forceMusic && media != .pictures,
+            useHeuristic: paused.useHeuristic && media.hasAudio,
+            forceMusic: forceMusic && media.hasAudio,
             isResuming: true
         )
     }
@@ -1290,7 +1297,7 @@ final class CompresiWindowController: NSWindowController, NSWindowDelegate {
         }
 
         let gateNote: String
-        if media == .pictures {
+        if !media.hasAudio {
             gateNote = ""
         } else if forceMusic {
             gateNote = ", force-all-audio"
