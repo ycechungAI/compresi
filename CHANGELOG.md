@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.4.1 — 2026-12-09
+
+- `./run.sh` now launches the native macOS GUI (`Compresi.app`) by default, automatically building or rebuilding it when sources change (`--rebuild` and `--install` supported; `--cli` or passing a path still invokes the CLI).
+
 ## 0.4.0 — 2026-12-09
 
 **Added — PDFs**

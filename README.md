@@ -8,7 +8,7 @@ compresi compresses three kinds of files, in three independent pipelines:
 
 **Source files are never modified.** Outputs go to a separate folder, are validated before being written, and are installed atomically.
 
-> Status: **v0.4.0**. Images, PDFs, audio, and the native macOS GUI app are all wired. The Python package and CLI are still named `audioconvert`.
+> Status: **v0.4.1**. Images, PDFs, audio, and the native macOS GUI app are all wired. `./run.sh` launches the GUI app directly on macOS. The Python package and CLI are still named `audioconvert`.
 
 ---
 
@@ -42,21 +42,22 @@ If Homebrew is missing, install it from https://brew.sh first.
 
 ## 2. Everyday use
 
-### macOS App (GUI)
+### macOS App (GUI) — recommended
 
-Build and launch the compact native macOS app (no extra GUI dependencies; uses macOS's built-in `swiftc`):
+Just run `./run.sh` — on macOS it automatically builds `dist/Compresi.app` (on first run or after updates) and opens the native GUI:
 
 ```bash
-./macos/build_app.sh --open      # builds dist/Compresi.app and opens it
-./macos/build_app.sh --install   # also installs to ~/Applications/Compresi.app (no admin required)
+./run.sh                          # builds (if needed) and launches Compresi.app
+./run.sh --rebuild                # force-rebuilds dist/Compresi.app and opens it
+./run.sh --install                # installs to ~/Applications/Compresi.app (no admin required) and opens it
 ```
 
 In the app: choose **Pictures**, **PDF**, **Audio**, or **All (Pictures + PDF + Audio)**, optionally adjust **Effort** (`Fast` / `Normal` / `Max`) or check **Offline audio gate (heuristic)** for torch-free/offline audio runs, select 1 file, multiple files, or a folder (or drag and drop), optionally pick an output folder, and click **Run**. You can **Pause** a running task and **Resume** it later—even after closing and reopening Compresi—with live **Running**, **Normal**, and **Failures** log tabs. Click **Debug** to run `./build.sh` followed by `./test.sh` with live output.
 
-### Interactive wrapper
+### CLI wrapper (optional)
 
 ```bash
-./run.sh                          # asks: file or folder → location → media type → output folder
+./run.sh --cli                    # interactive terminal prompts (images / pdf / audio / all)
 ./run.sh ~/Music/Album            # folder (recursive) — add --media images, --media pdf, or --media audio
 ./run.sh song.flac -o ~/Desktop   # single file
 ./run.sh --help
@@ -169,7 +170,7 @@ uv run pytest -m "not ml and not slow" -q
 ## 5. Roadmap
 
 - **v0.3.0**: image compression to a 1 MB budget, `--media audio|images|auto`, image size/format options, and the audio pipeline.
-- **v0.4.0**: native macOS GUI app (`Compresi.app`) with pause/resume and live tabbed logging, `--effort max` targets (300 KB images / 110 DPI PDFs / 64 kbps MP3s), and native macOS PDF compression (`--media pdf` and `--media auto`).
+- **v0.4.0 / v0.4.1**: native macOS GUI app (`Compresi.app`) with pause/resume and live tabbed logging, `--effort max` targets (300 KB images / 110 DPI PDFs / 64 kbps MP3s), native macOS PDF compression (`--media pdf` and `--media auto`), and `./run.sh` launching the GUI by default.
 - **Planned**: cross-platform standalone bundles (Windows and Linux) and file-size filters.
 
 ---

@@ -1,18 +1,49 @@
 #!/usr/bin/env bash
-# Convert music to the smallest standard MP3 that sounds as good as a 128 kbps CBR encode.
+# Launch the native macOS Compresi GUI app (builds it automatically if needed).
 #
-#   ./run.sh FILE_OR_FOLDER [convert options]   e.g. ./run.sh ~/Music/Album  or  ./run.sh song.flac -o ~/Desktop
-#   ./run.sh                                     asks file or folder, its location, and audio/images/both
+#   ./run.sh                                     launch the macOS GUI app (builds on first run / source change)
+#   ./run.sh --rebuild                           force-rebuild dist/Compresi.app and open it
+#   ./run.sh --install                           build, install to ~/Applications/Compresi.app, and open it
+#   ./run.sh FILE_OR_FOLDER [convert options]    run the CLI directly on a file or folder
+#   ./run.sh --cli [FILE_OR_FOLDER] [options]    run the interactive or direct CLI instead of the GUI
 #
-# A folder is converted recursively (every audio file in every subfolder). Sources are never modified.
-# Outputs go next to a file, or into <FOLDER>_mp3 for a folder, unless you choose another place (spec §4.3).
-# Any `audioconvert convert` option can follow the path (spec §4.2); `./run.sh --help` lists them.
-# The first run builds the environment with ./build.sh.
+# Sources are never modified. The first run sets up the environment with ./build.sh.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
 usage() { sed -n '2,10p' "$0" | sed 's/^# \{0,1\}//'; }
+
+ensure_env() {
+  if ! command -v uv >/dev/null 2>&1 || [ ! -x "$ROOT/.venv/bin/python" ]; then
+    echo "First run: building the environment with ./build.sh"
+    "$ROOT/build.sh"
+  fi
+}
+
+launch_gui() {
+  local force_rebuild="${1:-0}"
+  local install_flag="${2:-0}"
+  local app_bin="$ROOT/dist/Compresi.app/Contents/MacOS/Compresi"
+
+  ensure_env
+
+  local needs_build="$force_rebuild"
+  if [ ! -x "$app_bin" ] \
+    || [ "$ROOT/macos/CompresiApp.swift" -nt "$app_bin" ] \
+    || [ "$ROOT/macos/build_app.sh" -nt "$app_bin" ] \
+    || [ "$ROOT/pyproject.toml" -nt "$app_bin" ]; then
+    needs_build=1
+  fi
+
+  if [ "$install_flag" -eq 1 ]; then
+    exec "$ROOT/macos/build_app.sh" --install --open
+  elif [ "$needs_build" -eq 1 ]; then
+    exec "$ROOT/macos/build_app.sh" --open
+  else
+    exec open "$ROOT/dist/Compresi.app"
+  fi
+}
 
 # Undo what a Terminal drag-and-drop or a copied path adds: surrounding spaces and quotes,
 # backslash escapes ("My\ Music"), and a leading "~".
@@ -33,25 +64,28 @@ clean_path() {
   printf '%s' "$p"
 }
 
-# Default output location (spec §4.2, §4.3); only shown to the user, the CLI decides.
-default_output() {  # $1 = input path, $2 = file|folder
+default_output() {  # $1 = input path, $2 = file|folder, $3 = media
   local in="${1%/}"
+  local media="${3:-audio}"
   if [ "$2" = folder ]; then
-    printf '%s_mp3' "$in"
+    if [ "$media" = audio ]; then
+      printf '%s_mp3' "$in"
+    else
+      printf '%s_compressed' "$in"
+    fi
   else
-    local dir stem ext
-    dir="$(dirname "$in")"
-    stem="$(basename "$in")"
-    ext="$(printf '%s' "${stem##*.}" | tr '[:upper:]' '[:lower:]')"
-    stem="${stem%.*}"
-    if [ "$ext" = mp3 ]; then printf '%s/%s.min.mp3' "$dir" "$stem"; else printf '%s/%s.mp3' "$dir" "$stem"; fi
+    printf '%s' "$(dirname "$in")"
   fi
 }
 
-INPUT=""
-KIND=""
-EXTRA=()
+# Default on macOS with no arguments: launch the GUI app.
+if [ "$#" -eq 0 ]; then
+  if [ "$(uname -s)" = Darwin ]; then
+    launch_gui 0 0
+  fi
+fi
 
+# Handle top-level flags
 if [ "$#" -gt 0 ]; then
   case "$1" in
     -h | --help)
@@ -59,8 +93,31 @@ if [ "$#" -gt 0 ]; then
       echo
       exec uv run --project "$ROOT" audioconvert convert --help
       ;;
-    -*) echo "run.sh: the first argument must be a file or folder (try --help)" >&2; exit 2 ;;
+    --gui)
+      launch_gui 0 0
+      ;;
+    --rebuild)
+      launch_gui 1 0
+      ;;
+    --install)
+      launch_gui 1 1
+      ;;
+    --cli)
+      shift
+      ;;
+    -*)
+      echo "run.sh: unknown option '$1' (try --help)" >&2
+      exit 2
+      ;;
   esac
+fi
+
+INPUT=""
+KIND=""
+MEDIA=""
+EXTRA=()
+
+if [ "$#" -gt 0 ]; then
   INPUT="$(clean_path "$1")"
   shift
   if [ -d "$INPUT" ]; then KIND=folder; elif [ -f "$INPUT" ]; then KIND=file; else
@@ -68,7 +125,7 @@ if [ "$#" -gt 0 ]; then
     exit 2
   fi
 else
-  # Interactive mode. v0.2 adds the media question; v0.3 replaces these prompts with native dialogs and adds a size filter (todo.md P12).
+  # Interactive CLI fallback (used on non-macOS or via `./run.sh --cli`).
   while :; do
     read -r -p "Convert a file or a folder? [f/d]: " answer || exit 130
     case "$(printf '%s' "$answer" | tr '[:upper:]' '[:lower:]')" in
@@ -85,37 +142,26 @@ else
     echo "No $KIND at: ${INPUT:-<empty>}"
   done
   while :; do
-    read -r -p "Compress audio, images, or both (auto-detect)? [a/i/b]: " answer || exit 130
+    read -r -p "Compress images, pdf, audio, or all (auto-detect)? [i/p/a/all]: " answer || exit 130
     case "$(printf '%s' "$answer" | tr '[:upper:]' '[:lower:]')" in
-      a | audio) MEDIA=audio; break ;;
       i | image | images) MEDIA=images; break ;;
-      b | both | auto) MEDIA=auto; break ;;
+      p | pdf) MEDIA=pdf; break ;;
+      a | audio) MEDIA=audio; break ;;
+      all | b | both | auto) MEDIA=auto; break ;;
     esac
-    echo "Please type a for audio, i for images, or b for both."
+    echo "Please type i for images, p for pdf, a for audio, or all."
   done
   EXTRA+=(--media "$MEDIA")
-  out="$(default_output "$INPUT" "$KIND")"
+  out="$(default_output "$INPUT" "$KIND" "$MEDIA")"
   read -r -e -p "Save the output to [$out] (Enter keeps it): " answer || exit 130
   answer="$(clean_path "$answer")"
   if [ -n "$answer" ]; then EXTRA+=(-o "$answer"); fi
 fi
 
 if [ "$KIND" = folder ]; then
-  # Folders are always converted recursively; -r twice is harmless if the user passed it too.
   EXTRA+=(-r)
 fi
 
-has_output=no
-for a in ${EXTRA[@]+"${EXTRA[@]}"} ${1+"$@"}; do
-  case "$a" in -o | --output | --output=*) has_output=yes ;; esac
-done
-if [ "$has_output" = no ]; then
-  echo "Output: $(default_output "$INPUT" "$KIND")"
-fi
-
-if ! command -v uv >/dev/null 2>&1 || [ ! -x "$ROOT/.venv/bin/python" ]; then
-  echo "First run: building the environment with ./build.sh"
-  "$ROOT/build.sh"
-fi
+ensure_env
 
 exec uv run --project "$ROOT" audioconvert convert "$INPUT" ${EXTRA[@]+"${EXTRA[@]}"} ${1+"$@"}

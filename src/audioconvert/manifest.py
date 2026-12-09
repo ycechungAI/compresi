@@ -8,7 +8,7 @@ from pathlib import Path
 from audioconvert.config import Settings, settings_hash
 from audioconvert.models import FileResult, ImageFileResult, PdfFileResult, SourceFile
 
-TOOL_VERSION = f"0.4.0|Pillow-{version('pillow')}"
+TOOL_VERSION = f"0.4.1|Pillow-{version('pillow')}"
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS image_files (
