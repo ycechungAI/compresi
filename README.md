@@ -11,6 +11,10 @@ compresi compresses four kinds of files, in four independent pipelines:
 
 > Status: **v0.4.2**. Images, PDFs, audio, video, and the native macOS GUI app are all wired. `./run.sh` launches the GUI app directly on macOS. The Python package and CLI are still named `audioconvert`.
 
+<p align="center">
+  <img src="docs/screenshot.png" alt="Compresi macOS app" width="520" />
+</p>
+
 ---
 
 ## 1. Fresh-clone setup (macOS)
