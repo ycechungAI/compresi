@@ -67,6 +67,8 @@ class VideoProbe:
     duration_s: float
     has_audio: bool
     subtitles: tuple[dict[str, Any], ...]
+    video_codec: str = ""
+    video_profile: str = ""
 
 
 def _sha256(path: Path) -> str:
@@ -83,6 +85,22 @@ def video_profile(settings: Settings) -> tuple[str, int]:
     preset = settings.video_preset if settings.video_preset is not None else def_preset
     crf = settings.video_crf if settings.video_crf is not None else def_crf
     return preset, crf
+
+
+def effective_max_part_minutes(settings: Settings) -> float:
+    """Return auto-split threshold in minutes (120 for PSP, 0/off for 480p and 720p unless set)."""
+    if settings.video_max_part_minutes is not None:
+        return settings.video_max_part_minutes
+    return 120.0 if settings.video_resolution == "psp" else 0.0
+
+
+def resolve_h264_profile(requested: str, probe: VideoProbe) -> str:
+    """Return 'main' or 'baseline', auto-detecting from source H.264 profile when 'auto'."""
+    if requested in ("main", "baseline"):
+        return requested
+    if probe.video_codec == "h264" and "baseline" in probe.video_profile.lower():
+        return "baseline"
+    return "main"
 
 
 def find_ffmpeg() -> str:
@@ -142,7 +160,7 @@ def probe_video(input_path: Path, ffprobe_bin: str) -> VideoProbe:
                 "-show_entries",
                 (
                     "format=duration:"
-                    "stream=index,codec_type,codec_name,disposition:"
+                    "stream=index,codec_type,codec_name,profile,disposition:"
                     "stream_tags=language,title"
                 ),
                 "-of",
@@ -166,11 +184,16 @@ def probe_video(input_path: Path, ffprobe_bin: str) -> VideoProbe:
     streams: list[dict[str, Any]] = data.get("streams") or []
     has_video = False
     has_audio = False
+    video_codec = ""
+    video_profile_name = ""
     subtitles: list[dict[str, Any]] = []
     for st in streams:
         ctype = st.get("codec_type")
         disp = st.get("disposition") or {}
         if ctype == "video" and not disp.get("attached_pic"):
+            if not has_video:
+                video_codec = str(st.get("codec_name") or "").lower()
+                video_profile_name = str(st.get("profile") or "")
             has_video = True
         elif ctype == "audio":
             has_audio = True
@@ -189,7 +212,13 @@ def probe_video(input_path: Path, ffprobe_bin: str) -> VideoProbe:
     if not math.isfinite(duration_s) or duration_s < 0:
         duration_s = 0.0
 
-    return VideoProbe(duration_s=duration_s, has_audio=has_audio, subtitles=tuple(subtitles))
+    return VideoProbe(
+        duration_s=duration_s,
+        has_audio=has_audio,
+        subtitles=tuple(subtitles),
+        video_codec=video_codec,
+        video_profile=video_profile_name,
+    )
 
 
 def select_subtitle(
@@ -372,7 +401,7 @@ def build_ffmpeg_command(
             "-g",
             "250",
             "-bf",
-            "2",
+            "0" if profile == "baseline" else "2",
             "-refs",
             "2",
             "-preset",
@@ -493,7 +522,8 @@ def process_video(
             )
             subtitle = None
 
-        parts = compute_parts(info.duration_s, settings.video_max_part_minutes)
+        h264_profile = resolve_h264_profile(settings.video_profile, info)
+        parts = compute_parts(info.duration_s, effective_max_part_minutes(settings))
         total_out_bytes = 0
         first_final: Path | None = None
         base_out.parent.mkdir(parents=True, exist_ok=True)
@@ -519,7 +549,7 @@ def process_video(
                 width=width,
                 height=height,
                 scale_mode=settings.video_scale_mode,
-                profile=settings.video_profile,
+                profile=h264_profile,
                 crf=crf,
                 preset=preset,
                 audio_bitrate=settings.video_audio_bitrate,

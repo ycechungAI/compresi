@@ -68,11 +68,11 @@ class Settings:
     # Video pipeline (convertpsp)
     video_resolution: Literal["psp", "480pw", "480p", "480pd", "720p", "720pw"] = "psp"
     video_scale_mode: Literal["pad", "crop", "stretch"] = "pad"
-    video_profile: Literal["main", "baseline"] = "main"
+    video_profile: Literal["auto", "main", "baseline"] = "auto"
     video_crf: int | None = None
     video_preset: str | None = None
     video_audio_bitrate: str = "128k"
-    video_max_part_minutes: float = 120.0
+    video_max_part_minutes: float | None = None
     video_burn_subtitles: bool = True
     video_threads: int | None = None
     # run

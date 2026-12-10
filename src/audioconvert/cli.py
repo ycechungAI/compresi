@@ -34,7 +34,7 @@ Effort = Literal["fast", "normal", "max"]
 ImageFormat = Literal["jpeg", "png", "webp"]
 VideoResolution = Literal["psp", "480pw", "480p", "480pd", "720p", "720pw"]
 VideoScaleMode = Literal["pad", "crop", "stretch"]
-VideoProfile = Literal["main", "baseline"]
+VideoProfile = Literal["auto", "main", "baseline"]
 
 
 @app.command()
@@ -72,11 +72,20 @@ def convert(
     pdf_dpi: int | None = typer.Option(None, "--pdf-dpi", min=36, max=600),
     video_resolution: VideoResolution = typer.Option("psp", "--video-resolution"),
     video_scale_mode: VideoScaleMode = typer.Option("pad", "--video-scale-mode"),
-    video_profile: VideoProfile = typer.Option("main", "--video-profile"),
+    video_profile: VideoProfile = typer.Option(
+        "auto",
+        "--video-profile",
+        help="H.264 profile: auto (detect from source), main, or baseline.",
+    ),
     video_crf: int | None = typer.Option(None, "--video-crf", min=0, max=51),
     video_preset: str | None = typer.Option(None, "--video-preset"),
     video_audio_bitrate: str = typer.Option("128k", "--video-audio-bitrate"),
-    video_max_part_minutes: float = typer.Option(120.0, "--video-max-part-minutes", min=0.0),
+    video_max_part_minutes: float | None = typer.Option(
+        None,
+        "--video-max-part-minutes",
+        min=0.0,
+        help="Split videos longer than N minutes (default: 120 for psp, 0/off for 480p and 720p).",
+    ),
     video_subtitles: bool = typer.Option(True, "--video-subtitles/--no-video-subtitles"),
     video_threads: int | None = typer.Option(None, "--video-threads", min=1),
     verbose: bool = typer.Option(False, "-v", "--verbose"),

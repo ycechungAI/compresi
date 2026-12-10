@@ -101,6 +101,53 @@ def test_compute_parts_splitting() -> None:
     assert parts[1] == (5400.0, 5400.0)
 
 
+def test_effective_max_part_minutes_by_resolution() -> None:
+    assert video_pipeline.effective_max_part_minutes(Settings(video_resolution="psp")) == 120.0
+    for res in ("480p", "480pw", "480pd", "720p", "720pw"):
+        assert video_pipeline.effective_max_part_minutes(Settings(video_resolution=res)) == 0.0
+    assert (
+        video_pipeline.effective_max_part_minutes(
+            Settings(video_resolution="720pw", video_max_part_minutes=60.0)
+        )
+        == 60.0
+    )
+    assert (
+        video_pipeline.effective_max_part_minutes(
+            Settings(video_resolution="psp", video_max_part_minutes=0.0)
+        )
+        == 0.0
+    )
+
+
+def test_resolve_h264_profile_auto_and_explicit() -> None:
+    baseline_probe = video_pipeline.VideoProbe(
+        duration_s=10.0,
+        has_audio=True,
+        subtitles=(),
+        video_codec="h264",
+        video_profile="Constrained Baseline",
+    )
+    high_probe = video_pipeline.VideoProbe(
+        duration_s=10.0,
+        has_audio=True,
+        subtitles=(),
+        video_codec="h264",
+        video_profile="High",
+    )
+    hevc_probe = video_pipeline.VideoProbe(
+        duration_s=10.0,
+        has_audio=True,
+        subtitles=(),
+        video_codec="hevc",
+        video_profile="Main 10",
+    )
+    assert video_pipeline.resolve_h264_profile("auto", baseline_probe) == "baseline"
+    assert video_pipeline.resolve_h264_profile("auto", high_probe) == "main"
+    assert video_pipeline.resolve_h264_profile("auto", hevc_probe) == "main"
+    assert video_pipeline.resolve_h264_profile("main", baseline_probe) == "main"
+    assert video_pipeline.resolve_h264_profile("baseline", high_probe) == "baseline"
+
+
 def test_select_subtitle_prefers_external_then_english_embedded(tmp_path: Path) -> None:
     vid = tmp_path / "ep01.mkv"
     vid.write_bytes(b"x" * 10)

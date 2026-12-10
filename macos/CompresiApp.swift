@@ -89,20 +89,22 @@ struct VideoOptions: Codable {
         let cores = ProcessInfo.processInfo.processorCount
         if cores >= 10 { return 8 }
         if cores >= 6 { return 4 }
-        return 2
+        if cores >= 3 { return 2 }
+        return 1
     }
 
     static var defaults: VideoOptions {
-        VideoOptions(
+        let cpus = defaultCPUs()
+        return VideoOptions(
             resolutionKey: "psp",
             preset: "slow",
             crf: 24,
-            cpus: defaultCPUs(),
-            workers: 2,
+            cpus: cpus,
+            workers: min(2, cpus),
             audioBitrate: "128k",
             maxPartMinutes: 120,
             scaleMode: "pad",
-            profile: "main",
+            profile: "auto",
             burnSubtitles: true,
             recursive: true,
             overwrite: false
@@ -377,12 +379,12 @@ final class CompresiWindowController: NSWindowController, NSWindowDelegate {
         "veryfast", "faster", "fast", "medium", "slow", "slower", "veryslow",
     ]
     private static let videoCrfValues = Array(16...32)
-    private static let videoCpuValues = [2, 4, 8]
+    private static let videoCpuValues = [1, 2, 4, 8]
     private static let videoWorkerValues = [1, 2, 3, 4]
     private static let videoAudioBitrates = ["96k", "128k", "160k", "192k"]
     private static let videoSplitMinutes = [0, 30, 60, 90, 120, 150, 180, 240]
     private static let videoScaleModes = ["pad", "crop", "stretch"]
-    private static let videoProfiles = ["main", "baseline"]
+    private static let videoProfiles = ["auto", "main", "baseline"]
 
     private let inputSummaryView = NSTextView()
     private let selectInputButton = NSButton(title: "Select…", target: nil, action: nil)
@@ -771,9 +773,10 @@ final class CompresiWindowController: NSWindowController, NSWindowDelegate {
 
         for cpu in Self.videoCpuValues { videoCpusPopup.addItem(withTitle: "\(cpu)") }
         videoCpusPopup.selectItem(withTitle: "\(VideoOptions.defaultCPUs())")
+        videoCpusPopup.target = self
+        videoCpusPopup.action = #selector(videoCpusChanged)
 
-        for w in Self.videoWorkerValues { videoWorkersPopup.addItem(withTitle: "\(w)") }
-        videoWorkersPopup.selectItem(withTitle: "2")
+        syncVideoWorkerOptions(preferredWorkers: min(2, VideoOptions.defaultCPUs()))
 
         for ab in Self.videoAudioBitrates { videoAudioBitratePopup.addItem(withTitle: ab) }
         videoAudioBitratePopup.selectItem(withTitle: "128k")
@@ -787,7 +790,7 @@ final class CompresiWindowController: NSWindowController, NSWindowDelegate {
         videoScaleModePopup.selectItem(withTitle: "pad")
 
         for pr in Self.videoProfiles { videoProfilePopup.addItem(withTitle: pr) }
-        videoProfilePopup.selectItem(withTitle: "main")
+        videoProfilePopup.selectItem(withTitle: "auto")
 
         for popup in [
             videoResBasePopup, videoAspectPopup, videoPresetPopup, videoCrfPopup,
@@ -817,7 +820,7 @@ final class CompresiWindowController: NSWindowController, NSWindowDelegate {
         videoOverwriteCheckbox.toolTip = "Overwrite existing output files (--overwrite)"
 
         let row1 = makeVideoRow(leftLabel: "Speed Preset:", leftControl: videoPresetPopup, rightLabel: "Quality (CRF):", rightControl: videoCrfPopup)
-        let row2 = makeVideoRow(leftLabel: "CPUs (2/4/8):", leftControl: videoCpusPopup, rightLabel: "Parallel Videos:", rightControl: videoWorkersPopup)
+        let row2 = makeVideoRow(leftLabel: "CPUs (1/2/4/8):", leftControl: videoCpusPopup, rightLabel: "Parallel Videos:", rightControl: videoWorkersPopup)
         let row3 = makeVideoRow(leftLabel: "Audio Bitrate:", leftControl: videoAudioBitratePopup, rightLabel: "Auto-Split:", rightControl: videoAutoSplitPopup)
         let row4 = makeVideoRow(leftLabel: "Scale Mode:", leftControl: videoScaleModePopup, rightLabel: "H.264 Profile:", rightControl: videoProfilePopup)
         let row5 = makeVideoRow(leftLabel: "Resolution:", leftControl: videoResBasePopup, rightLabel: "Aspect Ratio:", rightControl: videoAspectPopup)
@@ -883,6 +886,23 @@ final class CompresiWindowController: NSWindowController, NSWindowDelegate {
         videoFinalResLabel.stringValue = "\(chosen.dims)  (preset: \(chosen.cliKey)  ·  H.264/AAC .mp4)"
     }
 
+    private func selectedVideoCPUs() -> Int {
+        Self.videoCpuValues[max(0, min(videoCpusPopup.indexOfSelectedItem, Self.videoCpuValues.count - 1))]
+    }
+
+    private func syncVideoWorkerOptions(preferredWorkers: Int? = nil) {
+        let cpus = selectedVideoCPUs()
+        let allowed = Self.videoWorkerValues.filter { $0 <= cpus }
+        let current = preferredWorkers ?? Int(videoWorkersPopup.titleOfSelectedItem ?? "") ?? 2
+        let target = min(max(1, current), cpus)
+        videoWorkersPopup.removeAllItems()
+        for w in allowed {
+            videoWorkersPopup.addItem(withTitle: "\(w)")
+        }
+        let best = allowed.last(where: { $0 <= target }) ?? allowed[0]
+        videoWorkersPopup.selectItem(withTitle: "\(best)")
+    }
+
     private func applyVideoOptions(_ opts: VideoOptions) {
         let base: VideoBaseResolution
         switch opts.resolutionKey {
@@ -895,12 +915,12 @@ final class CompresiWindowController: NSWindowController, NSWindowDelegate {
         videoPresetPopup.selectItem(withTitle: opts.preset)
         videoCrfPopup.selectItem(withTitle: "\(opts.crf)")
         videoCpusPopup.selectItem(withTitle: "\(opts.cpus)")
-        videoWorkersPopup.selectItem(withTitle: "\(opts.workers)")
+        syncVideoWorkerOptions(preferredWorkers: opts.workers)
         videoAudioBitratePopup.selectItem(withTitle: opts.audioBitrate)
         let splitTitle = opts.maxPartMinutes == 0 ? "0 (Off)" : "\(opts.maxPartMinutes) min"
         videoAutoSplitPopup.selectItem(withTitle: splitTitle)
         videoScaleModePopup.selectItem(withTitle: opts.scaleMode)
-        videoProfilePopup.selectItem(withTitle: opts.profile)
+        videoProfilePopup.selectItem(withTitle: Self.videoProfiles.contains(opts.profile) ? opts.profile : "auto")
         videoBurnSubsCheckbox.state = opts.burnSubtitles ? .on : .off
         videoRecursiveCheckbox.state = opts.recursive ? .on : .off
         videoOverwriteCheckbox.state = opts.overwrite ? .on : .off
@@ -913,8 +933,9 @@ final class CompresiWindowController: NSWindowController, NSWindowDelegate {
         let resKey = aspectOpts[aspectIdx].cliKey
         let preset = Self.videoPresets[max(0, min(videoPresetPopup.indexOfSelectedItem, Self.videoPresets.count - 1))]
         let crf = Self.videoCrfValues[max(0, min(videoCrfPopup.indexOfSelectedItem, Self.videoCrfValues.count - 1))]
-        let cpus = Self.videoCpuValues[max(0, min(videoCpusPopup.indexOfSelectedItem, Self.videoCpuValues.count - 1))]
-        let workers = Self.videoWorkerValues[max(0, min(videoWorkersPopup.indexOfSelectedItem, Self.videoWorkerValues.count - 1))]
+        let cpus = selectedVideoCPUs()
+        let rawWorkers = Int(videoWorkersPopup.titleOfSelectedItem ?? "") ?? 1
+        let workers = max(1, min(rawWorkers, cpus))
         let audioBitrate = Self.videoAudioBitrates[max(0, min(videoAudioBitratePopup.indexOfSelectedItem, Self.videoAudioBitrates.count - 1))]
         let splitMin = Self.videoSplitMinutes[max(0, min(videoAutoSplitPopup.indexOfSelectedItem, Self.videoSplitMinutes.count - 1))]
         let scaleMode = Self.videoScaleModes[max(0, min(videoScaleModePopup.indexOfSelectedItem, Self.videoScaleModes.count - 1))]
@@ -1094,7 +1115,7 @@ final class CompresiWindowController: NSWindowController, NSWindowDelegate {
         videoPresetPopup.isEnabled = !isRunning
         videoCrfPopup.isEnabled = !isRunning
         videoCpusPopup.isEnabled = !isRunning
-        videoWorkersPopup.isEnabled = !isRunning
+        videoWorkersPopup.isEnabled = !isRunning && selectedVideoCPUs() > 1
         videoAudioBitratePopup.isEnabled = !isRunning
         videoAutoSplitPopup.isEnabled = !isRunning
         videoScaleModePopup.isEnabled = !isRunning
@@ -1518,6 +1539,13 @@ final class CompresiWindowController: NSWindowController, NSWindowDelegate {
 
     @objc private func videoBaseResolutionChanged() {
         syncVideoAspectOptions()
+        let base = VideoBaseResolution(rawValue: videoResBasePopup.indexOfSelectedItem) ?? .psp
+        videoAutoSplitPopup.selectItem(withTitle: base == .psp ? "120 min" : "0 (Off)")
+    }
+
+    @objc private func videoCpusChanged() {
+        syncVideoWorkerOptions()
+        updateUIState()
     }
 
     @objc private func videoAspectChanged() {
