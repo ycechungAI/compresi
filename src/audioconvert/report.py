@@ -212,7 +212,7 @@ def write_report(
     total_in = sum(r.source.size_bytes for r in summary.images)
     total_out = sum(r.out_bytes or 0 for r in summary.images)
     data = {
-        "tool_version": "0.4.2",
+        "tool_version": "0.4.3",
         "started_at": datetime.now(UTC).isoformat(),
         "input": str(input_path),
         "output": str(output_path),

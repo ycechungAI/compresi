@@ -7,6 +7,7 @@ import math
 import os
 import shutil
 import subprocess
+import sys
 import time
 import uuid
 from dataclasses import dataclass
@@ -44,14 +45,25 @@ _TEXT_SUB_CODECS = frozenset(
 _IMAGE_SUB_CODECS = frozenset({"hdmv_pgs_subtitle", "dvd_subtitle", "dvb_subtitle", "xsub"})
 _ENGLISH_CODES = frozenset({"eng", "en", "english"})
 
-_FFMPEG_FULL_CANDIDATES = (
-    Path("/opt/homebrew/opt/ffmpeg-full/bin/ffmpeg"),
-    Path("/usr/local/opt/ffmpeg-full/bin/ffmpeg"),
-)
-_FFPROBE_FULL_CANDIDATES = (
-    Path("/opt/homebrew/opt/ffmpeg-full/bin/ffprobe"),
-    Path("/usr/local/opt/ffmpeg-full/bin/ffprobe"),
-)
+def _ffmpeg_full_candidates(name: str) -> tuple[Path, ...]:
+    home = Path.home()
+    return (
+        home / "homebrew" / "opt" / "ffmpeg-full" / "bin" / name,
+        Path(f"/opt/homebrew/opt/ffmpeg-full/bin/{name}"),
+        Path(f"/usr/local/opt/ffmpeg-full/bin/{name}"),
+    )
+
+
+def _ffmpeg_fallback_candidates(name: str) -> tuple[Path, ...]:
+    home = Path.home()
+    return (
+        home / "homebrew" / "bin" / name,
+        Path(f"/opt/homebrew/bin/{name}"),
+        Path(f"/usr/local/bin/{name}"),
+        Path(f"/opt/local/bin/{name}"),
+        home / ".local" / "bin" / name,
+        home / "bin" / name,
+    )
 
 
 @dataclass(frozen=True, slots=True)
@@ -103,26 +115,48 @@ def resolve_h264_profile(requested: str, probe: VideoProbe) -> str:
     return "main"
 
 
-def find_ffmpeg() -> str:
-    """Prefer Homebrew ffmpeg-full (for libass subtitle burn-in), then PATH ffmpeg."""
-    for candidate in _FFMPEG_FULL_CANDIDATES:
+def _find_binary(name: str) -> str:
+    """Prefer Homebrew ffmpeg-full, then PATH, then standard Homebrew/user bin dirs."""
+    for candidate in _ffmpeg_full_candidates(name):
         if candidate.is_file() and os.access(candidate, os.X_OK):
             return str(candidate)
-    found = shutil.which("ffmpeg")
-    if found is None:
-        raise MissingToolError("ffmpeg not found (install ffmpeg or ffmpeg-full via Homebrew)")
-    return found
+    found = shutil.which(name)
+    if found is not None:
+        return found
+    for candidate in _ffmpeg_fallback_candidates(name):
+        if candidate.is_file() and os.access(candidate, os.X_OK):
+            return str(candidate)
+    raise MissingToolError(f"{name} not found (install ffmpeg or ffmpeg-full via Homebrew)")
+
+
+def find_ffmpeg() -> str:
+    """Prefer Homebrew ffmpeg-full (for libass subtitle burn-in), then PATH/Homebrew ffmpeg."""
+    return _find_binary("ffmpeg")
 
 
 def find_ffprobe() -> str:
-    """Prefer Homebrew ffmpeg-full ffprobe, then PATH ffprobe."""
-    for candidate in _FFPROBE_FULL_CANDIDATES:
-        if candidate.is_file() and os.access(candidate, os.X_OK):
-            return str(candidate)
-    found = shutil.which("ffprobe")
-    if found is None:
-        raise MissingToolError("ffprobe not found (install ffmpeg or ffmpeg-full via Homebrew)")
-    return found
+    """Prefer Homebrew ffmpeg-full ffprobe, then PATH/Homebrew ffprobe."""
+    return _find_binary("ffprobe")
+
+
+def _strip_resolution_suffix(stem: str) -> str:
+    lower = stem.lower()
+    for res in sorted(RESOLUTION_PRESETS, key=len, reverse=True):
+        suffix = f"_{res}"
+        if lower.endswith(suffix):
+            return stem[: -len(suffix)]
+    return stem
+
+
+def video_output_path(out_path: Path, resolution: str, part_index: int | None = None) -> Path:
+    """Build output .mp4 path with optional _PartN and _{resolution} suffix (e.g. _psp, _480pw)."""
+    base_stem = _strip_resolution_suffix(out_path.stem)
+    res_key = resolution.strip().lower()
+    if part_index is not None:
+        stem = f"{base_stem}_Part{part_index}_{res_key}"
+    else:
+        stem = f"{base_stem}_{res_key}"
+    return out_path.with_name(f"{stem}.mp4")
 
 
 @lru_cache(maxsize=4)
@@ -173,7 +207,7 @@ def probe_video(input_path: Path, ffprobe_bin: str) -> VideoProbe:
             check=False,
         )
     except OSError as exc:
-        raise ToolError(f"ffprobe failed: {exc}") from exc
+        raise ToolError([ffprobe_bin, str(input_path)], None, f"ffprobe failed: {exc}") from exc
     if res.returncode != 0:
         raise ProbeError("not_video")
     try:
@@ -431,7 +465,7 @@ def run_ffmpeg(cmd: list[str], *, duration_s: float = 0.0, label: str = "") -> N
         res = subprocess.run(cmd, capture_output=True, text=True, check=False)
         if res.returncode != 0:
             err = res.stderr.strip() or f"ffmpeg exited with code {res.returncode}"
-            raise ToolError(err[:300])
+            raise ToolError(cmd, res.returncode, err[:300])
         return
 
     proc = subprocess.Popen(
@@ -452,25 +486,35 @@ def run_ffmpeg(cmd: list[str], *, duration_s: float = 0.0, label: str = "") -> N
             val = line.split("=", 1)[1]
             if val.isdigit():
                 out_time_s = int(val) / 1_000_000.0
+        elif line.startswith("out_time_ms=") and out_time_s == 0.0:
+            val = line.split("=", 1)[1]
+            if val.isdigit():
+                out_time_s = int(val) / 1_000_000.0
         elif line.startswith("speed="):
             speed_str = line.split("=", 1)[1].strip()
         elif line.startswith("progress="):
             now = time.monotonic()
             if now - last_emit >= 2.0 or line == "progress=end":
-                pct = min(99.9, (out_time_s / duration_s) * 100.0) if duration_s > 0 else 0.0
+                pct = (
+                    100.0
+                    if line == "progress=end"
+                    else (min(99.9, (out_time_s / duration_s) * 100.0) if duration_s > 0 else 0.0)
+                )
                 elapsed = now - started
                 eta_part = ""
-                if pct >= 1.0 and elapsed > 0.5:
+                if 1.0 <= pct < 100.0 and elapsed > 0.5:
                     eta_s = elapsed * (100.0 - pct) / pct
                     eta_part = f" ETA {_format_eta(eta_s)}"
                 spd_part = f" ({speed_str})" if speed_str and speed_str != "N/A" else ""
-                log.info("[stage] %s — %.1f%%%s%s", label or "Encoding", pct, spd_part, eta_part)
+                msg = f"[progress] {label or 'Encoding'} — {pct:.1f}%{spd_part}{eta_part}\n"
+                sys.stderr.write(msg)
+                sys.stderr.flush()
                 last_emit = now
     stderr_text = proc.stderr.read() if proc.stderr is not None else ""
     code = proc.wait()
     if code != 0:
         err = stderr_text.strip() or f"ffmpeg exited with code {code}"
-        raise ToolError(err[:300])
+        raise ToolError(cmd, code, err[:300])
 
 
 def process_video(
@@ -499,9 +543,9 @@ def process_video(
     width, height, _ = RESOLUTION_PRESETS[res_key]
     preset, crf = video_profile(settings)
 
-    base_out = out_path.with_suffix(".mp4")
+    base_out = video_output_path(out_path, res_key)
     if base_out == source.path and not settings.overwrite:
-        base_out = out_path.with_name(f"{out_path.stem}_converted.mp4")
+        base_out = base_out.with_name(f"{base_out.stem}_converted.mp4")
 
     tmp_files: list[Path] = []
     try:
@@ -532,7 +576,7 @@ def process_video(
             final = (
                 base_out
                 if len(parts) == 1
-                else base_out.with_name(f"{base_out.stem}_part{idx}.mp4")
+                else video_output_path(out_path, res_key, part_index=idx)
             )
             tmp = work_dir / f"{uuid.uuid4().hex}_part{idx}.mp4"
             tmp_files.append(tmp)

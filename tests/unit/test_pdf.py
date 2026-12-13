@@ -160,7 +160,11 @@ def test_process_pdf_single_file_never_overwrites_source(
 
     monkeypatch.setattr(pdf_pipeline, "compress_pdf", fake_compress)
     res = pdf_pipeline.process_pdf(
-        source, src_path, Settings(media="pdf"), tmp_path / ".audioconvert" / "tmp", helper_bin=tmp_path / "bin"
+        source,
+        src_path,
+        Settings(media="pdf"),
+        tmp_path / ".audioconvert" / "tmp",
+        helper_bin=tmp_path / "bin",
     )
     assert res.status is Status.PDF_COMPRESSED
     assert res.out_path == tmp_path / "doc_compressed.pdf"
@@ -181,7 +185,11 @@ def test_process_pdf_skips_encrypted_and_invalid(
 
     monkeypatch.setattr(pdf_pipeline, "compress_pdf", raise_encrypted)
     res_enc = pdf_pipeline.process_pdf(
-        source, tmp_path / "out" / "locked.pdf", Settings(media="pdf"), work_dir, helper_bin=tmp_path / "bin"
+        source,
+        tmp_path / "out" / "locked.pdf",
+        Settings(media="pdf"),
+        work_dir,
+        helper_bin=tmp_path / "bin",
     )
     assert res_enc.status is Status.SKIPPED_ENCRYPTED_PDF
 
@@ -190,7 +198,11 @@ def test_process_pdf_skips_encrypted_and_invalid(
 
     monkeypatch.setattr(pdf_pipeline, "compress_pdf", raise_not_pdf)
     res_bad = pdf_pipeline.process_pdf(
-        source, tmp_path / "out" / "locked.pdf", Settings(media="pdf"), work_dir, helper_bin=tmp_path / "bin"
+        source,
+        tmp_path / "out" / "locked.pdf",
+        Settings(media="pdf"),
+        work_dir,
+        helper_bin=tmp_path / "bin",
     )
     assert res_bad.status is Status.SKIPPED_NOT_PDF
 

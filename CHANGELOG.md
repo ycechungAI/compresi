@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.4.3 — 2026-12-13
+
+**Fixed & Improved**
+- `test.sh` now automatically installs/repairs dependencies via `./build.sh --dev` (while `--check` remains read-only); `build.sh`, `test.sh`, and `run.sh` append Homebrew and `ffmpeg-full` fallback directories to `PATH`.
+- Fixed `Compresi.app` installed in `~/Applications/` not detecting `ffmpeg`/`ffprobe` by augmenting `PATH` with `~/homebrew/opt/ffmpeg-full/bin`, `~/homebrew/bin`, standard Homebrew prefixes, and login-shell `PATH`, plus Python fallbacks in `src/audioconvert/video/pipeline.py`.
+- Converted videos now append their resolution suffix (`_psp`, `_480pw`, `_480p`, `_480pd`, `_720p`, `_720pw`) before `.mp4` (and `_PartN_<res>.mp4` when split).
+- Restored live per-file encoding progress `%`, speed, and ETA in the macOS **Running** tab by emitting `[progress]` lines directly to `stderr` from worker processes and updating active items in-place in `CompresiApp.swift`.
+- Fixed the macOS **Failures** tab layout (`NSTabViewItem.view` autoresizing) and added full failure/traceback block capture.
+- Fixed the missing `Compresi.app` icon by generating a complete 10-size `AppIcon.icns` (`iconutil` + full 10-chunk ICNS fallback) and explicitly loading it on launch.
+- Fixed `mypy` `ToolError` signatures in `video/pipeline.py` and `pdf/pipeline.py`, updated unit tests (`test_config.py`, `test_models.py`, `test_runsh.py`, `test_pdf.py`, `test_video.py`), and added regression tests (`tests/unit/test_packaging_and_gui.py`).
+
 ## 0.4.2 — 2026-12-09
 
 **Added — Video Conversion (ported from `convertpsp`)**

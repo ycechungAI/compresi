@@ -84,25 +84,23 @@ def compress_pdf(
     helper_bin: Path,
 ) -> tuple[int, str, int]:
     """Run the native PDF compressor, returning (pages, strategy, out_bytes)."""
-    result = proc.run(
-        [
-            str(helper_bin),
-            str(source_path),
-            str(tmp_out),
-            f"{quality:.2f}",
-            str(max_dpi),
-            str(max_px),
-        ],
-        timeout_s=_COMPRESS_TIMEOUT_S,
-        check=False,
-    )
+    argv = [
+        str(helper_bin),
+        str(source_path),
+        str(tmp_out),
+        f"{quality:.2f}",
+        str(max_dpi),
+        str(max_px),
+    ]
+    result = proc.run(argv, timeout_s=_COMPRESS_TIMEOUT_S, check=False)
     if result.returncode == 2:
         raise ProbeError("not_pdf")
     if result.returncode == 3:
         raise ProbeError("encrypted")
     if result.returncode != 0:
         err = result.stderr.decode("utf-8", errors="replace").strip()
-        raise ToolError(err or f"pdf_compress failed (exit {result.returncode})")
+        msg = err or f"pdf_compress failed (exit {result.returncode})"
+        raise ToolError(argv, result.returncode, msg)
     data = json.loads(result.stdout.decode("utf-8"))
     return int(data["pages"]), str(data["strategy"]), int(data["out_bytes"])
 

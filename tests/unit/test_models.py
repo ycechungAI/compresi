@@ -197,6 +197,12 @@ def test_status_values() -> None:
         "IMAGE_PASSTHROUGH": "image_passthrough",
         "SKIPPED_NOT_IMAGE": "skipped_not_image",
         "SKIPPED_ANIMATED_IMAGE": "skipped_animated_image",
+        "PDF_COMPRESSED": "pdf_compressed",
+        "PDF_PASSTHROUGH": "pdf_passthrough",
+        "SKIPPED_NOT_PDF": "skipped_not_pdf",
+        "SKIPPED_ENCRYPTED_PDF": "skipped_encrypted_pdf",
+        "VIDEO_COMPRESSED": "video_compressed",
+        "SKIPPED_NOT_VIDEO": "skipped_not_video",
     }
 
 

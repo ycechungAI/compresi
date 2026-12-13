@@ -253,20 +253,55 @@ final class ShellRunner {
         return regex.stringByReplacingMatches(in: text, options: [], range: range, withTemplate: "")
     }
 
+    private static let loginShellPaths: [String] = {
+        let shell = ProcessInfo.processInfo.environment["SHELL"] ?? "/bin/zsh"
+        let proc = Process()
+        proc.executableURL = URL(fileURLWithPath: shell)
+        proc.arguments = ["-lc", "printf %s \"$PATH\""]
+        proc.standardInput = FileHandle.nullDevice
+        let pipe = Pipe()
+        proc.standardOutput = pipe
+        proc.standardError = FileHandle.nullDevice
+        do {
+            try proc.run()
+        } catch {
+            return []
+        }
+        let deadline = Date().addingTimeInterval(2.0)
+        while proc.isRunning && Date() < deadline {
+            Thread.sleep(forTimeInterval: 0.02)
+        }
+        if proc.isRunning {
+            proc.terminate()
+            return []
+        }
+        let data = pipe.fileHandleForReading.readDataToEndOfFile()
+        guard let raw = String(data: data, encoding: .utf8) else { return [] }
+        return raw.split(separator: ":").map(String.init).filter { !$0.isEmpty }
+    }()
+
     static func augmentedEnvironment() -> [String: String] {
         var env = ProcessInfo.processInfo.environment
         let home = NSHomeDirectory()
         let extraPaths = [
+            "\(home)/homebrew/opt/ffmpeg-full/bin",
+            "/opt/homebrew/opt/ffmpeg-full/bin",
+            "/usr/local/opt/ffmpeg-full/bin",
+            "\(home)/homebrew/bin",
+            "\(home)/homebrew/sbin",
             "/opt/homebrew/bin",
             "/opt/homebrew/sbin",
             "/usr/local/bin",
+            "/usr/local/sbin",
+            "/opt/local/bin",
             "\(home)/.local/bin",
             "\(home)/.cargo/bin",
+            "\(home)/bin",
         ]
         let existing = env["PATH"] ?? "/usr/bin:/bin:/usr/sbin:/sbin"
-        let combined = (extraPaths + existing.split(separator: ":").map(String.init))
+        let combined = extraPaths + loginShellPaths + existing.split(separator: ":").map(String.init)
         var seen = Set<String>()
-        let deduped = combined.filter { seen.insert($0).inserted }
+        let deduped = combined.filter { !$0.isEmpty && seen.insert($0).inserted }
         env["PATH"] = deduped.joined(separator: ":")
         env["PYTHONUNBUFFERED"] = "1"
         env["NO_COLOR"] = "1"
@@ -442,6 +477,7 @@ final class CompresiWindowController: NSWindowController, NSWindowDelegate {
     private var processedSubfiles: [String] = []
     private var completedCount = 0
     private var failureCount = 0
+    private var capturingFailureBlock = false
     private var runStartDate: Date?
     private var elapsedTimer: Timer?
     private var lastRunSummaryLine = ""
@@ -488,7 +524,8 @@ final class CompresiWindowController: NSWindowController, NSWindowDelegate {
         let scroll = NSScrollView(frame: NSRect(x: 0, y: 0, width: 520, height: 220))
         scroll.hasVerticalScroller = true
         scroll.borderType = .bezelBorder
-        scroll.translatesAutoresizingMaskIntoConstraints = false
+        scroll.translatesAutoresizingMaskIntoConstraints = true
+        scroll.autoresizingMask = [.width, .height]
 
         textView.frame = NSRect(x: 0, y: 0, width: 520, height: 220)
         textView.minSize = NSSize(width: 0, height: 180)
@@ -883,7 +920,7 @@ final class CompresiWindowController: NSWindowController, NSWindowDelegate {
         let opts = base.aspectOptions
         let idx = max(0, min(videoAspectPopup.indexOfSelectedItem, opts.count - 1))
         let chosen = opts[idx]
-        videoFinalResLabel.stringValue = "\(chosen.dims)  (preset: \(chosen.cliKey)  ·  H.264/AAC .mp4)"
+        videoFinalResLabel.stringValue = "\(chosen.dims)  (suffix: _\(chosen.cliKey).mp4  ·  H.264/AAC)"
     }
 
     private func selectedVideoCPUs() -> Int {
@@ -1175,10 +1212,18 @@ final class CompresiWindowController: NSWindowController, NSWindowDelegate {
         appendStyled(text, to: normalLogView, color: color)
     }
 
-    private func appendFailure(_ text: String) {
-        failureCount += 1
+    private func appendFailure(_ text: String, countFailure: Bool = true) {
+        if countFailure {
+            failureCount += 1
+        }
         appendStyled(timestampPrefix() + text, to: failuresLogView, color: .systemRed)
+        failuresLogView.needsDisplay = true
         updateTabTitles()
+    }
+
+    private func appendFailureDetail(_ text: String) {
+        appendStyled(text, to: failuresLogView, color: .systemRed)
+        failuresLogView.needsDisplay = true
     }
 
     private func countVisibleFiles(in folder: URL) -> Int {
@@ -1221,6 +1266,7 @@ final class CompresiWindowController: NSWindowController, NSWindowDelegate {
 
     private func resetLogsForNewRun(taskTitle: String, preserveLogs: Bool = false) {
         lineBuffer = ""
+        capturingFailureBlock = false
         activeTaskTitle = taskTitle
         activeCommandSummary = ""
         activeStage = preserveLogs ? "Resuming…" : "Starting…"
@@ -1363,6 +1409,7 @@ final class CompresiWindowController: NSWindowController, NSWindowDelegate {
             "error:",
             "traceback (most recent call last)",
             "missingtoolerror",
+            "assertionerror",
             "validation failed",
             "problem(s) found",
             "audioconvert convert:",
@@ -1370,8 +1417,9 @@ final class CompresiWindowController: NSWindowController, NSWindowDelegate {
             "required dependencies missing",
             "command not found",
             "failed (exit ",
+            "would reformat ",
         ]
-        if trimmed.hasPrefix("FAILED ") || markers.contains(where: { lower.contains($0) }) {
+        if trimmed.hasPrefix("FAILED ") || trimmed.hasPrefix("ERROR ") || markers.contains(where: { lower.contains($0) }) {
             if lower.contains("0 failed") || lower.contains("0 error") {
                 return false
             }
@@ -1401,6 +1449,34 @@ final class CompresiWindowController: NSWindowController, NSWindowDelegate {
         let trimmed = rawLine.trimmingCharacters(in: .whitespaces)
         if trimmed.isEmpty {
             appendNormal("\n")
+            return
+        }
+
+        if trimmed.hasPrefix("[progress] ") {
+            let detail = String(trimmed.dropFirst("[progress] ".count))
+            activeStage = detail
+            setStatus(detail)
+            if let dash = detail.range(of: " — ") {
+                let rawLabel = String(detail[..<dash.lowerBound])
+                let progressSuffix = String(detail[dash.lowerBound...])
+                let matchKey: String
+                if let partRange = rawLabel.range(of: " (part ") {
+                    matchKey = String(rawLabel[..<partRange.lowerBound])
+                } else {
+                    matchKey = rawLabel
+                }
+                if let idx = activeItems.firstIndex(where: { $0.contains(matchKey) }) {
+                    let existing = activeItems[idx]
+                    let baseItem: String
+                    if let existingDash = existing.range(of: " — ") {
+                        baseItem = String(existing[..<existingDash.lowerBound])
+                    } else {
+                        baseItem = existing
+                    }
+                    activeItems[idx] = baseItem + progressSuffix
+                }
+            }
+            refreshRunningView()
             return
         }
 
@@ -1460,6 +1536,7 @@ final class CompresiWindowController: NSWindowController, NSWindowDelegate {
 
         // build.sh / test.sh step lines ("==> ...") and "PASS ..."
         if trimmed.hasPrefix("==> ") {
+            capturingFailureBlock = false
             let step = String(trimmed.dropFirst("==> ".count))
             activeStage = step
             activeItems = [step]
@@ -1472,6 +1549,7 @@ final class CompresiWindowController: NSWindowController, NSWindowDelegate {
         }
 
         if trimmed.hasPrefix("PASS ") {
+            capturingFailureBlock = false
             completedCount += 1
             appendNormal(timestampPrefix() + rawLine + "\n", color: .systemGreen)
             refreshRunningView()
@@ -1479,10 +1557,33 @@ final class CompresiWindowController: NSWindowController, NSWindowDelegate {
             return
         }
 
+        // Capture pytest failure/error sections and Python tracebacks in full in the Failures tab.
+        if trimmed.contains("=== FAILURES ===") || trimmed.contains("=== ERRORS ===") {
+            capturingFailureBlock = true
+            appendNormal(rawLine + "\n", color: .systemRed)
+            appendFailureDetail(rawLine + "\n")
+            return
+        }
+        if trimmed.contains("=== short test summary info ===") {
+            capturingFailureBlock = false
+            appendNormal(rawLine + "\n", color: .systemRed)
+            appendFailureDetail("\n" + rawLine + "\n")
+            return
+        }
+
         if isFailureLine(trimmed) {
+            if trimmed.lowercased().contains("traceback (most recent call last)") {
+                capturingFailureBlock = true
+            }
             appendNormal(rawLine + "\n", color: .systemRed)
             appendFailure(rawLine + "\n")
             refreshRunningView()
+            return
+        }
+
+        if capturingFailureBlock {
+            appendNormal(rawLine + "\n", color: .systemRed)
+            appendFailureDetail(rawLine + "\n")
             return
         }
 
@@ -2065,6 +2166,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var controller: CompresiWindowController?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
+        if let iconURL = Bundle.main.url(forResource: "AppIcon", withExtension: "icns"),
+           let icon = NSImage(contentsOf: iconURL) {
+            NSApp.applicationIconImage = icon
+        }
         setupMenus()
         let controller = CompresiWindowController()
         self.controller = controller

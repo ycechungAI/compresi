@@ -1,3 +1,3 @@
 """audioconvert: convert music to the smallest MP3 that matches a 128 kbps CBR LAME encode."""
 
-__version__ = "0.4.2"
+__version__ = "0.4.3"

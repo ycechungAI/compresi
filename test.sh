@@ -13,6 +13,8 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 cd "$ROOT"
 
+export PATH="$PATH:$HOME/homebrew/opt/ffmpeg-full/bin:/opt/homebrew/opt/ffmpeg-full/bin:/usr/local/opt/ffmpeg-full/bin:$HOME/homebrew/bin:$HOME/homebrew/sbin:/opt/homebrew/bin:/opt/homebrew/sbin:/usr/local/bin:$HOME/.local/bin:$HOME/.cargo/bin"
+
 MODE=quick
 case "${1:-}" in
   "") ;;
@@ -27,14 +29,17 @@ if [ -t 1 ]; then B=$'\033[1m' G=$'\033[32m' N=$'\033[0m'; else B='' G='' N=''; 
 step() { printf '\n%s==>%s %s\n' "$B" "$N" "$*"; }
 pass() { printf '%sPASS%s %s\n' "$G" "$N" "$*"; }
 
-step "Environment (build.sh --check)"
-./build.sh --check
-pass "environment"
-
 if [ "$MODE" = check ]; then
+  step "Environment (build.sh --check)"
+  ./build.sh --check
+  pass "environment"
   pass "check complete"
   exit 0
 fi
+
+step "Environment and dependencies (build.sh --dev)"
+./build.sh --dev
+pass "environment"
 
 step "Lint and format"
 uv run --isolated --group dev ruff check .

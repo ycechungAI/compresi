@@ -65,12 +65,8 @@ def test_auto_mode_yields_images_pdfs_audio_and_videos(tmp_path: Path) -> None:
 
 def test_video_settings_affect_hash() -> None:
     base = Settings(media="video")
-    assert settings_hash(base) != settings_hash(
-        Settings(media="video", video_resolution="720pw")
-    )
-    assert settings_hash(base) != settings_hash(
-        Settings(media="video", video_burn_subtitles=False)
-    )
+    assert settings_hash(base) != settings_hash(Settings(media="video", video_resolution="720pw"))
+    assert settings_hash(base) != settings_hash(Settings(media="video", video_burn_subtitles=False))
     assert settings_hash(base) != settings_hash(Settings(media="video", video_crf=20))
 
 
@@ -229,14 +225,82 @@ def test_process_video_converts_and_preserves_source(
     assert res.status is Status.VIDEO_COMPRESSED
     assert res.resolution == "psp"
     assert res.parts == 1
-    assert res.out_path == tmp_path / "out" / "movie.mp4"
+    assert res.out_path == tmp_path / "out" / "movie_psp.mp4"
     assert res.out_bytes == len(b"mp4-encoded-bytes")
     assert src_path.read_bytes() == src_bytes
 
 
-def test_process_video_skips_non_video(
+@pytest.mark.parametrize(
+    ("resolution", "expected_name"),
+    [
+        ("psp", "movie_psp.mp4"),
+        ("480pw", "movie_480pw.mp4"),
+        ("480p", "movie_480p.mp4"),
+        ("480pd", "movie_480pd.mp4"),
+        ("720p", "movie_720p.mp4"),
+        ("720pw", "movie_720pw.mp4"),
+    ],
+)
+def test_video_output_path_appends_resolution_suffix(
+    tmp_path: Path, resolution: str, expected_name: str
+) -> None:
+    out = tmp_path / "out" / "movie.mkv"
+    assert video_pipeline.video_output_path(out, resolution) == tmp_path / "out" / expected_name
+    already = tmp_path / "out" / f"movie_{resolution}.mp4"
+    assert video_pipeline.video_output_path(already, resolution) == tmp_path / "out" / expected_name
+    part = video_pipeline.video_output_path(out, resolution, part_index=2)
+    assert part == tmp_path / "out" / f"movie_Part2_{resolution}.mp4"
+
+
+def test_find_ffmpeg_falls_back_to_user_homebrew_when_path_empty(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
+    fake_home = tmp_path / "home"
+    ff_full = fake_home / "homebrew" / "opt" / "ffmpeg-full" / "bin" / "ffmpeg"
+    ff_full.parent.mkdir(parents=True)
+    ff_full.write_text("#!/bin/sh\n")
+    ff_full.chmod(0o755)
+
+    monkeypatch.setattr(video_pipeline.Path, "home", classmethod(lambda cls: fake_home))
+    monkeypatch.setattr(video_pipeline.shutil, "which", lambda _name: None)
+    assert video_pipeline.find_ffmpeg() == str(ff_full)
+
+    # Without ffmpeg-full, falls back to ~/homebrew/bin/ffmpeg even when PATH is empty.
+    ff_full.unlink()
+    ff_brew = fake_home / "homebrew" / "bin" / "ffmpeg"
+    ff_brew.parent.mkdir(parents=True)
+    ff_brew.write_text("#!/bin/sh\n")
+    ff_brew.chmod(0o755)
+    assert video_pipeline.find_ffmpeg() == str(ff_brew)
+
+
+def test_run_ffmpeg_emits_progress_percentage_to_stderr(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    import io
+
+    class FakeProc:
+        stdout = io.StringIO(
+            "out_time_us=50000000\nspeed=2.0x\nprogress=continue\n"
+            "out_time_us=100000000\nspeed=2.0x\nprogress=end\n"
+        )
+        stderr = io.StringIO("")
+
+        def wait(self) -> int:
+            return 0
+
+    monkeypatch.setattr(video_pipeline.subprocess, "Popen", lambda *a, **kw: FakeProc())
+    video_pipeline.run_ffmpeg(
+        ["ffmpeg", "-progress", "pipe:1", "out.mp4"],
+        duration_s=100.0,
+        label="movie.mkv",
+    )
+    err = capsys.readouterr().err
+    assert "[progress] movie.mkv — 50.0% (2.0x)" in err
+    assert "[progress] movie.mkv — 100.0% (2.0x)" in err
+
+
+def test_process_video_skips_non_video(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     src_path = tmp_path / "audio_only.mp4"
     src_path.write_bytes(b"m4a-bytes")
     stat = src_path.stat()
@@ -270,7 +334,7 @@ def test_runner_video_mode_routes_and_caches_manifest(
         work_dir: Path,
     ) -> VideoFileResult:
         seen.append(source.path)
-        mp4 = out_path.with_suffix(".mp4")
+        mp4 = video_pipeline.video_output_path(out_path, settings.video_resolution)
         mp4.parent.mkdir(parents=True, exist_ok=True)
         mp4.write_bytes(b"mp4-ok")
         return VideoFileResult(

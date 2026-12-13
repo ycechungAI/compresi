@@ -14,6 +14,8 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 cd "$ROOT"
 
+export PATH="$PATH:$HOME/homebrew/opt/ffmpeg-full/bin:/opt/homebrew/opt/ffmpeg-full/bin:/usr/local/opt/ffmpeg-full/bin:$HOME/homebrew/bin:$HOME/homebrew/sbin:/opt/homebrew/bin:/opt/homebrew/sbin:/usr/local/bin:$HOME/.local/bin:$HOME/.cargo/bin"
+
 PYTHON_VERSION=3.13                      # agents.md §4.1, facts F8
 BREW_TOOLS=(ffmpeg lame mpg123 mp3val)   # agents.md §4.1
 FAST_TESTS=(pytest -m "not ml and not slow" -q)

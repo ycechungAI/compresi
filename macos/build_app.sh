@@ -104,37 +104,52 @@ func renderIconPNG(pixels: Int) -> Data {
     return rep.representation(using: .png, properties: [:])!
 }
 
-func appendUInt32BE(_ data: inout Data, _ value: UInt32) {
-    var be = value.bigEndian
-    data.append(Data(bytes: &be, count: 4))
-}
-
-let entries: [(String, Int)] = [
-    ("ic11", 32),
-    ("ic12", 64),
-    ("ic07", 128),
-    ("ic08", 256),
-    ("ic09", 512),
-    ("ic10", 1024),
-]
-
-var body = Data()
-for (fourCC, px) in entries {
-    let png = renderIconPNG(pixels: px)
-    body.append(contentsOf: fourCC.utf8)
-    appendUInt32BE(&body, UInt32(8 + png.count))
-    body.append(png)
-}
-
-var icns = Data("icns".utf8)
-appendUInt32BE(&icns, UInt32(8 + body.count))
-icns.append(body)
-
-let outPath = CommandLine.arguments[1]
-try icns.write(to: URL(fileURLWithPath: outPath))
+let outPng = URL(fileURLWithPath: CommandLine.arguments[1])
+try renderIconPNG(pixels: 1024).write(to: outPng)
 SWIFT
 
-swift "$TMP_ICON/make_icon.swift" "$RES_DIR/AppIcon.icns"
+BASE_PNG="$TMP_ICON/icon_1024.png"
+ICONSET_DIR="$TMP_ICON/AppIcon.iconset"
+mkdir -p "$ICONSET_DIR"
+swift "$TMP_ICON/make_icon.swift" "$BASE_PNG"
+
+/usr/bin/sips -s format png -z 16 16     "$BASE_PNG" --out "$ICONSET_DIR/icon_16x16.png" >/dev/null
+/usr/bin/sips -s format png -z 32 32     "$BASE_PNG" --out "$ICONSET_DIR/icon_16x16@2x.png" >/dev/null
+/usr/bin/sips -s format png -z 32 32     "$BASE_PNG" --out "$ICONSET_DIR/icon_32x32.png" >/dev/null
+/usr/bin/sips -s format png -z 64 64     "$BASE_PNG" --out "$ICONSET_DIR/icon_32x32@2x.png" >/dev/null
+/usr/bin/sips -s format png -z 128 128   "$BASE_PNG" --out "$ICONSET_DIR/icon_128x128.png" >/dev/null
+/usr/bin/sips -s format png -z 256 256   "$BASE_PNG" --out "$ICONSET_DIR/icon_128x128@2x.png" >/dev/null
+/usr/bin/sips -s format png -z 256 256   "$BASE_PNG" --out "$ICONSET_DIR/icon_256x256.png" >/dev/null
+/usr/bin/sips -s format png -z 512 512   "$BASE_PNG" --out "$ICONSET_DIR/icon_256x256@2x.png" >/dev/null
+/usr/bin/sips -s format png -z 512 512   "$BASE_PNG" --out "$ICONSET_DIR/icon_512x512.png" >/dev/null
+cp "$BASE_PNG" "$ICONSET_DIR/icon_512x512@2x.png"
+
+iconutil -c icns "$ICONSET_DIR" -o "$RES_DIR/AppIcon.icns" 2>/dev/null || \
+/usr/bin/python3 - "$ICONSET_DIR" "$RES_DIR/AppIcon.icns" <<'PY'
+import struct, sys
+from pathlib import Path
+
+iconset = Path(sys.argv[1])
+out_icns = Path(sys.argv[2])
+mapping = [
+    (b"icp4", iconset / "icon_16x16.png"),
+    (b"ic11", iconset / "icon_16x16@2x.png"),
+    (b"icp5", iconset / "icon_32x32.png"),
+    (b"ic12", iconset / "icon_32x32@2x.png"),
+    (b"ic07", iconset / "icon_128x128.png"),
+    (b"ic13", iconset / "icon_128x128@2x.png"),
+    (b"ic08", iconset / "icon_256x256.png"),
+    (b"ic14", iconset / "icon_256x256@2x.png"),
+    (b"ic09", iconset / "icon_512x512.png"),
+    (b"ic10", iconset / "icon_512x512@2x.png"),
+]
+chunks = []
+for tag, path in mapping:
+    data = path.read_bytes()
+    chunks.append(struct.pack(">4sI", tag, len(data) + 8) + data)
+body = b"".join(chunks)
+out_icns.write_bytes(struct.pack(">4sI", b"icns", len(body) + 8) + body)
+PY
 
 cat > "$APP_DIR/Contents/Info.plist" <<PLIST
 <?xml version="1.0" encoding="UTF-8"?>
@@ -156,7 +171,7 @@ cat > "$APP_DIR/Contents/Info.plist" <<PLIST
     <key>CFBundleExecutable</key>
     <string>${APP_NAME}</string>
     <key>CFBundleIconFile</key>
-    <string>AppIcon</string>
+    <string>AppIcon.icns</string>
     <key>LSMinimumSystemVersion</key>
     <string>13.0</string>
     <key>NSHighResolutionCapable</key>
@@ -168,6 +183,7 @@ cat > "$APP_DIR/Contents/Info.plist" <<PLIST
 PLIST
 
 codesign --force --deep --sign - "$APP_DIR" >/dev/null 2>&1 || true
+touch "$APP_DIR"
 
 APP_SIZE="$(du -sh "$APP_DIR" | awk '{print $1}')"
 echo "==> Built: $APP_DIR ($APP_SIZE)"
@@ -177,6 +193,7 @@ if [ "$INSTALL" -eq 1 ]; then
   mkdir -p "$INSTALL_DIR"
   rm -rf "$INSTALL_DIR/${APP_NAME}.app"
   cp -R "$APP_DIR" "$INSTALL_DIR/${APP_NAME}.app"
+  touch "$INSTALL_DIR/${APP_NAME}.app"
   echo "==> Installed: $INSTALL_DIR/${APP_NAME}.app"
 fi
 

@@ -26,7 +26,7 @@ def _run_interactive(answers: list[str], tmp_path: Path) -> list[str]:
         os.environ, PATH=f"{_stub_uv(tmp_path)}:{os.environ['PATH']}", ARGS_FILE=str(args_file)
     )
     proc = subprocess.run(
-        ["bash", str(ROOT / "run.sh")],
+        ["bash", str(ROOT / "run.sh"), "--cli"],
         input="\n".join(answers) + "\n",
         text=True,
         capture_output=True,
