@@ -82,6 +82,32 @@ fi
 say "Checking external tools: ${BREW_TOOLS[*]} uv"
 for t in "${BREW_TOOLS[@]}" uv; do heal_tool "$t"; done
 
+# Ensure FFmpeg with libass ('subtitles' filter) is available for burning English subtitles into video.
+ffmpeg_has_libass() {
+  local ff
+  for ff in \
+    "$HOME/homebrew/opt/ffmpeg-full/bin/ffmpeg" \
+    "/opt/homebrew/opt/ffmpeg-full/bin/ffmpeg" \
+    "/usr/local/opt/ffmpeg-full/bin/ffmpeg" \
+    "$(command -v ffmpeg 2>/dev/null || true)"; do
+    if [ -n "$ff" ] && [ -x "$ff" ] && "$ff" -hide_banner -filters 2>/dev/null | grep -q " subtitles "; then
+      return 0
+    fi
+  done
+  return 1
+}
+
+if ! ffmpeg_has_libass; then
+  if [ "$MODE" = check ]; then
+    problem "ffmpeg-full (libass subtitles filter) is missing; install with 'brew install ffmpeg-full'"
+  else
+    say "Installing ffmpeg-full (required for burning English subtitles into videos)"
+    brew install ffmpeg-full || warn "brew install ffmpeg-full failed; video subtitle burn-in requires libass"
+    # Installing ffmpeg-full can upgrade shared libs (e.g. x265) and break keg-linked ffmpeg.
+    heal_tool ffmpeg
+  fi
+fi
+
 if ! command -v uv >/dev/null 2>&1; then
   # Only reachable in --check mode: nothing below can run without uv.
   printf '%s%d problem(s) found.%s Run ./build.sh to fix them.\n' "$Y" "$PROBLEMS" "$N"

@@ -1,4 +1,4 @@
-"""One video end to end, ported from convertpsp. Runs in a worker; never touches sources."""
+"""One video end to end, ported from psp_converter.py. Runs in a worker; never touches sources."""
 
 import hashlib
 import json
@@ -8,6 +8,7 @@ import os
 import shutil
 import subprocess
 import sys
+import tempfile
 import time
 import uuid
 from dataclasses import dataclass
@@ -40,10 +41,15 @@ _EFFORT_VIDEO: dict[str, tuple[str, int]] = {
 }
 
 _TEXT_SUB_CODECS = frozenset(
-    {"subrip", "srt", "ass", "ssa", "mov_text", "webvtt", "text", "sami", "microdvd", "mpl2"}
+    {"ass", "ssa", "subrip", "srt", "mov_text", "webvtt", "text", "sami", "microdvd", "mpl2"}
 )
 _IMAGE_SUB_CODECS = frozenset({"hdmv_pgs_subtitle", "dvd_subtitle", "dvb_subtitle", "xsub"})
-_ENGLISH_CODES = frozenset({"eng", "en", "english"})
+_ENGLISH_CODES = frozenset({"eng", "en", "en-us", "en-gb", "english"})
+_SRT_FORCE_STYLE = (
+    "FontName=Arial,FontSize=18,PrimaryColour=&H00FFFFFF,"
+    "OutlineColour=&H00000000,BorderStyle=1,Outline=1.2,Shadow=0.4,MarginV=12"
+)
+
 
 def _ffmpeg_full_candidates(name: str) -> tuple[Path, ...]:
     home = Path.home()
@@ -72,6 +78,14 @@ class SubtitleChoice:
     path: Path | None = None
     stream_index: int | None = None
     subtitle_pos: int | None = None
+    codec: str = ""
+    description: str = ""
+
+    @property
+    def is_ass(self) -> bool:
+        if self.kind == "external" and self.path is not None:
+            return self.path.suffix.lower() in (".ass", ".ssa")
+        return self.codec.lower() in ("ass", "ssa")
 
 
 @dataclass(frozen=True, slots=True)
@@ -172,7 +186,7 @@ def ffmpeg_has_libass(ffmpeg_bin: str) -> bool:
         )
     except OSError:
         return False
-    return " subtitles " in res.stdout
+    return any(" subtitles " in line for line in res.stdout.splitlines())
 
 
 def escape_filter_path(path: Path) -> str:
@@ -258,86 +272,150 @@ def probe_video(input_path: Path, ffprobe_bin: str) -> VideoProbe:
 def select_subtitle(
     input_path: Path, subtitles: tuple[dict[str, Any], ...]
 ) -> SubtitleChoice | None:
-    """Select an external (.ass/.srt) or embedded English subtitle track (matches convertpsp)."""
+    """Select an external (.ass/.ssa/.srt) or embedded English subtitle track (convertpsp logic)."""
     stem = input_path.stem
     parent = input_path.parent
-    for ext in (".ass", ".srt"):
+    for ext in (".ass", ".ssa", ".srt"):
         for candidate in (
-            parent / f"{stem}{ext}",
             parent / f"{stem}.en{ext}",
             parent / f"{stem}.eng{ext}",
+            parent / f"{stem}{ext}",
         ):
             if candidate.is_file():
-                return SubtitleChoice(kind="external", path=candidate)
+                codec = "ass" if ext in (".ass", ".ssa") else "srt"
+                return SubtitleChoice(
+                    kind="external",
+                    path=candidate,
+                    codec=codec,
+                    description=candidate.name,
+                )
 
     if not subtitles:
         return None
 
-    def _is_english(st: dict[str, Any]) -> bool:
-        tags = {str(k).lower(): str(v).lower() for k, v in (st.get("tags") or {}).items()}
-        lang = tags.get("language", "")
-        title = tags.get("title", "")
-        return lang in _ENGLISH_CODES or "english" in title
-
-    def _is_forced_or_signs(st: dict[str, Any]) -> bool:
-        disp = st.get("disposition") or {}
-        tags = {str(k).lower(): str(v).lower() for k, v in (st.get("tags") or {}).items()}
-        title = tags.get("title", "")
-        return bool(disp.get("forced")) or "sign" in title or "song" in title
-
-    # Prefer non-forced English text, then any English text, then English image, then default.
-    ranked: list[tuple[int, int, dict[str, Any]]] = []
+    scored: list[tuple[int, int, str, str, dict[str, Any]]] = []
     for sub_pos, st in enumerate(subtitles):
-        codec = str(st.get("codec_name", "")).lower()
-        is_text = codec in _TEXT_SUB_CODECS
-        is_img = codec in _IMAGE_SUB_CODECS
-        if not (is_text or is_img):
+        codec = str(st.get("codec_name") or "").lower()
+        if codec not in _TEXT_SUB_CODECS and codec not in _IMAGE_SUB_CODECS:
             continue
-        eng = _is_english(st)
-        forced = _is_forced_or_signs(st)
-        default = bool((st.get("disposition") or {}).get("default"))
-        if eng and is_text and not forced:
-            pri = 0
-        elif eng and is_text:
-            pri = 1
-        elif eng and is_img and not forced:
-            pri = 2
-        elif eng and is_img:
-            pri = 3
-        elif default and is_text:
-            pri = 4
-        elif default and is_img:
-            pri = 5
-        else:
-            continue
-        ranked.append((pri, sub_pos, st))
 
-    if not ranked:
+        tags = {str(k).lower(): str(v) for k, v in (st.get("tags") or {}).items()}
+        lang = tags.get("language", "").strip().lower()
+        title = tags.get("title", "").strip()
+        title_lower = title.lower()
+        disp = st.get("disposition") or {}
+
+        is_english = lang in _ENGLISH_CODES or "english" in title_lower
+        if not is_english:
+            continue
+
+        score = 100
+        if "sign" in title_lower or "song" in title_lower or disp.get("forced"):
+            score -= 40
+        if "sdh" in title_lower or "cc" in title_lower:
+            score -= 5
+        if codec in ("ass", "ssa"):
+            score += 15
+        elif codec in _TEXT_SUB_CODECS:
+            score += 10
+        if disp.get("default"):
+            score += 5
+
+        desc = f"{lang or 'eng'}/{codec}" + (f" ({title})" if title else "")
+        scored.append((score, sub_pos, codec, desc, st))
+
+    if not scored:
         return None
-    ranked.sort(key=lambda item: (item[0], item[1]))
-    _, sub_pos, chosen = ranked[0]
-    codec = str(chosen.get("codec_name", "")).lower()
+
+    scored.sort(key=lambda item: (-item[0], item[1]))
+    _, sub_pos, codec, desc, chosen = scored[0]
     kind = "embedded_text" if codec in _TEXT_SUB_CODECS else "embedded_image"
     return SubtitleChoice(
         kind=kind,
         stream_index=int(chosen["index"]),
         subtitle_pos=sub_pos,
+        codec=codec,
+        description=desc,
     )
 
 
+def extract_subtitle_for_segment(
+    input_path: Path,
+    ffmpeg_bin: str,
+    subtitle: SubtitleChoice,
+    sub_work_dir: Path,
+    *,
+    start_s: float = 0.0,
+    part_duration_s: float | None = None,
+) -> Path:
+    """Extract (and time-shift if splitting) a text subtitle track to a clean temp .ass/.srt file.
+
+    Matches video/psp_converter.py so FFmpeg's libass subtitles filter stays in sync on split
+    segments and avoids special-character path issues (such as apostrophes in filenames).
+    """
+    is_ass = subtitle.is_ass
+    out_ext = ".ass" if is_ass else ".srt"
+    out_sub = sub_work_dir / f"sub{out_ext}"
+
+    cmd: list[str] = [ffmpeg_bin, "-hide_banner", "-loglevel", "error", "-y"]
+    if start_s > 0:
+        cmd.extend(["-ss", f"{start_s:.3f}"])
+
+    if subtitle.kind == "external" and subtitle.path is not None:
+        cmd.extend(["-i", str(subtitle.path)])
+    else:
+        cmd.extend(["-i", str(input_path)])
+
+    if part_duration_s is not None:
+        cmd.extend(["-t", f"{part_duration_s:.3f}"])
+
+    if subtitle.kind == "embedded_text" and subtitle.subtitle_pos is not None:
+        cmd.extend(["-map", f"0:s:{subtitle.subtitle_pos}"])
+
+    cmd.extend(["-c:s", "ass" if is_ass else "srt", str(out_sub)])
+    res = subprocess.run(cmd, capture_output=True, text=True, check=False)
+    if res.returncode != 0 or not out_sub.is_file() or out_sub.stat().st_size == 0:
+        err = res.stderr.strip() or f"subtitle extraction exited with code {res.returncode}"
+        raise ToolError(cmd, res.returncode, f"Failed to extract English subtitles: {err}"[:300])
+    return out_sub
+
+
 def build_scale_filter(width: int, height: int, scale_mode: str) -> str:
-    """Build the FFmpeg video scaling filter matching convertpsp."""
+    """Build the FFmpeg video scaling/framerate filter matching video/psp_converter.py."""
     if scale_mode == "crop":
         return (
+            "fps=30000/1001,"
             f"scale={width}:{height}:force_original_aspect_ratio=increase:flags=lanczos,"
             f"crop={width}:{height},setsar=1"
         )
     if scale_mode == "stretch":
-        return f"scale={width}:{height}:flags=lanczos,setsar=1"
+        return f"fps=30000/1001,scale={width}:{height}:flags=lanczos,setsar=1"
     return (
+        "fps=30000/1001,"
         f"scale={width}:{height}:force_original_aspect_ratio=decrease:flags=lanczos,"
         f"pad={width}:{height}:(ow-iw)/2:(oh-ih)/2:black,setsar=1"
     )
+
+
+def build_video_filter(
+    width: int,
+    height: int,
+    scale_mode: str,
+    *,
+    subtitle_file: Path | None = None,
+    subtitle_is_ass: bool = False,
+) -> str:
+    """Return the full FFmpeg video filter graph, matching video/psp_converter.py subtitle order."""
+    scale_vf = build_scale_filter(width, height, scale_mode)
+    if subtitle_file is None:
+        return scale_vf
+
+    escaped_sub = escape_filter_path(subtitle_file)
+    if subtitle_is_ass:
+        # Render ASS before scaling so original PlayResX/PlayResY layout is preserved.
+        return f"subtitles='{escaped_sub}',{scale_vf}"
+    # Render SRT after scaling with crisp, readable styling.
+    return f"{scale_vf},subtitles='{escaped_sub}':force_style='{_SRT_FORCE_STYLE}'"
 
 
 def compute_parts(duration_s: float, max_part_minutes: float) -> list[tuple[float, float | None]]:
@@ -365,12 +443,13 @@ def build_ffmpeg_command(
     has_audio: bool,
     subtitle: SubtitleChoice | None,
     has_libass: bool,
+    extracted_subtitle: Path | None = None,
     threads: int | None = None,
     start_s: float = 0.0,
     part_duration_s: float | None = None,
     progress_pipe: bool = False,
 ) -> list[str]:
-    """Construct the exact convertpsp FFmpeg H.264/AAC MP4 encoding command."""
+    """Construct the exact video/psp_converter.py FFmpeg H.264/AAC MP4 encoding command."""
     cmd: list[str] = [ffmpeg_bin, "-y", "-hide_banner", "-loglevel", "error"]
     if progress_pipe:
         cmd.extend(["-nostats", "-progress", "pipe:1"])
@@ -380,47 +459,67 @@ def build_ffmpeg_command(
     if part_duration_s is not None:
         cmd.extend(["-t", f"{part_duration_s:.3f}"])
 
+    # Sony PSP rejects AVC MP4 files without an audio stream ("Unsupported Data").
+    if not has_audio:
+        cmd.extend(
+            ["-f", "lavfi", "-i", "anullsrc=channel_layout=stereo:sample_rate=48000"]
+        )
+
     scale_vf = build_scale_filter(width, height, scale_mode)
 
     if (
         subtitle is not None
         and subtitle.kind == "embedded_image"
-        and subtitle.stream_index is not None
+        and subtitle.subtitle_pos is not None
     ):
-        fc = (
-            f"[0:v:0]{scale_vf}[base];"
-            f"[0:{subtitle.stream_index}]"
-            f"scale={width}:{height}:force_original_aspect_ratio=decrease[sub];"
-            f"[base][sub]overlay=(W-w)/2:(H-h)/2[vout]"
-        )
+        fc = f"[0:v:0][0:s:{subtitle.subtitle_pos}]overlay=eof_action=pass,{scale_vf}[vout]"
         cmd.extend(["-filter_complex", fc, "-map", "[vout]"])
     else:
-        vf = scale_vf
+        sub_file: Path | None = None
+        sub_is_ass = False
         if subtitle is not None and has_libass:
-            if subtitle.kind == "external" and subtitle.path is not None:
-                vf = f"{scale_vf},subtitles='{escape_filter_path(subtitle.path)}'"
-            elif subtitle.kind == "embedded_text" and subtitle.subtitle_pos is not None:
-                escaped = escape_filter_path(input_path)
-                vf = f"{scale_vf},subtitles='{escaped}':si={subtitle.subtitle_pos}"
+            if extracted_subtitle is not None:
+                sub_file = extracted_subtitle
+                sub_is_ass = subtitle.is_ass
+            elif subtitle.kind == "external" and subtitle.path is not None:
+                sub_file = subtitle.path
+                sub_is_ass = subtitle.is_ass
+        if sub_file is not None:
+            vf = build_video_filter(
+                width,
+                height,
+                scale_mode,
+                subtitle_file=sub_file,
+                subtitle_is_ass=sub_is_ass,
+            )
+        elif (
+            subtitle is not None
+            and has_libass
+            and subtitle.kind == "embedded_text"
+            and subtitle.subtitle_pos is not None
+        ):
+            escaped = escape_filter_path(input_path)
+            if subtitle.is_ass:
+                vf = f"subtitles='{escaped}':si={subtitle.subtitle_pos},{scale_vf}"
+            else:
+                vf = (
+                    f"{scale_vf},subtitles='{escaped}':si={subtitle.subtitle_pos}"
+                    f":force_style='{_SRT_FORCE_STYLE}'"
+                )
+        else:
+            vf = scale_vf
         cmd.extend(["-map", "0:v:0", "-vf", vf])
 
     if has_audio:
-        cmd.extend(
-            [
-                "-map",
-                "0:a:0?",
-                "-c:a",
-                "aac",
-                "-b:a",
-                audio_bitrate,
-                "-ac",
-                "2",
-                "-ar",
-                "48000",
-            ]
-        )
+        cmd.extend(["-map", "0:a:0?"])
     else:
-        cmd.append("-an")
+        cmd.extend(["-map", "1:a:0", "-shortest"])
+
+    bframes = 0 if profile == "baseline" else 1
+    x264_params = f"ref=3:bframes={bframes}:b-pyramid=none:weightp=0"
+    if threads is not None and threads > 0:
+        cmd.extend(["-threads", str(threads)])
+        x264_params += f":threads={threads}"
 
     cmd.extend(
         [
@@ -432,21 +531,43 @@ def build_ffmpeg_command(
             "3.0",
             "-pix_fmt",
             "yuv420p",
-            "-g",
-            "250",
-            "-bf",
-            "0" if profile == "baseline" else "2",
-            "-refs",
-            "2",
+            "-colorspace",
+            "bt709",
+            "-color_primaries",
+            "bt709",
+            "-color_trc",
+            "bt709",
+            "-color_range",
+            "tv",
+            "-video_track_timescale",
+            "30000",
             "-preset",
             preset,
+            "-x264-params",
+            x264_params,
             "-crf",
             str(crf),
+            "-maxrate",
+            "1500k",
+            "-bufsize",
+            "3000k",
+            "-c:a",
+            "aac",
+            "-profile:a",
+            "aac_low",
+            "-ar",
+            "48000",
+            "-ac",
+            "2",
+            "-b:a",
+            audio_bitrate,
+            "-movflags",
+            "+faststart",
+            "-f",
+            "mp4",
+            str(output_path),
         ]
     )
-    if threads is not None and threads > 0:
-        cmd.extend(["-threads", str(threads)])
-    cmd.extend(["-movflags", "+faststart", "-f", "mp4", str(output_path)])
     return cmd
 
 
@@ -557,14 +678,20 @@ def process_video(
             if settings.video_burn_subtitles
             else None
         )
-        has_libass = ffmpeg_has_libass(ffmpeg_bin) if subtitle is not None else False
-        if subtitle is not None and subtitle.kind != "embedded_image" and not has_libass:
-            log.warning(
-                "ffmpeg at %s lacks libass; skipping subtitle burn-in for %s",
-                ffmpeg_bin,
-                source.rel_path.as_posix(),
+        needs_text_sub = subtitle is not None and subtitle.kind in ("external", "embedded_text")
+        has_libass = ffmpeg_has_libass(ffmpeg_bin) if needs_text_sub else False
+        if needs_text_sub and not has_libass:
+            raise MissingToolError(
+                f"English text subtitles detected in '{source.rel_path.name}', "
+                f"but '{ffmpeg_bin}' lacks the libass 'subtitles' filter. "
+                "Install ffmpeg-full (brew install ffmpeg-full) so subtitles can be burned in."
             )
-            subtitle = None
+        if subtitle is not None:
+            sys.stderr.write(
+                f"[subtitle] {source.rel_path.name} — Burning {subtitle.kind}: "
+                f"{subtitle.description or subtitle.codec}\n"
+            )
+            sys.stderr.flush()
 
         h264_profile = resolve_h264_profile(settings.video_profile, info)
         parts = compute_parts(info.duration_s, effective_max_part_minutes(settings))
@@ -586,26 +713,38 @@ def process_video(
                 else f"{source.rel_path.name} (part {idx}/{len(parts)})"
             )
             expected_dur = part_dur_s if part_dur_s is not None else info.duration_s
-            cmd = build_ffmpeg_command(
-                source.path,
-                tmp,
-                ffmpeg_bin=ffmpeg_bin,
-                width=width,
-                height=height,
-                scale_mode=settings.video_scale_mode,
-                profile=h264_profile,
-                crf=crf,
-                preset=preset,
-                audio_bitrate=settings.video_audio_bitrate,
-                has_audio=info.has_audio,
-                subtitle=subtitle,
-                has_libass=has_libass,
-                threads=settings.video_threads,
-                start_s=start_s,
-                part_duration_s=part_dur_s,
-                progress_pipe=expected_dur > 0,
-            )
-            run_ffmpeg(cmd, duration_s=expected_dur, label=part_label)
+            with tempfile.TemporaryDirectory(prefix="psp_sub_", dir=work_dir) as sub_tmp:
+                extracted_sub: Path | None = None
+                if needs_text_sub and subtitle is not None:
+                    extracted_sub = extract_subtitle_for_segment(
+                        source.path,
+                        ffmpeg_bin,
+                        subtitle,
+                        Path(sub_tmp),
+                        start_s=start_s,
+                        part_duration_s=part_dur_s,
+                    )
+                cmd = build_ffmpeg_command(
+                    source.path,
+                    tmp,
+                    ffmpeg_bin=ffmpeg_bin,
+                    width=width,
+                    height=height,
+                    scale_mode=settings.video_scale_mode,
+                    profile=h264_profile,
+                    crf=crf,
+                    preset=preset,
+                    audio_bitrate=settings.video_audio_bitrate,
+                    has_audio=info.has_audio,
+                    subtitle=subtitle,
+                    has_libass=has_libass,
+                    extracted_subtitle=extracted_sub,
+                    threads=settings.video_threads,
+                    start_s=start_s,
+                    part_duration_s=part_dur_s,
+                    progress_pipe=expected_dur > 0,
+                )
+                run_ffmpeg(cmd, duration_s=expected_dur, label=part_label)
             os.replace(tmp, final)
             if first_final is None:
                 first_final = final

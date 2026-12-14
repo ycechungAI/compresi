@@ -190,10 +190,135 @@ def test_build_ffmpeg_command_uses_psp_h264_aac_flags(tmp_path: Path) -> None:
     assert "-c:v" in cmd and "libx264" in cmd
     assert "-level:v" in cmd and "3.0" in cmd
     assert "-c:a" in cmd and "aac" in cmd
+    assert "-profile:a" in cmd and "aac_low" in cmd
+    assert "-colorspace" in cmd and "bt709" in cmd
+    assert "-video_track_timescale" in cmd and "30000" in cmd
+    assert "-maxrate" in cmd and "1500k" in cmd
+    assert "-x264-params" in cmd
     assert "-threads" in cmd and "4" in cmd
     assert "-progress" in cmd and "pipe:1" in cmd
     assert "-movflags" in cmd and "+faststart" in cmd
     assert str(out) == cmd[-1]
+
+
+def test_build_ffmpeg_command_subtitle_order_and_silent_audio(tmp_path: Path) -> None:
+    src = tmp_path / "Beyond Time's Gaze S01E52.mkv"
+    out = tmp_path / "out.mp4"
+    ass_sub = tmp_path / "sub.ass"
+    srt_sub = tmp_path / "sub.srt"
+    ass_choice = video_pipeline.SubtitleChoice(
+        kind="embedded_text", stream_index=2, subtitle_pos=0, codec="ass"
+    )
+    cmd_ass = video_pipeline.build_ffmpeg_command(
+        src,
+        out,
+        ffmpeg_bin="/opt/homebrew/opt/ffmpeg-full/bin/ffmpeg",
+        width=480,
+        height=272,
+        scale_mode="pad",
+        profile="main",
+        crf=24,
+        preset="slow",
+        audio_bitrate="128k",
+        has_audio=False,
+        subtitle=ass_choice,
+        has_libass=True,
+        extracted_subtitle=ass_sub,
+    )
+    vf_ass = cmd_ass[cmd_ass.index("-vf") + 1]
+    assert vf_ass.startswith("subtitles='")
+    assert "fps=30000/1001" in vf_ass
+    assert vf_ass.index("subtitles='") < vf_ass.index("scale=480:272")
+    assert "anullsrc=channel_layout=stereo:sample_rate=48000" in cmd_ass
+
+    srt_choice = video_pipeline.SubtitleChoice(
+        kind="embedded_text", stream_index=2, subtitle_pos=0, codec="subrip"
+    )
+    cmd_srt = video_pipeline.build_ffmpeg_command(
+        src,
+        out,
+        ffmpeg_bin="/opt/homebrew/opt/ffmpeg-full/bin/ffmpeg",
+        width=480,
+        height=272,
+        scale_mode="pad",
+        profile="main",
+        crf=24,
+        preset="slow",
+        audio_bitrate="128k",
+        has_audio=True,
+        subtitle=srt_choice,
+        has_libass=True,
+        extracted_subtitle=srt_sub,
+    )
+    vf_srt = cmd_srt[cmd_srt.index("-vf") + 1]
+    assert vf_srt.index("scale=480:272") < vf_srt.index("subtitles='")
+    assert "force_style=" in vf_srt
+
+
+def test_process_video_fails_when_english_subs_need_libass_and_extracts_clean_temp_sub(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    src_path = tmp_path / "Beyond Time's Gaze S01E52.mkv"
+    src_path.write_bytes(b"fake-mkv-data" * 50)
+    stat = src_path.stat()
+    source = SourceFile(src_path, Path(src_path.name), stat.st_size, stat.st_mtime_ns)
+    out_path = tmp_path / "out" / src_path.name
+    work_dir = tmp_path / "out" / ".audioconvert" / "tmp"
+
+    monkeypatch.setattr(video_pipeline, "find_ffmpeg", lambda: "/opt/homebrew/bin/ffmpeg")
+    monkeypatch.setattr(video_pipeline, "find_ffprobe", lambda: "/opt/homebrew/bin/ffprobe")
+    monkeypatch.setattr(
+        video_pipeline,
+        "probe_video",
+        lambda path, ffprobe: video_pipeline.VideoProbe(
+            duration_s=120.0,
+            has_audio=True,
+            subtitles=(
+                {
+                    "index": 2,
+                    "codec_name": "ass",
+                    "tags": {"language": "eng"},
+                    "disposition": {"default": 1},
+                },
+            ),
+        ),
+    )
+
+    # Missing libass must fail loudly instead of silently producing a subtitle-less video.
+    monkeypatch.setattr(video_pipeline, "ffmpeg_has_libass", lambda _bin: False)
+    res_fail = video_pipeline.process_video(source, out_path, Settings(media="video"), work_dir)
+    assert res_fail.status is Status.ERROR
+    assert res_fail.error is not None and "ffmpeg-full" in res_fail.error
+
+    # With libass present, subtitles are extracted to a clean temp sub.ass and burned before scale.
+    monkeypatch.setattr(video_pipeline, "ffmpeg_has_libass", lambda _bin: True)
+    seen_vf: list[str] = []
+
+    def fake_extract(
+        input_path: Path,
+        ffmpeg_bin: str,
+        subtitle: video_pipeline.SubtitleChoice,
+        sub_work_dir: Path,
+        *,
+        start_s: float = 0.0,
+        part_duration_s: float | None = None,
+    ) -> Path:
+        sub_file = sub_work_dir / "sub.ass"
+        sub_file.write_text("[Script Info]\n")
+        return sub_file
+
+    def fake_run_ffmpeg(cmd: list[str], *, duration_s: float = 0.0, label: str = "") -> None:
+        seen_vf.append(cmd[cmd.index("-vf") + 1])
+        Path(cmd[-1]).write_bytes(b"mp4-with-subs")
+
+    monkeypatch.setattr(video_pipeline, "extract_subtitle_for_segment", fake_extract)
+    monkeypatch.setattr(video_pipeline, "run_ffmpeg", fake_run_ffmpeg)
+    res_ok = video_pipeline.process_video(source, out_path, Settings(media="video"), work_dir)
+    assert res_ok.status is Status.VIDEO_COMPRESSED
+    assert len(seen_vf) == 1
+    assert seen_vf[0].startswith("subtitles='")
+    assert "sub.ass" in seen_vf[0]
+    assert "Beyond Time" not in seen_vf[0]
 
 
 def test_process_video_converts_and_preserves_source(
