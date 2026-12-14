@@ -166,6 +166,38 @@ def test_select_subtitle_prefers_external_then_english_embedded(tmp_path: Path) 
     assert emb_choice.stream_index == 3
     assert emb_choice.subtitle_pos == 1
 
+    # Untagged ('und') tracks (e.g. donghua fansubs 'Below'/'Above') fall back to default track.
+    und_only = (
+        {
+            "index": 4,
+            "codec_name": "ass",
+            "tags": {"language": "und", "title": "Below"},
+            "disposition": {"default": 1, "forced": 1},
+        },
+        {
+            "index": 5,
+            "codec_name": "ass",
+            "tags": {"language": "und", "title": "Above"},
+            "disposition": {"default": 0, "forced": 0},
+        },
+    )
+    und_choice = video_pipeline.select_subtitle(vid, und_only)
+    assert und_choice is not None
+    assert und_choice.kind == "embedded_text"
+    assert und_choice.stream_index == 4
+    assert und_choice.subtitle_pos == 0
+
+    # Explicitly non-English tracks with no English/und tracks must not be burned.
+    non_en = (
+        {
+            "index": 2,
+            "codec_name": "ass",
+            "tags": {"language": "chi"},
+            "disposition": {"default": 1},
+        },
+    )
+    assert video_pipeline.select_subtitle(vid, non_en) is None
+
 
 def test_build_ffmpeg_command_uses_psp_h264_aac_flags(tmp_path: Path) -> None:
     src = tmp_path / "in.mkv"

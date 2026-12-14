@@ -251,7 +251,8 @@ def select_english_subtitle_stream(probe_data: dict) -> Optional[Tuple[int, str,
     if not sub_streams:
         return None
 
-    scored: List[Tuple[int, int, str, str]] = []
+    scored_en: List[Tuple[int, int, str, str]] = []
+    scored_und: List[Tuple[int, int, str, str]] = []
     for sub_idx, stream in enumerate(sub_streams):
         codec = (stream.get("codec_name") or "").lower()
         if codec not in TEXT_SUBTITLE_CODECS and codec not in IMAGE_SUBTITLE_CODECS:
@@ -263,26 +264,38 @@ def select_english_subtitle_stream(probe_data: dict) -> Optional[Tuple[int, str,
         title_lower = title.lower()
         disposition = stream.get("disposition") or {}
 
-        is_english = lang in ENGLISH_LANG_CODES or "english" in title_lower
-        if not is_english:
-            continue
+        is_english = (
+            lang in ENGLISH_LANG_CODES or lang.startswith("en-") or "english" in title_lower
+        )
+        if is_english:
+            score = 100
+            # Prefer full dialogue tracks over signs/songs/forced-only tracks.
+            if "sign" in title_lower or "song" in title_lower or disposition.get("forced"):
+                score -= 40
+            if "sdh" in title_lower or "cc" in title_lower:
+                score -= 5
+            if codec in ("ass", "ssa"):
+                score += 15
+            elif codec in TEXT_SUBTITLE_CODECS:
+                score += 10
+            if disposition.get("default"):
+                score += 5
+            desc = f"{lang or 'eng'}/{codec}" + (f" ({title})" if title else "")
+            scored_en.append((score, sub_idx, codec, desc))
+        elif lang in ("", "und", "unk"):
+            score = 50
+            if disposition.get("default"):
+                score += 20
+            if "sign" in title_lower or "song" in title_lower:
+                score -= 25
+            if codec in ("ass", "ssa"):
+                score += 15
+            elif codec in TEXT_SUBTITLE_CODECS:
+                score += 10
+            desc = f"{lang or 'und'}/{codec}" + (f" ({title})" if title else "")
+            scored_und.append((score, sub_idx, codec, desc))
 
-        score = 100
-        # Prefer full dialogue tracks over signs/songs/forced-only tracks.
-        if "sign" in title_lower or "song" in title_lower or disposition.get("forced"):
-            score -= 40
-        if "sdh" in title_lower or "cc" in title_lower:
-            score -= 5
-        if codec in ("ass", "ssa"):
-            score += 15
-        elif codec in TEXT_SUBTITLE_CODECS:
-            score += 10
-        if disposition.get("default"):
-            score += 5
-
-        desc = f"{lang or 'eng'}/{codec}" + (f" ({title})" if title else "")
-        scored.append((score, sub_idx, codec, desc))
-
+    scored = scored_en or scored_und
     if not scored:
         return None
 

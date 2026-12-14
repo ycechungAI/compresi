@@ -293,7 +293,8 @@ def select_subtitle(
     if not subtitles:
         return None
 
-    scored: list[tuple[int, int, str, str, dict[str, Any]]] = []
+    scored_en: list[tuple[int, int, str, str, dict[str, Any]]] = []
+    scored_und: list[tuple[int, int, str, str, dict[str, Any]]] = []
     for sub_pos, st in enumerate(subtitles):
         codec = str(st.get("codec_name") or "").lower()
         if codec not in _TEXT_SUB_CODECS and codec not in _IMAGE_SUB_CODECS:
@@ -305,25 +306,38 @@ def select_subtitle(
         title_lower = title.lower()
         disp = st.get("disposition") or {}
 
-        is_english = lang in _ENGLISH_CODES or "english" in title_lower
-        if not is_english:
-            continue
+        is_english = (
+            lang in _ENGLISH_CODES or lang.startswith("en-") or "english" in title_lower
+        )
+        if is_english:
+            score = 100
+            if "sign" in title_lower or "song" in title_lower or disp.get("forced"):
+                score -= 40
+            if "sdh" in title_lower or "cc" in title_lower:
+                score -= 5
+            if codec in ("ass", "ssa"):
+                score += 15
+            elif codec in _TEXT_SUB_CODECS:
+                score += 10
+            if disp.get("default"):
+                score += 5
+            desc = f"{lang or 'eng'}/{codec}" + (f" ({title})" if title else "")
+            scored_en.append((score, sub_pos, codec, desc, st))
+        elif lang in ("", "und", "unk"):
+            # Fallback for fansubs with untagged/'und' English tracks (e.g. 'Below'/'Above').
+            score = 50
+            if disp.get("default"):
+                score += 20
+            if "sign" in title_lower or "song" in title_lower:
+                score -= 25
+            if codec in ("ass", "ssa"):
+                score += 15
+            elif codec in _TEXT_SUB_CODECS:
+                score += 10
+            desc = f"{lang or 'und'}/{codec}" + (f" ({title})" if title else "")
+            scored_und.append((score, sub_pos, codec, desc, st))
 
-        score = 100
-        if "sign" in title_lower or "song" in title_lower or disp.get("forced"):
-            score -= 40
-        if "sdh" in title_lower or "cc" in title_lower:
-            score -= 5
-        if codec in ("ass", "ssa"):
-            score += 15
-        elif codec in _TEXT_SUB_CODECS:
-            score += 10
-        if disp.get("default"):
-            score += 5
-
-        desc = f"{lang or 'eng'}/{codec}" + (f" ({title})" if title else "")
-        scored.append((score, sub_pos, codec, desc, st))
-
+    scored = scored_en or scored_und
     if not scored:
         return None
 
